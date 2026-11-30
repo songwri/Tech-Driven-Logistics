@@ -55,7 +55,8 @@ const PLACE_COLOR: Record<Resource, string> = {
 /** 투어마다 이름과 '어디를 둘러봤는지'를 한눈에: 이름 · 다녀온 곳 배지 · 한 줄 설명 */
 function tourCard(id: GuestbookTour, lang: GuestbookLang) {
   const places = [...TOUR_BY_ID[id].places].sort((a, b) => (a === 'lab' ? -1 : b === 'lab' ? 1 : 0)) as Resource[]
-  if (lang === 'en') return { id, places, ...TOUR_TEXT_EN[id] }
+  const en = lang === 'en' ? TOUR_TEXT_EN[id] : undefined
+  if (en) return { id, places, ...en }
   const title = id === 'combined' ? '종합 투어' : TOUR_BY_ID[id].label
   const hint =
     id === 'combined'
@@ -366,7 +367,7 @@ export default function GuestbookDialog({ onClose, onSubmitted, lang = 'ko' }: G
                                       className="rounded-sm px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
                                       style={{ background: PLACE_COLOR[place] }}
                                     >
-                                      {PLACE_TEXT[lang][place]}
+                                      {PLACE_TEXT[lang][place] ?? PLACE_TEXT.ko[place]}
                                     </span>
                                   </span>
                                 ))}
