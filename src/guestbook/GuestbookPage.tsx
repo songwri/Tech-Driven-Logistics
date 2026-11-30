@@ -8,20 +8,21 @@ import { useLab } from '@/lib/labContext'
 import { RESERVE_URL } from '@/lib/routes'
 import { EntryConveyor } from './EntryConveyor'
 import { HeroScene } from './HeroScene'
+import { GUESTBOOK_TEXT, readGuestbookLang, writeGuestbookLang, type GuestbookLang, type GuestbookText } from './i18n'
 
 const EASE = [0.32, 0.72, 0, 1] as const
 /** 컨베이어에 올리는 기록: 별점 4점 이상만, 최근 10건 */
 const MIN_RATING = 4
 const SHOWN = 10
 
-function CtaButton({ onClick, className = '' }: { onClick: () => void; className?: string }) {
+function CtaButton({ onClick, label, className = '' }: { onClick: () => void; label: string; className?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={`group inline-flex items-center gap-3 rounded-full bg-brand py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:brightness-110 active:scale-[0.98] ${className}`}
     >
-      방명록 남기기
+      {label}
       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-px group-hover:translate-x-0.5">
         <PenLine width={15} height={15} strokeWidth={1.75} />
       </span>
@@ -29,9 +30,9 @@ function CtaButton({ onClick, className = '' }: { onClick: () => void; className
   )
 }
 
-function ConveyorSkeleton() {
+function ConveyorSkeleton({ label }: { label: string }) {
   return (
-    <div className="flex gap-4 overflow-hidden px-2 pb-3 pt-4" aria-label="불러오는 중">
+    <div className="flex gap-4 overflow-hidden px-2 pb-3 pt-4" aria-label={label}>
       {Array.from({ length: 5 }, (_, index) => (
         <div key={index} className="h-[162px] w-[272px] shrink-0 animate-pulse border border-warm-300/50 bg-warm-300/20" aria-hidden />
       ))}
@@ -52,7 +53,7 @@ function useOffscreen(ref: React.RefObject<HTMLElement | null>) {
   return offscreen
 }
 
-function GuestbookView() {
+function GuestbookView({ lang, t, onLang }: { lang: GuestbookLang; t: GuestbookText; onLang: (lang: GuestbookLang) => void }) {
   const { entries, loading, error, openGuestbook, highlightId } = useLab()
   const reduce = useReducedMotion()
   const ctaRef = useRef<HTMLDivElement>(null)
@@ -76,12 +77,27 @@ function GuestbookView() {
     <div className="flex min-h-[100dvh] flex-col bg-white text-warm-800">
       <header className="border-b border-warm-300/40">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 md:px-6">
-          <a href={`${import.meta.env.BASE_URL}guestbook/`} aria-label="TDL Lab 방명록">
+          <a href={`${import.meta.env.BASE_URL}guestbook/${lang === 'en' ? '?lang=en' : ''}`} aria-label={t.homeAria}>
             <Logo className="h-6" />
           </a>
-          <a href={RESERVE_URL} className="text-sm font-semibold text-warm-800 transition hover:text-brand">
-            방문 예약
-          </a>
+          <div className="flex items-center gap-4">
+            {/* 한국어 ⇄ 영문 (주소의 ?lang=en 도 함께 바뀜) */}
+            <button
+              type="button"
+              onClick={() => onLang(lang === 'en' ? 'ko' : 'en')}
+              lang={lang === 'en' ? 'ko' : 'en'}
+              aria-label={t.switchAria}
+              className="rounded-full border border-warm-300/70 px-3 py-1 text-[13px] font-semibold text-warm-800 transition hover:border-warm-800"
+            >
+              {t.switchTo}
+            </button>
+            {/* 예약 화면은 한국어뿐이라 영문판에서는 숨긴다 */}
+            {lang === 'ko' && (
+              <a href={RESERVE_URL} className="text-sm font-semibold text-warm-800 transition hover:text-brand">
+                {t.reserve}
+              </a>
+            )}
+          </div>
         </div>
       </header>
 
@@ -90,22 +106,22 @@ function GuestbookView() {
           <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,480px)] md:gap-10">
             <div>
               <motion.h1 {...fade(0)} className="text-3xl font-bold leading-tight tracking-tight text-ink md:text-4xl">
-                TDL Lab 방명록
+                {t.pageTitle}
               </motion.h1>
               <motion.p {...fade(0.06)} className="mt-3 max-w-md text-[15px] leading-relaxed text-warm-600">
-                다녀가신 분들이 남긴 소감입니다. 이름, 회사명, 팀명은 가명 처리되어 일부만 보입니다.
+                {t.intro}
               </motion.p>
               <motion.p {...fade(0.09)} className="mt-2 flex max-w-md items-start gap-1.5 text-[12px] leading-relaxed text-warm-600">
                 <ShieldCheck width={14} height={14} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-                <span>방명록은 가명 처리해 관리합니다. 실명과 실제 회사명은 공개하지 않으며, 담당 관리자만 확인합니다.</span>
+                <span>{t.privacy}</span>
               </motion.p>
               <motion.div {...fade(0.12)} ref={ctaRef} className="mt-6">
-                <CtaButton onClick={openGuestbook} />
+                <CtaButton onClick={openGuestbook} label={t.cta} />
               </motion.div>
             </div>
 
             <motion.div {...fade(0.1)}>
-              <HeroScene className="mx-auto w-full max-w-[480px]" />
+              <HeroScene className="mx-auto w-full max-w-[480px]" label={t.heroAria} />
             </motion.div>
           </div>
         </section>
@@ -113,23 +129,23 @@ function GuestbookView() {
         {/* 남겨진 기록이 컨베이어를 따라 흐른다 */}
         <div className="pb-20 pt-2 md:pb-16 md:pt-0">
           {loading ? (
-            <ConveyorSkeleton />
+            <ConveyorSkeleton label={t.loading} />
           ) : error ? (
             <div className="mx-auto max-w-6xl px-5 md:px-6">
               <div className="border border-brand/40 bg-brand/5 px-5 py-6" role="alert">
-                <p className="font-semibold text-ink">방명록을 불러오지 못했습니다</p>
+                <p className="font-semibold text-ink">{t.loadFailed}</p>
                 <p className="mt-1 text-sm text-warm-600">{error}</p>
                 <Button variant="outline" size="sm" className="mt-4" onClick={() => window.location.reload()}>
-                  다시 불러오기
+                  {t.reload}
                 </Button>
               </div>
             </div>
           ) : shown.length > 0 ? (
-            <EntryConveyor entries={shown} highlightId={highlightId} />
+            <EntryConveyor entries={shown} highlightId={highlightId} label={t.recentAria} freshLabel={t.justArrived} />
           ) : (
             <div className="mx-auto max-w-6xl border-t border-warm-300/60 px-5 pt-10 text-center md:px-6">
-              <p className="text-base font-bold text-ink">아직 소개할 방문 기록이 없습니다</p>
-              <p className="mt-1.5 text-sm text-warm-600">TDL Lab을 다녀가셨다면 첫 방문 기록을 남겨 주세요.</p>
+              <p className="text-base font-bold text-ink">{t.emptyTitle}</p>
+              <p className="mt-1.5 text-sm text-warm-600">{t.emptyBody}</p>
             </div>
           )}
         </div>
@@ -149,17 +165,33 @@ function GuestbookView() {
         }`}
         inert={!showSticky}
       >
-        <CtaButton onClick={openGuestbook} className="w-full justify-between" />
+        <CtaButton onClick={openGuestbook} label={t.cta} className="w-full justify-between" />
       </div>
     </div>
   )
 }
 
-/** 방명록 전용 페이지 (/guestbook/). 소개 사이트를 열지 않고 방문 기록만 보여주고 받는다. */
+/**
+ * 방명록 전용 페이지 (/guestbook/). 소개 사이트를 열지 않고 방문 기록만 보여주고 받는다.
+ * ?lang=en 이면 영문으로 연다 (영문 후기 요청 메일의 링크). 머리말 버튼으로 언제든 바꿀 수 있다.
+ */
 export default function GuestbookPage() {
+  const [lang, setLang] = useState<GuestbookLang>(readGuestbookLang)
+  const t = GUESTBOOK_TEXT[lang]
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = t.pageTitle
+  }, [lang, t])
+
+  const changeLang = (next: GuestbookLang) => {
+    writeGuestbookLang(next)
+    setLang(next)
+  }
+
   return (
-    <LabProvider>
-      <GuestbookView />
+    <LabProvider lang={lang}>
+      <GuestbookView lang={lang} t={t} onLang={changeLang} />
     </LabProvider>
   )
 }
