@@ -18,7 +18,7 @@ function trackingNo(entry: GuestbookEntry, index: number) {
   return `GB-${md}-${String(index + 1).padStart(2, '0')}`
 }
 
-function Parcel({ entry, index, fresh }: { entry: GuestbookEntry; index: number; fresh: boolean }) {
+function Parcel({ entry, index, fresh, freshLabel }: { entry: GuestbookEntry; index: number; fresh: boolean; freshLabel: string }) {
   const affiliation = [entry.company, entry.team].filter(Boolean).join(' ')
   return (
     <article
@@ -43,7 +43,7 @@ function Parcel({ entry, index, fresh }: { entry: GuestbookEntry; index: number;
       </p>
       {fresh && (
         <span className="absolute -top-2.5 left-3 rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">
-          방금 도착
+          {freshLabel}
         </span>
       )}
     </article>
@@ -68,7 +68,17 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
  * 기록이 화면 폭보다 적으면 빈 벨트가 이어진다. 마우스를 올리거나 포커스하면 멈춘다.
  * 움직임 줄이기 설정이면 멈춘 채 가로로 스크롤한다. 전체 기록은 아래 목록에서 읽는다.
  */
-export function EntryConveyor({ entries, highlightId }: { entries: GuestbookEntry[]; highlightId: string | null }) {
+export function EntryConveyor({
+  entries,
+  highlightId,
+  label = '최근 방명록',
+  freshLabel = '방금 도착',
+}: {
+  entries: GuestbookEntry[]
+  highlightId: string | null
+  label?: string
+  freshLabel?: string
+}) {
   const frameRef = useRef<HTMLDivElement>(null)
   const viewport = useWidth(frameRef)
   const recent = entries
@@ -79,7 +89,7 @@ export function EntryConveyor({ entries, highlightId }: { entries: GuestbookEntr
   const duration = lane / SPEED
 
   return (
-    <section aria-label="최근 방명록" className="conveyor relative">
+    <section aria-label={label} className="conveyor relative">
       <div
         ref={frameRef}
         className="overflow-hidden motion-reduce:overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
@@ -95,7 +105,7 @@ export function EntryConveyor({ entries, highlightId }: { entries: GuestbookEntr
               <ul className="flex gap-4">
                 {recent.map((entry, index) => (
                   <li key={entry.id} className="shrink-0">
-                    <Parcel entry={entry} index={index} fresh={entry.id === highlightId} />
+                    <Parcel entry={entry} index={index} fresh={entry.id === highlightId} freshLabel={freshLabel} />
                   </li>
                 ))}
               </ul>

@@ -4,7 +4,13 @@ import { RobotScene } from './RobotScene'
 import { heroFrame, useTimeline } from './scenes'
 
 /** 머리말 오른쪽 장면: 휴머노이드 로봇이 방명록을 쓰고 컨베이어로 보내는 반복 애니메이션. 화면 밖이나 탭이 숨으면 멈춘다. */
-export function HeroScene({ className }: { className?: string }) {
+export function HeroScene({
+  className,
+  label = '휴머노이드 로봇이 컨베이어 위 종이에 펜으로 방명록을 쓰는 그림',
+}: {
+  className?: string
+  label?: string
+}) {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
@@ -28,7 +34,7 @@ export function HeroScene({ className }: { className?: string }) {
 
   return (
     <div ref={ref} className={className}>
-      <RobotScene frame={frame} label="휴머노이드 로봇이 컨베이어 위 종이에 펜으로 방명록을 쓰는 그림" className="h-auto w-full" />
+      <RobotScene frame={frame} label={label} className="h-auto w-full" />
     </div>
   )
 }

@@ -2033,6 +2033,7 @@ function feedbackMailHtml_(r, name) {
     ask: '방명록에서 아래 내용을 남겨 주세요.',
     items: ['투어 전반에 대한 <b>만족도</b> (별점)', '특히 <b>좋았던 점</b>', '<b>개선했으면 하는 점</b>이나 바라는 점'],
     button: '방명록에 후기 남기기',
+    link: FEEDBACK_LINK,
     note: '1분이면 충분합니다. 방명록에는 이름과 소속이 일부만 공개되며, 이 메일은 방문 예약 시 입력하신 이메일로 방문 종료 후 한 번만 발송됩니다.',
     noReply: '본 메일은 <b>발신 전용</b>입니다. 회신하셔도 확인할 수 없으니, 문의는 방문을 담당한 센터 담당자에게 직접 연락해 주세요.',
   };
@@ -2042,6 +2043,8 @@ function feedbackMailHtml_(r, name) {
     ask: 'Please share the following in our guestbook.',
     items: ['Your overall <b>satisfaction</b> (star rating)', 'What you <b>liked most</b>', 'What we could <b>improve</b>'],
     button: 'Leave your feedback',
+    // 영문 버튼은 방명록 영문판으로 연다
+    link: FEEDBACK_LINK + '?lang=en',
     note: 'It takes about a minute. Only part of your name and company is shown publicly. This email is sent once, after your visit, to the address you gave when booking.',
     noReply: 'This is a <b>send-only</b> mailbox, so replies are not monitored. Please contact your host at the center directly with any questions.',
   };
@@ -2050,7 +2053,7 @@ function feedbackMailHtml_(r, name) {
     return '<div style="font-size:14px;line-height:1.9;color:#3d3532;margin:0 0 6px;">' + t.ask + '</div>'
       + '<ul style="margin:0 0 22px;padding-left:18px;font-size:13px;line-height:1.9;color:#534a47;">'
       + t.items.map(function (item) { return '<li>' + item + '</li>'; }).join('') + '</ul>'
-      + '<div style="margin:0 0 18px;">' + button_(FEEDBACK_LINK, t.button, filled) + '</div>'
+      + '<div style="margin:0 0 18px;">' + button_(t.link, t.button, filled) + '</div>'
       + '<p style="margin:0;font-size:12px;line-height:1.8;color:#aca8a7;">' + t.note + '<br>' + t.noReply + '</p>';
   };
   // 외국어 투어 · 외국인 이름은 영문을 위에, 한국어를 아래에 둔다.
