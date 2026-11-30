@@ -150,19 +150,19 @@ const en: GuestbookText = {
 export const GUESTBOOK_TEXT: Record<GuestbookLang, GuestbookText> = { ko, en }
 
 /**
- * 작성 창 투어 카드의 영문 이름 · 한 줄 설명. 센터 영문 정식 이름은 LX Pantos Megawise Center.
+ * 작성 창 투어 카드의 영문 이름 · 한 줄 설명. 센터는 짧게 Megawise 로 쓴다 (정식 이름 LX Pantos Megawise Center).
  * 시화MTV 가 들어간 투어는 영문 이름을 두지 않는다 (지금은 방명록에 나오지 않음, 나오면 한국어 이름으로 보임).
  */
 export const TOUR_TEXT_EN: Partial<Record<GuestbookTour, { title: string; hint: string }>> = {
-  combined: { title: 'Combined Tour', hint: 'Visited both LX Pantos Megawise Center and TDL Lab' },
+  combined: { title: 'Combined Tour', hint: 'Visited both Megawise and TDL Lab' },
   lab: { title: 'TDL Lab Tour', hint: 'Visited TDL Lab only' },
-  center: { title: 'LX Pantos Megawise Center Tour', hint: 'Visited LX Pantos Megawise Center only' },
+  center: { title: 'Megawise Tour', hint: 'Visited Megawise only' },
 }
 
 /** 투어 카드의 다녀온 곳 배지. 영문이 없는 곳(시화MTV)은 한국어로 보인다. */
 export const PLACE_TEXT: Record<GuestbookLang, Partial<Record<Resource, string>>> = {
   ko: { lab: 'TDL Lab', center: '메가와이즈', mtv: '시화MTV' },
-  en: { lab: 'TDL Lab', center: 'LX Pantos Megawise' },
+  en: { lab: 'TDL Lab', center: 'Megawise' },
 }
 
 /** 입력하는 사람에게 점수의 의미를 알려주는 짧은 말 (한국어는 rating.ts ratingLabel) */
