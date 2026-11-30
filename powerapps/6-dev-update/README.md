@@ -116,6 +116,7 @@
 2. 조건 `보낼조건`: 링크가 `https://forms` 로 시작 **그리고** (수기 등록(M…) 아님 **또는** `FeedbackMailOn = Y`) **그리고** 신청일(Created)이 2026-10-22 이후 **그리고** 방문일이 오늘(한국 시간) 이전
 3. `후기참석자` VisitAttendees `field_1(RequestNo) eq 신청번호` → `참석확인`(Status 미매칭 제외) → `후기주소`(소문자 · 공백 제거) → `받는사람`(같은 주소 1번, 이메일 형식만)
 4. 한 사람씩 메일: Language = 한국어 → F-1, 그 밖 → F-2 (영문 위 · 한국어 아래). 문구는 `../4-power-automate/mail-templates.md` 와 같음
+   한국어 투어라도 참석자 이름(Title)에 한글이 없으면(외국인 이름) 그 사람에게는 F-2 를 보냄 (`외국인이름` → `영문주소`, 웹 `feedbackEnglish_` 와 같음. 이름이 비면 투어 언어를 따름)
 5. 다시 보내지 않음: 개발자 방식대로 마지막 `Update_item` 이 `MailedStatus = 완료` 를 남기므로 같은 예약에 두 번 가지 않음.
    그래서 `FeedbackMailAt` 열은 **만들지 않아도 됩니다** (웹의 '후기메일발송' 역할을 MailedStatus 가 대신함)
 

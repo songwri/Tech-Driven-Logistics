@@ -2009,13 +2009,24 @@ function feedbackTargets_(r) {
   return targets;
 }
 
+/**
+ * 이 방문자에게 영문 메일을 보낼지. 외국어 투어이거나, 한국어 투어라도 이름에 한글이 없으면(외국인 이름) 영문 위 · 한국어 아래로 보낸다.
+ * 이름이 비어 있으면 투어 언어를 따른다.
+ */
+var HANGUL_RE_ = /[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/;
+function feedbackEnglish_(r, name) {
+  if (r.language === 'foreign') return true;
+  var trimmed = String(name || '').trim();
+  return trimmed !== '' && !HANGUL_RE_.test(trimmed);
+}
+
 function feedbackMailHtml_(r, name) {
   var brand = mailBrand_(r.tour);
   var dateKo = formatDateKo_(r.date);
   var dateParts = String(r.date).split('-');
   var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var dateEn = months[Number(dateParts[1]) - 1] + ' ' + Number(dateParts[2]) + ', ' + dateParts[0];
-  var foreign = r.language === 'foreign';
+  var foreign = feedbackEnglish_(r, name);
   var ko = {
     lead: (name ? escapeHtml_(name) + ' 님, ' : '') + '<b>' + escapeHtml_(dateKo) + '</b> 투어에 방문해 주셔서 감사합니다.<br>'
       + '이번 방문은 어떠셨나요? 만족하신 점과 더 나아졌으면 하는 점을 남겨 주시면 서비스를 개선하는 데 큰 도움이 됩니다.',
@@ -2042,7 +2053,7 @@ function feedbackMailHtml_(r, name) {
       + '<div style="margin:0 0 18px;">' + button_(FEEDBACK_LINK, t.button, filled) + '</div>'
       + '<p style="margin:0;font-size:12px;line-height:1.8;color:#aca8a7;">' + t.note + '<br>' + t.noReply + '</p>';
   };
-  // 외국어 투어는 영문을 위에, 한국어를 아래에 둔다.
+  // 외국어 투어 · 외국인 이름은 영문을 위에, 한국어를 아래에 둔다.
   var first = foreign ? en : ko;
   var second = foreign ? ko : null;
   var body = scheduleBox_(r) + section(first, true);
@@ -2081,7 +2092,7 @@ function sendFeedbackMail_(r) {
         name: MAIL_SENDER_NAME,
         // 발신 전용 메일: 회신 주소를 두지 않고, Google Workspace 계정이면 noreply 발신 주소로 보낸다(개인 Gmail 은 무시됨).
         noReply: true,
-        subject: r.language === 'foreign'
+        subject: feedbackEnglish_(r, target.name)
           ? brand.tag + ' Thank you for visiting · 방문해 주셔서 감사합니다'
           : brand.tag + ' 방문해 주셔서 감사합니다 · 만족도와 개선 의견을 남겨 주세요',
         htmlBody: feedbackMailHtml_(r, target.name),

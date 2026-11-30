@@ -124,10 +124,12 @@ get_att['inputs']['parameters'] = {'dataset': get_tpl['inputs']['parameters']['d
 get_att['runAfter'] = {}
 send = copy.deepcopy(mail_tpl)
 send['runAfter'] = {}
+# 한국어 메일: 한국어 투어이고, 받는 주소가 외국인 이름(한글 없는 이름) 참석자의 주소가 아닐 때 (웹 feedbackEnglish_ 와 같음)
+KO_MAIL = "and(equals(triggerBody()?['field_23'], '한국어'), not(contains(body('영문주소'), items('후기대상_각각'))))"
 send['inputs']['parameters'] = {
     'emailMessage/To': "@items('후기대상_각각')",
-    'emailMessage/Subject': "@{if(equals(triggerBody()?['field_23'], '한국어'), '[TDL] 방문해 주셔서 감사합니다 · 만족도와 개선 의견을 남겨 주세요', '[TDL] Thank you for visiting · 방문해 주셔서 감사합니다')}",
-    'emailMessage/Body': "@{if(equals(triggerBody()?['field_23'], '한국어'), outputs('본문_한국어'), outputs('본문_외국어'))}",
+    'emailMessage/Subject': "@{if(" + KO_MAIL + ", '[TDL] 방문해 주셔서 감사합니다 · 만족도와 개선 의견을 남겨 주세요', '[TDL] Thank you for visiting · 방문해 주셔서 감사합니다')}",
+    'emailMessage/Body': "@{if(" + KO_MAIL + ", outputs('본문_한국어'), outputs('본문_외국어'))}",
     'emailMessage/Importance': 'Normal'}
 cases['완료'] = {'case': '완료', 'actions': {
     # 방명록 Forms 를 만든 뒤 미리 채운 링크로 바꿈 (TOURQ = 투어 이름, REQNO = 신청번호). 바꾸기 전에는 아래 조건에서 걸러져 보내지 않음
@@ -149,7 +151,14 @@ cases['완료'] = {'case': '완료', 'actions': {
                           'inputs': {'from': "@body('참석확인')", 'select': "@toLower(trim(coalesce(item()?['Email'], '')))"}},
                  '받는사람': {'type': 'Query', 'runAfter': {'후기주소': ['Succeeded']},
                           'inputs': {'from': "@union(body('후기주소'), body('후기주소'))", 'where': "@and(contains(item(), '@'), contains(item(), '.'))"}},
-                 '본문_한국어': {'type': 'Compose', 'runAfter': {'받는사람': ['Succeeded']}, 'inputs': body_ko},
+                 # 외국인 이름(이름이 있고 한글이 없음) 참석자의 주소. 한글 음절은 URL 인코딩하면 %EA~%ED 로 시작한다
+                 '외국인이름': {'type': 'Query', 'runAfter': {'받는사람': ['Succeeded']},
+                           'inputs': {'from': "@body('참석확인')", 'where': "@and(not(empty(trim(coalesce(item()?['Title'], '')))), "
+                                      + ", ".join("not(contains(toUpper(uriComponent(trim(coalesce(item()?['Title'], '')))), '%%%s'))" % h for h in ['EA', 'EB', 'EC', 'ED'])
+                                      + ")"}},
+                 '영문주소': {'type': 'Select', 'runAfter': {'외국인이름': ['Succeeded']},
+                          'inputs': {'from': "@body('외국인이름')", 'select': "@toLower(trim(coalesce(item()?['Email'], '')))"}},
+                 '본문_한국어': {'type': 'Compose', 'runAfter': {'영문주소': ['Succeeded']}, 'inputs': body_ko},
                  '본문_외국어': {'type': 'Compose', 'runAfter': {'본문_한국어': ['Succeeded']}, 'inputs': body_en},
                  '후기대상_각각': {'type': 'Foreach', 'runAfter': {'본문_외국어': ['Succeeded']},
                               'foreach': "@body('받는사람')", 'actions': {'Send_an_email_(V2)_3': send}},
