@@ -469,6 +469,15 @@ lang['expression'] = {'equals': ["@and(equals(triggerOutputs()?['body/field_23']
 save(n, d)
 log.append('흐름 C: 후기 메일 미래 방문일 막기 · 수기 건 FeedbackMailOn · 외국인 이름 영문')
 
+# A 접수: 참석자에게 가는 안내 메일의 보유기간 문구를 보안팀 기준(방문 종료일로부터 3개월 후 파기)으로
+n, d = flow('TDLVisitSubmitted')
+txt = json.dumps(d, ensure_ascii=False)
+OLD_RET = '입력하신 정보는 출입 등록과 방문 안내에만 쓰이며 방문일로부터 1년 뒤 삭제됩니다.'
+assert txt.count(OLD_RET) == 1, '참석자 안내 메일의 보유기간 문구를 찾지 못함'
+txt = txt.replace(OLD_RET, '입력하신 정보는 참석자 확인 · 출입 등록 · 방문 안내 · 방문 후 만족도 조사 안내에만 쓰이며 <b><u>방문 종료일로부터 3개월 후 파기</u></b>됩니다.')
+save(n, json.loads(txt))
+log.append('흐름 A: 참석자 안내 메일 보유기간 3개월')
+
 # D 보관: 매일, 참석자 정보 방문 종료일로부터 3개월 (보안팀 11/23). 방명록 1년은 그대로
 n, d = flow('TDLRetention')
 df = d['properties']['definition']
