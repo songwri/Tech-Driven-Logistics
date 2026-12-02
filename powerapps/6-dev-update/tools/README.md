@@ -21,3 +21,8 @@ python3 6-dev-update/tools/solution_pack.py $W/TDL_VISITOR_1_0_0_1.zip $W/msapp_
 | `history_convert.py` | 웹 시트를 엑셀로 내려받은 파일 → `tdl_history.json` (흐름 TDLImportHistory 가 읽음). 방문자 명단 등 개인정보 열은 옮기지 않음. `python3 history_convert.py 내려받은.xlsx tdl_history.json` |
 
 필요: Python 3, PyYAML · openpyxl (`pip install pyyaml openpyxl`)
+
+## 자동 점검 (GitHub)
+
+`Src/` · `tools/` 를 고쳐 올리면 GitHub 가 `check_src.py` 로 자동 점검합니다 (`.github/workflows/powerapps-check.yml`).
+이름 중복 · 수식 괄호 · 없는 컨트롤 참조 · 없는 화면 이동 · 쓸 수 없는 컨트롤 종류를 잡습니다. 빨간 X 가 뜨면 zip 을 만들기 전에 고칩니다.
