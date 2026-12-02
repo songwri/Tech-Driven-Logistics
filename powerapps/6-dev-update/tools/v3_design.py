@@ -473,3 +473,193 @@ geo(A, 'lblAdmNo', w=330)
 clone(A, 'btnAdmRefresh', 'btnAdmToCal', 'tagAdmDetail', {'Text': '="달력에서 보기 ›"', 'X': '=940', 'Y': '=96', 'Width': '=128', 'Height': '=28', 'Size': '=13', 'Visible': vis_detail,
                                                       'OnSelect': '=Set(gCalMonth, Date(Year(gSel.VisitDate), Month(gSel.VisitDate), 1)); Set(gCalDay, gSel.DateKey); Navigate(scrCalendar, ScreenTransition.None)'}, '달력에서 보기')
 btn_style(A, 'btnAdmToCal', '=Color.Transparent', '=cPrimary')
+
+# =====================================================================================================
+# 11. 움직임 · 인포그래픽 (지금 있는 부품만: 사각형 · 글자 · 목록)
+#   - 화면 전환 Fade, 목록 마우스 올림 Push, 데이터 읽는 동안 회전 표시, 버튼 올림 · 눌림 색 통일, 마우스 올림 설명
+#   - 달력 칸 예약 수 농도, 통계 상태 비율 띠 · 이번 달 강조 · 평균선 · 요일 × 오전/오후 분포,
+#     예약 관리 대기 n일째 · 참석자 제출 막대, 내 신청 D-day · 제출 막대, 방명록 별점 분포
+# =====================================================================================================
+LBL = {'Font': "=Font.'Segoe UI'", 'FontWeight': '=FontWeight.Normal', 'PaddingBottom': '=0', 'PaddingLeft': '=0', 'PaddingRight': '=0', 'PaddingTop': '=0'}
+RECT = {'BorderColor': '=Color.Transparent', 'BorderThickness': '=0'}
+
+
+def ctl_yaml(name, control, props, ind, children=None, variant=None):
+    """새 컨트롤 YAML 한 덩어리 (ind = '- 이름:' 앞 공백 수)"""
+    out = ' ' * ind + f'- {name}:\n' + ' ' * (ind + 4) + f'Control: {control}\n'
+    if variant:
+        out += ' ' * (ind + 4) + f'Variant: {variant}\n'
+    out += ' ' * (ind + 4) + 'Properties:\n' + ''.join(fmt_prop(k, v, ind + 6) for k, v in props.items())
+    if children:
+        out += ' ' * (ind + 4) + 'Children:\n' + ''.join(children)
+    return out
+
+
+def lbl(name, ind, **p):
+    return ctl_yaml(name, 'Label@2.5.1', {**LBL, **p}, ind)
+
+
+def rect(name, ind, **p):
+    return ctl_yaml(name, 'Rectangle@2.3.0', {**RECT, **p}, ind)
+
+
+def gal(name, ind, children, **p):
+    base = {'BorderThickness': '=0', 'Fill': '=Color.Transparent', 'ShowNavigation': '=false', 'ShowScrollbar': '=false', 'TemplateFill': '=Color.Transparent',
+            'TemplatePadding': '=0'}
+    variant = p.pop('Variant', 'Vertical')
+    return ctl_yaml(name, 'Gallery@2.15.0', {**base, **p}, ind, children, variant=variant)
+
+
+def after(screen, control, text, why):
+    b = block(screen, control)
+    edit(screen, b, b + text, why=why)
+
+
+ALL_SCR = ['scrAdmin', 'scrBook', 'scrCalendar', 'scrData', 'scrDone', 'scrGuest', 'scrGuestAdmin', 'scrGuides', 'scrMy', 'scrStats']
+
+# 11-1 화면 전환: 끊김 없이 겹쳐 바뀜
+for s_ in ALL_SCR:
+    n_ = mfiles[yname(s_)].decode('utf-8').count('ScreenTransition.None')
+    if n_:
+        edit(s_, 'ScreenTransition.None', 'ScreenTransition.Fade', count=n_, why=f'화면 전환 Fade {n_}곳')
+
+# 11-2 데이터 읽는 동안 회전 표시 (빈 화면 대신)
+for s_ in ('scrAdmin', 'scrCalendar', 'scrStats', 'scrMy', 'scrGuest', 'scrGuestAdmin', 'scrGuides', 'scrData'):
+    head_ = f'  {s_}:\n    Properties:\n'
+    edit(s_, head_, head_ + '      LoadingSpinner: =LoadingSpinner.Data\n      LoadingSpinnerColor: =cPrimary\n', why='로딩 회전 표시')
+
+# 11-3 목록 항목 마우스 올림 시 살짝 밀림
+for s_, g_ in (('scrAdmin', 'galAdm'), ('scrMy', 'galMy'), ('scrGuest', 'galGbLane')):
+    put_prop(s_, g_, 'Transition', '=Transition.Push', f'{g_} 마우스 올림 효과')
+
+# 11-4 버튼 올림 · 눌림 색: 바탕과 같아서 반응이 없던 버튼
+for s_ in ALL_SCR:
+    t_ = mfiles[yname(s_)].decode('utf-8')
+    for m_ in re.finditer(r'^( *)- (\w+):\n\1    Control: Classic/Button', t_, re.M):
+        nm = m_.group(2)
+        b_ = block(s_, nm)
+        if 'DisplayMode: =DisplayMode.View' in b_:
+            continue
+        f_ = re.search(r'^ *Fill: (.*)\n', b_, re.M)
+        h_ = re.search(r'^ *HoverFill: (.*)\n', b_, re.M)
+        if f_ and h_ and f_.group(1) == h_.group(1) and f_.group(1) in ('=cBg', '=cSurface'):
+            put_prop(s_, nm, 'HoverFill', '=cSoft', f'{nm} 올림 색')
+            put_prop(s_, nm, 'PressedFill', '=cLine', f'{nm} 눌림 색')
+
+# 11-5 마우스 올림 설명
+C = 'scrCalendar'
+edit(C, 'Wait: CountRows(Filter(E, St = "대기"))}', 'Wait: CountRows(Filter(E, St = "대기")), B: CountRows(Filter(E, Tour <> "block"))}', why='달력 칸: 예약 수(막기 제외)')
+put_prop(C, 'recDay', 'Tooltip', '=If(ThisItem.N = 0, "", "예약 " & ThisItem.B & "건 · 대기 " & ThisItem.Wait & "건" & If(ThisItem.N > ThisItem.B, " · 막기 " & (ThisItem.N - ThisItem.B) & "건", ""))', '달력 칸 설명')
+put_prop(C, 'btnCalBlock', 'Tooltip', '="선택한 날(지났으면 다음 운영일)의 시간을 막아 신청을 받지 않습니다"', '일정 막기 설명')
+put_prop(C, 'btnDayBlock', 'Tooltip', '="이 날의 시간을 막아 신청을 받지 않습니다"', '이 날 막기 설명')
+KPI_TIP = ['선택 기간 방문일 기준 · 거절 · 취소 제외', '승인되었거나 방문을 마친 건', '승인 · 완료 ÷ (승인 · 완료 + 거절) · 대기 · 취소 제외',
+           '실제 방문 인원(없으면 신청 인원) 합계']
+for i, tip in enumerate(KPI_TIP):
+    for c_ in (f'kpi{i}', f'kpiK{i}', f'kpiV{i}'):
+        put_prop('scrStats', c_, 'Tooltip', f'="{tip}"', f'{c_} 설명')
+
+# 11-6 달력 칸 농도: 예약이 많을수록 진한 남색 (선택한 날의 분홍과 구분)
+put_prop(C, 'recDay', 'Fill', '=If(ThisItem.Key = gCalDay, cSel, If(ThisItem.Out || !(Weekday(ThisItem.D, StartOfWeek.Monday) in [1, 3, 5]) || ThisItem.Key in HolidayKeys.Value, cBg, '
+         'If(ThisItem.B = 0, cSurface, RGBA(31, 108, 159, Min(ThisItem.B, 4) * 0.05))))  // [PA 전용] 예약 수 농도 · 웹에는 없음', '달력 칸 예약 수 농도')
+
+# 11-7 통계: 이름 붙인 수식 (이번 달 강조 · 평균 · 상태 비율 · 요일 × 오전/오후)
+ap = mfiles[yname('App')].decode('utf-8')
+m_ = re.search(r'\n( *)TrendMax = [^\n]*\n', ap)
+ind = m_.group(1)
+NEW_F = [
+    '// [PA 전용] 통계 인포그래픽(강조 달 · 평균선 · 상태 비율 띠 · 요일 × 오전/오후 분포) · 웹은 기간 × 지표 히트맵 표',
+    'TrendHi = If(StatYear = Year(Today()), Month(Today()), First(SortByColumns(TrendRows, "v", SortOrder.Descending)).m);',
+    'TrendAvg = With({r: Filter(TrendRows, !dim && (StatYear < Year(Today()) || m <= Month(Today())))}, If(IsEmpty(r), 0, Average(r, v)));',
+    'MixOk = CountIf(colStat, Status = "승인" || Status = "완료");',
+    'MixWait = CountIf(colStat, Status = "대기");',
+    'MixRej = CountIf(colStat, Status = "거절");',
+    'MixCan = CountIf(colStat, Status = "취소");',
+    'MixTotal = Max(1, MixOk + MixWait + MixRej + MixCan);',
+    'HeatRows = ForAll(Sequence(10), With({wd: Mod(Value - 1, 5) + 1, pm: Value > 5}, {wd: wd, pm: pm, n: CountRows(Filter(StatBase, Weekday(VisitDate, StartOfWeek.Monday) = wd && '
+    'With({s: Min(If(CFrom >= 0, CFrom, 9999), If(LFrom >= 0, LFrom, 9999), If(MFrom >= 0, MFrom, 9999))}, s < 9999 && (s >= 720) = pm)))}));',
+    'HeatMax = Max(1, Max(HeatRows, n));',
+]
+edit('App', m_.group(0), m_.group(0) + ''.join(ind + l + '\n' for l in NEW_F), why='통계 인포그래픽 이름 붙인 수식')
+
+T = 'scrStats'
+put_prop(T, 'recTrBar', 'Fill', '=If(ThisItem.dim, cBarDim, If(ThisItem.m = TrendHi, cPrimary, RGBA(167, 43, 43, 0.45)))  // [PA 전용] 이번 달(지난해는 가장 많은 달)만 진하게 · 웹에는 없음',
+         '추이: 이번 달 강조')
+put_prop(T, 'lblTrVal', 'Color', '=If(ThisItem.dim, cInk3, If(ThisItem.m = TrendHi, cPrimary, cInk2))', '추이 값: 강조 달 색')
+put_prop(T, 'lblTrVal', 'FontWeight', '=If(ThisItem.m = TrendHi, FontWeight.Bold, FontWeight.Semibold)', '추이 값: 강조 달 굵게')
+AVG_Y = '50 + 290 - Round(TrendAvg / Max(1, TrendMax) * 230, 0)'
+after(T, 'galTrend',
+      rect('lineTrAvg', 12, X='=20', Y=f'={AVG_Y}', Width='=820', Height='=1', Fill='=cInk2', Visible='=TrendAvg > 0  // [PA 전용] 월 평균선 · 웹에는 없음')
+      + lbl('lblTrAvg', 12, Text='="월 평균 " & Text(TrendAvg, "0.0") & "건"', X='=700', Y=f'={AVG_Y} - 18', Width='=140', Height='=16', Align='=Align.Right', Color='=cInk2',
+            Size='=11', Visible='=TrendAvg > 0'), '추이: 월 평균선')
+# 상태 비율 띠 (선택 기간 전체 신청)
+seg, xs = [], '0'
+for i, (k_, v_, c_) in enumerate((('승인 · 완료', 'MixOk', 'cGreen'), ('대기', 'MixWait', 'cYellow'), ('거절', 'MixRej', 'cPrimary'), ('취소', 'MixCan', 'cBarDim'))):
+    seg.append(rect(f'recMix{i}', 12, X=f'=20 + Round(820 * ({xs}) / MixTotal, 0)', Y='=392', Width=f'=Round(820 * {v_} / MixTotal, 0)', Height='=10', Fill=f'={c_}',
+                    Visible=f'={v_} > 0' + ('  // [PA 전용] 상태 비율 띠 · 웹에는 없음' if i == 0 else '')))
+    seg.append(lbl(f'lblMix{i}', 12, Text=f'="■ {k_} " & {v_} & "건 (" & Round({v_} / MixTotal * 100, 0) & "%)"', X=f'={20 + i * 205}', Y='=408', Width='=200', Height='=18',
+                   Color=f'={c_ if c_ != "cBarDim" else "cInk2"}', Size='=12'))
+    xs += f' + {v_}'
+after(T, 'lineTrAvg', ''.join(seg), '통계: 상태 비율 띠')
+set_prop(T, 'lblTrendFoot', 'Text', '="막대 = 월별 신청 건수 (거절 · 취소 제외) · 아래 띠 = 선택 기간 전체 신청의 상태 비율"', '추이 설명 문구')
+# 요일 × 오전/오후 분포 (통계 맨 아래 카드)
+set_prop(T, 'galStatPage', 'TemplateSize', '=2156', '통계 길이 늘림 (분포 카드)')
+HY = 1936
+cells = [rect('recHeat', 18, X='=0', Y='=0', Width='=Parent.TemplateWidth - 6', Height='=44',
+              Fill='=If(ThisItem.n = 0, cSoft, RGBA(31, 108, 159, 0.15 + 0.75 * ThisItem.n / HeatMax))',
+              Tooltip='=Mid("월화수목금", ThisItem.wd, 1) & "요일 " & If(ThisItem.pm, "오후", "오전") & " · " & ThisItem.n & "건"'),
+         lbl('lblHeatN', 18, Text='=If(ThisItem.n = 0, "", Text(ThisItem.n))', X='=0', Y='=0', Width='=Parent.TemplateWidth - 6', Height='=44', Align='=Align.Center',
+             Color='=If(ThisItem.n / HeatMax > 0.5, cWhite, cInk)', Font='=FontNum', FontWeight='=FontWeight.Semibold', Size='=14')]
+heads = [lbl('lblHeatWd', 18, Text='=ThisItem.Value', X='=0', Y='=0', Width='=Parent.TemplateWidth - 6', Height='=20', Align='=Align.Center', Color='=cInk2', Size='=12')]
+rows_ = ''.join(lbl(f'lblHeatRow{i}', 12, Text=f'="{t_}"', X='=20', Y=f'={HY + 92 + i * 50}', Width='=80', Height='=44', Color='=cInk2', Size='=12') for i, t_ in enumerate(('오전', '오후')))
+after(T, 'galPartner',
+      rect('cardHeat', 12, X='=0', Y=f'={HY}', Width='=1318', Height='=200', BorderColor='=cLine', BorderThickness='=1', Fill='=cSurface')
+      + lbl('lblHeatH', 12, Text='="요일 · 시간대별 방문"', X='=20', Y=f'={HY + 16}', Width='=400', Height='=24', Color='=cInk', FontWeight='=FontWeight.Semibold', Size='=15')
+      + lbl('lblHeatSub', 12, Text='="선택 기간 · 거절 · 취소 제외 · 진할수록 많음"', X='=20', Y=f'={HY + 42}', Width='=600', Height='=18', Color='=cInk2', Size='=12')
+      + gal('galHeatHead', 12, heads, Variant='Horizontal', Items='=["월", "화", "수", "목", "금"]', X='=100', Y=f'={HY + 68}', Width='=900', Height='=20', TemplateSize='=180',
+            WrapCount='=1')
+      + rows_
+      + gal('galHeat', 12, cells, Items='=HeatRows  // [PA 전용] 요일 × 오전/오후 분포 · 웹은 기간 × 지표 히트맵', X='=100', Y=f'={HY + 92}', Width='=900', Height='=100',
+            TemplateSize='=50', WrapCount='=5')
+      + lbl('lblHeatTop', 12, Text='=With({t: First(SortByColumns(HeatRows, "n", SortOrder.Descending))}, If(t.n = 0, "", "가장 많은 때" & Char(10) & Mid("월화수목금", t.wd, 1) & "요일 " & If(t.pm, "오후", "오전") & " · " & t.n & "건"))',
+            X='=1030', Y=f'={HY + 92}', Width='=270', Height='=60', Color='=cInk', FontWeight='=FontWeight.Semibold', Size='=14'),
+      '통계: 요일 × 오전/오후 분포 카드')
+
+# 11-8 예약 관리 목록: 대기 n일째 · 참석자 제출 막대
+A = 'scrAdmin'
+ATT = 'If(gAttCntOk, CountRows(Filter(colAttCnt, No = ThisItem.Title)), Coalesce(ThisItem.AttendeeCount, 0))'
+after(A, 'recAdmDiv',
+      rect('recAdmAttBg', 12, X='=90', Y='=104', Width='=200', Height='=4', Fill='=cLine',
+           Visible='=ThisItem.Status in ["대기", "승인"] && Coalesce(ThisItem.ExpectedHeadcount, 0) > 0  // [PA 전용] 참석자 제출 진행 막대 · 웹에는 없음')
+      + rect('recAdmAtt', 12, X='=90', Y='=104', Width=f'=Round(200 * Min(1, {ATT} / Max(1, Coalesce(ThisItem.ExpectedHeadcount, 0))), 0)', Height='=4',
+             Fill=f'=If({ATT} >= Coalesce(ThisItem.ExpectedHeadcount, 0), cGreen, cBlue)', Visible='=ThisItem.Status in ["대기", "승인"] && Coalesce(ThisItem.ExpectedHeadcount, 0) > 0')
+      + lbl('lblAdmAge', 12, Text='=With({d: DateDiff(DateValue(Text(ThisItem.Created, "yyyy-mm-dd")), Today(), TimeUnit.Days)}, If(d <= 0, "오늘 접수", "대기 " & d & "일째"))',
+            X='=296', Y='=97', Width='=90', Height='=18', Align='=Align.Right', Size='=11', FontWeight='=FontWeight.Semibold',
+            Color='=If(DateDiff(DateValue(Text(ThisItem.Created, "yyyy-mm-dd")), Today(), TimeUnit.Days) >= 3, cPrimary, cInk2)',
+            Visible='=ThisItem.Status = "대기" && !IsBlank(ThisItem.Created)  // [PA 전용] 대기 n일째 (3일 넘으면 빨강) · 웹에는 없음'),
+      '예약 관리 목록: 제출 막대 · 대기 일수')
+
+# 11-9 내 신청 목록: D-day · 참석자 제출 막대
+geo(M, 'lblMyCo', w=300)
+geo(M, 'lblMySub', w=224)
+MY_ON = 'ThisItem.Status in ["대기", "승인"]'
+after(M, 'recMyDiv',
+      lbl('lblMyDday', 12, Text='=With({d: DateDiff(Today(), ThisItem.VisitDate, TimeUnit.Days)}, If(d = 0, "오늘", "D-" & d))', X='=396', Y='=16', Width='=68', Height='=22',
+          Align='=Align.Right', Font='=FontNum', FontWeight='=FontWeight.Bold', Size='=13',
+          Color='=If(DateDiff(Today(), ThisItem.VisitDate, TimeUnit.Days) <= 3, cPrimary, cInk2)',
+          Visible=f'={MY_ON} && ThisItem.VisitDate >= Today()  // [PA 전용] 방문까지 남은 날 · 웹은 관리자 상세에만 D-day')
+      + rect('recMyAttBg', 12, X='=320', Y='=74', Width='=144', Height='=4', Fill='=cLine',
+             Visible=f'={MY_ON} && Coalesce(ThisItem.ExpectedHeadcount, 0) > 0  // [PA 전용] 참석자 제출 진행 막대 · 웹에는 없음')
+      + rect('recMyAtt', 12, X='=320', Y='=74', Width='=Round(144 * Min(1, Coalesce(ThisItem.AttendeeCount, 0) / Max(1, Coalesce(ThisItem.ExpectedHeadcount, 0))), 0)', Height='=4',
+             Fill='=If(Coalesce(ThisItem.AttendeeCount, 0) >= Coalesce(ThisItem.ExpectedHeadcount, 0), cGreen, cBlue)',
+             Visible=f'={MY_ON} && Coalesce(ThisItem.ExpectedHeadcount, 0) > 0'),
+      '내 신청 목록: D-day · 제출 막대')
+
+# 11-10 방명록: 별점 분포 (평균 옆)
+dist = [lbl('lblGbDistS', 12, Text='=ThisItem.s & "점"', X='=0', Y='=0', Width='=30', Height='=16', Color='=cInk2', Size='=11'),
+        rect('recGbDistBg', 12, X='=34', Y='=5', Width='=180', Height='=6', Fill='=cSoft'),
+        rect('recGbDist', 12, X='=34', Y='=5', Width='=Round(180 * ThisItem.n / Max(1, CountRows(colGbPublic)), 0)', Height='=6', Fill='=cStar'),
+        lbl('lblGbDistN', 12, Text='=ThisItem.n', X='=220', Y='=0', Width='=40', Height='=16', Color='=cInk2', Size='=11', Font='=FontNum')]
+after('scrGuest', 'galGbAvgStars',
+      gal('galGbDist', 6, dist, Items='=ForAll(Sequence(5), {s: 6 - Value, n: CountIf(colGbPublic, Rating = 6 - Value)})  // [PA 전용] 별점 분포 · 웹에는 없음',
+          X='=1060', Y='=92', Width='=262', Height='=82', TemplateSize='=16', WrapCount='=1'),
+      '방명록: 별점 분포')

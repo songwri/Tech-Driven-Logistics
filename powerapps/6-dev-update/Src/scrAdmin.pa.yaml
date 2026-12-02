@@ -22,6 +22,7 @@
 #   · conBodyAd: 본문만 스크롤 · btnEdSave 저장 중 잠금
 #   · conEdit: 수기 등록 참석자 이메일(InviteEmails)로 Forms 링크 발송 · 수기 건 방명록 메일 선택(FeedbackMailOn) · 웹은 수기 등록 창에서 방문자 명단을 직접 입력
 #   · OnVisible: 공휴일 목록이 끝나 가면 알림 · 수기 등록 번호 끝 무작위 4자리
+#   · (개발자 버전) 목록에 참석자 제출 진행 막대 · 대기 n일째 (3일 넘으면 빨강) · 웹에는 없음
 Screens:
   scrAdmin:
     Properties:

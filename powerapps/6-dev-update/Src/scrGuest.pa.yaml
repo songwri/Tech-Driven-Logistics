@@ -14,6 +14,7 @@
 #   · 공개 화면은 가명 값만 든 GuestbookPublic 을 읽음 (웹은 서버가 가명 값만 내려 줌)
 #   · 등록은 앱이 원본 Guestbook 과 가명 GuestbookPublic 에 바로 저장 (목록 권한: 작성자는 자기 원본만 읽기 · 수정)
 #   · 오른쪽 평균 만족도 카드 (웹은 로봇 · 컨베이어 그림) · conGbBody: 본문만 스크롤
+#   · (개발자 버전) 평균 만족도 옆 별점 분포 막대 · 웹에는 없음
 # 타이머(tmrGbLane) 붙여넣기에서 오류가 나면: 삽입 → 입력 → 타이머를 직접 추가해 이름을 tmrGbLane 으로 바꾸고 Duration 80 · Repeat true · AutoStart true · Visible false, Start · OnTimerEnd 는 이 파일 값
 Screens:
   scrGuest:

@@ -11,6 +11,7 @@
 #   C-8 신청 담당자 행 한 줄(myr1V) · 업체명 말줄임(lblMyCo) · F-02 방문 유형에 파트너사명(myr2V)
 # ── [PA 전용] ──
 #   · conBodyMy: 본문만 스크롤
+#   · (개발자 버전) 목록에 D-day · 참석자 제출 진행 막대 · 웹에는 없음
 Screens:
   scrMy:
     Properties:
