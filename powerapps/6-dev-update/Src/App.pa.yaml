@@ -108,7 +108,6 @@ App:
       // 고객 유형 (F-02, 웹 CLIENT_TYPE_LABEL). 파트너사 소개 고객은 파트너사명(PartnerName) 필수
       ClientTypes = ["기존 고객사", "신규 고객사", "파트너사 소개 고객"];
       Purposes = ["기존 고객사 Lock-in", "신규 영업", "교육", "투어", "기타"];
-      JobOptions = ["경영진", "영업", "기획", "마케팅", "구매", "운영", "물류", "품질관리", "IT/개발", "R&D/연구개발"];
       // 신청 화면 담당(실) 콤보박스 목록 (맨 앞 "선택하세요" 는 안내용 · 저장 불가). "기타" 를 고르면 이름을 직접 입력
       DivisionChoices = Table(
           {Value: "선택하세요"}, {Value: "CL전자담당"}, {Value: "CL LG/LX담당"}, {Value: "CL영업담당"}, {Value: "CL운영담당"},
@@ -347,7 +346,6 @@ App:
       ClearCollect(colStat, FirstN(VisitRequests, 0));
       ClearCollect(colStatPrev, FirstN(VisitRequests, 0));
       ClearCollect(colStatYear, FirstN(VisitRequests, 0));
-      ClearCollect(colStatJobs, FirstN(VisitAttendees, 0));
 
       // 관리자 예약 달력
       Set(gCalMonth, Date(Year(Today()), Month(Today()), 1));

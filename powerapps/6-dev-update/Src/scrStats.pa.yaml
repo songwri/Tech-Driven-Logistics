@@ -8,13 +8,12 @@
 # ************************************************************************************************
 # scrStats — 방문 통계. 개발자 10/18 버전 기준
 # 바뀐 곳: 머리말 · 본문 스크롤(conBodySt) · 각진 모서리 · 색 토큰
-#   T-1 탭(btnTab1~3 · gStatTab) 삭제 → 카드를 한 화면에 이어 붙임 (추이 · 센터 / 유형 · 목적 · 업종 / 담당 · 언어 · 직무)
+#   T-1 탭(btnTab1~3 · gStatTab) 삭제 → 카드를 한 화면에 이어 붙임 (추이 · 센터 / 유형 · 목적 · 업종 / 담당 · 언어)
 #   T-2 모든 막대 값 큰 순 · 가장 큰 막대만 강조 · 건수 옆 비율(%) · 센터 / 투어 종류는 투어 색 유지
 #   T-3 방문 유형 고객 · 기존 / 신규 / 파트너사 · 내부 · 미분류 (galType) · T-4 업종 9종 + 기타, 예전 값 변환, 0건 숨김 (galInd)
 #   F-03 파트너사별 실적 표 (galPartner, 맨 아래)
 # ── [PA 전용] ──
 #   · conBodySt: 본문만 스크롤
-#   · 참석자 직무 카드(lblW3H): 웹은 직무 수집 · 통계를 없앴음
 Screens:
   scrStats:
     Properties:
@@ -1502,7 +1501,7 @@ Screens:
                         BorderThickness: =1
                         Fill: =cSurface
                         Height: =470
-                        Width: =431
+                        Width: =647
                         X: =24
                         Y: =1254
                   - lblW1H:
@@ -1543,8 +1542,8 @@ Screens:
                         BorderThickness: =1
                         Fill: =cSurface
                         Height: =470
-                        Width: =431
-                        X: =467
+                        Width: =659
+                        X: =683
                         Y: =1254
                   - lblW2H:
                       Control: Label@2.5.1
@@ -1560,7 +1559,7 @@ Screens:
                         Size: =15
                         Text: ="투어 언어"
                         Width: =200
-                        X: =487
+                        X: =703
                         Y: =1270
                   - lblW2Sub:
                       Control: Label@2.5.1
@@ -1575,7 +1574,7 @@ Screens:
                         Size: =12
                         Text: ="통역 동반 3건은 별도 표시"
                         Width: =391
-                        X: =487
+                        X: =703
                         Y: =1296
                   - lblInterp:
                       Control: Label@2.5.1
@@ -1589,49 +1588,8 @@ Screens:
                         PaddingTop: =0
                         Text: ="통역 동반  " & CountIf(StatBase, Interpreter = "Y") & "건"
                         Width: =391
-                        X: =487
+                        X: =703
                         Y: =1454
-                  - cardW3:
-                      Control: Rectangle@2.3.0
-                      Properties:
-                        BorderColor: =cLine
-                        BorderThickness: =1
-                        Fill: =cSurface
-                        Height: =470
-                        Width: =432
-                        X: =910
-                        Y: =1254
-                  - lblW3H:
-                      Control: Label@2.5.1
-                      Properties:
-                        Color: =cInk
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        Height: =24
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        PaddingTop: =0
-                        Size: =15
-                        Text: ="참석자 직무"  // [PA 전용] 참석자 Forms 의 직무 통계 · 웹에는 없음 (웹은 직무 수집을 없앰)
-                        Width: =200
-                        X: =930
-                        Y: =1270
-                  - lblW3Sub:
-                      Control: Label@2.5.1
-                      Properties:
-                        Color: =cInk3
-                        Font: =Font.'Segoe UI'
-                        Height: =20
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        PaddingTop: =0
-                        Size: =12
-                        Text: ="참석자 수 기준 (Forms 응답) · 관리자만 집계"
-                        Width: =392
-                        X: =930
-                        Y: =1296
                   - galDiv:
                       Control: Gallery@2.15.0
                       Variant: Vertical
@@ -1709,7 +1667,7 @@ Screens:
                         TemplatePadding: =0
                         TemplateSize: =32
                         Width: =391
-                        X: =487
+                        X: =703
                         Y: =1334
                       Children:
                         - galLangName:
@@ -1752,63 +1710,6 @@ Screens:
                               Text: =ThisItem.v & "  " & Round(ThisItem.v / ThisItem.tot * 100, 0) & "%"
                               Width: =80
                               X: =311
-                              Y: =2
-                  - galJob:
-                      Control: Gallery@2.15.0
-                      Variant: Vertical
-                      Properties:
-                        Fill: =Color.Transparent
-                        Height: =344
-                        Items: |-
-                          =With({rows: Sort(ForAll(JobOptions As o, {k: o.Value, v: CountIf(colStatJobs, o.Value in Jobs), c: cPrimary}), v, SortOrder.Descending)}, AddColumns(Sort(rows, v, SortOrder.Descending), mx, Max(1, Max(rows, v)), tot, Max(1, Sum(rows, v))))
-                        ShowScrollbar: =false
-                        TemplateFill: =Color.Transparent
-                        TemplatePadding: =0
-                        TemplateSize: =34
-                        Width: =392
-                        X: =930
-                        Y: =1334
-                      Children:
-                        - galJobName:
-                            Control: Label@2.5.1
-                            Properties:
-                              Color: =cInk
-                              Font: =Font.'Segoe UI'
-                              Height: =30
-                              OnSelect: =Select(Parent)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Text: =ThisItem.k
-                              Width: =112
-                              Y: =2
-                        - galJobBar:
-                            Control: Rectangle@2.3.0
-                            Properties:
-                              BorderColor: =Color.Transparent
-                              Fill: =If(ThisItem.v > 0 && ThisItem.v = ThisItem.mx, cBrand, cBarDim)  // T-2 가장 큰 막대만 강조
-                              Height: =10
-                              OnSelect: =Select(Parent)
-                              Width: =If(ThisItem.v = 0, 0, Max(3, Round(ThisItem.v / ThisItem.mx * 188, 0)))
-                              X: =120
-                              Y: =12
-                        - galJobVal:
-                            Control: Label@2.5.1
-                            Properties:
-                              Align: =Align.Right
-                              Color: =cInk
-                              Font: =Font.'Segoe UI'
-                              FontWeight: =FontWeight.Semibold
-                              Height: =30
-                              OnSelect: =Select(Parent)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Text: =ThisItem.v & "  " & Round(ThisItem.v / ThisItem.tot * 100, 0) & "%"
-                              Width: =80
-                              X: =312
                               Y: =2
                   - cardPartner:
                       Control: Rectangle@2.3.0
@@ -2466,8 +2367,7 @@ Screens:
                       ClearCollect(colStatPrev, Filter(FirstN(Filter(VisitRequests, VisitDate >= pFrom && VisitDate <= pTo), 2000), gAdminSite = "hq" || (gAdminSite = "main" && ForMain = "Y") || (gAdminSite = "mtv" && ForMtv = "Y")))
                   )
               );
-              ClearCollect(colStatYear, Filter(FirstN(Filter(VisitRequests, VisitDate >= Date(StatYear, 1, 1) && VisitDate <= Date(StatYear, 12, 31)), 2000), gAdminSite = "hq" || (gAdminSite = "main" && ForMain = "Y") || (gAdminSite = "mtv" && ForMtv = "Y")));
-              ClearCollect(colStatJobs, Filter(VisitAttendees, RequestNo in colStat.Title))
+              ClearCollect(colStatYear, Filter(FirstN(Filter(VisitRequests, VisitDate >= Date(StatYear, 1, 1) && VisitDate <= Date(StatYear, 12, 31)), 2000), gAdminSite = "hq" || (gAdminSite = "main" && ForMain = "Y") || (gAdminSite = "mtv" && ForMtv = "Y")))
             PaddingBottom: =0
             PaddingLeft: =4
             PaddingRight: =4

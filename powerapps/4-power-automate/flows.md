@@ -112,7 +112,6 @@
       | Org | `[동적 콘텐츠: 회사 · 소속]` |
       | Email | `[동적 콘텐츠: 이메일]` |
       | CarNo | `[동적 콘텐츠: 차량번호]` |
-      | Jobs | `[식: replace(replace(replace(string(직무 답변), '[', ''), ']', ''), '"', '')]` (값이 없으면 비어 있음) |
       | ConsentAt | `[식: utcNow()]` |
       | ResponseId | `[동적 콘텐츠: 응답 ID]` |
       | VisitDate | `[식: first(body('신청찾기')?['value'])?['VisitDate']]` |
