@@ -14,7 +14,11 @@ import collections, copy, datetime, glob, json, os, re, shutil, sys, uuid
 import yaml
 
 ORIG, SRC, OUT = [os.path.abspath(p) for p in sys.argv[1:4]]
+# --asis: 개발자 v3 처럼 화면 배치를 그대로 두는 앱 (컨테이너 풀기 · 화면 크기 · 자리표시 채우기 · YAML 다시 쓰기 없음, Src 파일은 그대로 복사)
+ASIS = '--asis' in sys.argv
 ORDER = ['scrBook', 'scrDone', 'scrMy', 'scrAdmin', 'scrCalendar', 'scrStats', 'scrData', 'scrGuest', 'scrGuestAdmin', 'scrGuides']
+if ASIS:
+    ORDER = [l.strip()[2:] for l in open(os.path.join(ORIG, 'Src', '_EditorState.pa.yaml'), encoding='utf-8') if l.strip().startswith('- scr')]
 
 TYPE = {'Label@2.5.1': ('label', ''), 'Classic/Button@2.2.0': ('button', ''), 'Rectangle@2.3.0': ('rectangle', ''),
         'Classic/TextInput@2.3.2': ('text', ''), 'Classic/CheckBox@2.1.0': ('checkbox', ''),
@@ -198,12 +202,16 @@ for f in glob.glob(os.path.join(ORIG, 'Controls', '*.json')):
     t = json.load(open(f, encoding='utf-8'))['TopParent']
     orig_files[t['Name']] = (os.path.basename(f), t)
 orig_json, orig_explicit = {}, {}
-for sname in ORDER[:7]:
+for sname in (ORDER if ASIS else ORDER[:7]):
     _, t = orig_files[sname]
     for c in jwalk(t):
         orig_json[c['Name']] = c
     for n in load_screen(os.path.join(ORIG, 'Src', sname + '.pa.yaml')).walk():
         orig_explicit[n.name] = set(n.props)
+        # 개발자 앱이 쓰는 컨트롤 버전 이름(예: Classic/DropDown@2.4.0)도 같은 종류로 인식
+        if n.control and n.control not in TYPE and n.name in orig_json:
+            j = orig_json[n.name]
+            TYPE[n.control] = (j['Template']['Name'], None if j['Template']['Name'] == 'gallery' else j['VariantName'])
 
 kind = lambda c: (c['Template']['Name'], c['VariantName'])
 category, defaults_cnt, donors = {}, collections.defaultdict(collections.Counter), {}
@@ -318,12 +326,14 @@ def build(node, parent, z):
 # ---------------------------------------------------------------- 실제 값 (자리표시 → 개발자 앱 값)
 app0 = json.load(open(os.path.join(ORIG, 'Controls', '1.json'), encoding='utf-8'))
 _f = next(r['InvariantScript'] for r in app0['TopParent']['Rules'] if r['Property'] == 'Formulas')
-FORMS = re.search(r'FormsPrefillUrl = "([^"]+)"', _f).group(1)
+FORMS = (re.search(r'FormsPrefillUrl = "([^"]+)"', _f) or re.search('(.*)', '')).group(1)
 SITE = re.search(r'(https://[^"/\\]+\.sharepoint\.com/sites/[^"/\\]+)',
                  open(os.path.join(ORIG, 'References', 'DataSources.json'), encoding='utf-8').read().replace('\\/', '/')).group(1)
 
 
 def real(t):
+    if ASIS:
+        return t
     t = t.replace('https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=<참석자 Forms id>&<신청번호 질문 id>=REQNO', FORMS)
     t = t.replace('https://<회사>.sharepoint.com/sites/<사이트>', SITE)
     t = t.replace('ox = Max(0, (sw - 1366) / 2);     // 머리말 · 창(대화 상자)을 가운데 두기 위한 왼쪽 여백',
@@ -338,18 +348,19 @@ for f in glob.glob(os.path.join(OUT, 'Controls', '*.json')):
     os.remove(f)
 for f in glob.glob(os.path.join(OUT, 'Src', 'scr*.pa.yaml')):
     os.remove(f)
-if os.path.exists(os.path.join(OUT, 'AppCheckerResult.sarif')):
+if not ASIS and os.path.exists(os.path.join(OUT, 'AppCheckerResult.sarif')):
     os.remove(os.path.join(OUT, 'AppCheckerResult.sarif'))
 
 screens = {}
 count = collections.Counter()
 for idx, sname in enumerate(ORDER):
     r = load_screen(os.path.join(SRC, sname + '.pa.yaml'))
-    ph = page_height(r)
-    drop_timer(r)
-    r.children = flatten_children(r.children, '0', '0', 'true', 'sw', 'sh')
-    r.props['Width'] = '=Max(App.Width, 1366)'
-    r.props['Height'] = f'=Max(App.Height, {ph})'
+    if not ASIS:
+        ph = page_height(r)
+        drop_timer(r)
+        r.children = flatten_children(r.children, '0', '0', 'true', 'sw', 'sh')
+        r.props['Width'] = '=Max(App.Width, 1366)'
+        r.props['Height'] = f'=Max(App.Height, {ph})'
     screens[sname] = r
     if sname in orig_files:
         fname, t = orig_files[sname]
@@ -369,6 +380,9 @@ for idx, sname in enumerate(ORDER):
         count[c['Template']['Name']] += 1
     json.dump({'TopParent': t}, open(os.path.join(OUT, 'Controls', fname), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
+    if ASIS:
+        shutil.copyfile(os.path.join(SRC, sname + '.pa.yaml'), os.path.join(OUT, 'Src', sname + '.pa.yaml'))
+        continue
     open(os.path.join(OUT, 'Src', sname + '.pa.yaml'), 'w', encoding='utf-8').write(emit_screen(r))
     # 다시 읽어 같은지 확인
     back = load_screen(os.path.join(OUT, 'Src', sname + '.pa.yaml'))
@@ -382,13 +396,15 @@ for rule in app0['TopParent']['Rules']:
         rule['InvariantScript'] = str(ay[rule['Property']])[1:]
 json.dump(app0, open(os.path.join(OUT, 'Controls', '1.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 open(os.path.join(OUT, 'Src', 'App.pa.yaml'), 'w', encoding='utf-8').write(app_text)
-ed = open(os.path.join(OUT, 'Src', '_EditorState.pa.yaml'), encoding='utf-8').read()
-ed = ed.split('  ScreensOrder:')[0] + '  ScreensOrder:\n' + ''.join(f'    - {s}\n' for s in ORDER)
-open(os.path.join(OUT, 'Src', '_EditorState.pa.yaml'), 'w', encoding='utf-8').write(ed)
+if not ASIS:
+    ed = open(os.path.join(OUT, 'Src', '_EditorState.pa.yaml'), encoding='utf-8').read()
+    ed = ed.split('  ScreensOrder:')[0] + '  ScreensOrder:\n' + ''.join(f'    - {s}\n' for s in ORDER)
+    open(os.path.join(OUT, 'Src', '_EditorState.pa.yaml'), 'w', encoding='utf-8').write(ed)
 
 p = json.load(open(os.path.join(OUT, 'Properties.json'), encoding='utf-8'))
-p['DocumentLayoutScaleToFit'] = False
-p['DocumentLayoutMaintainAspectRatio'] = False
+if not ASIS:
+    p['DocumentLayoutScaleToFit'] = False
+    p['DocumentLayoutMaintainAspectRatio'] = False
 p['ControlCount'] = {k: count[k] for k in ['screen', 'rectangle', 'button', 'label', 'gallery', 'galleryTemplate', 'text', 'dropdown', 'checkbox', 'datepicker'] if count[k]}
 json.dump(p, open(os.path.join(OUT, 'Properties.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 h = json.load(open(os.path.join(OUT, 'Header.json'), encoding='utf-8'))

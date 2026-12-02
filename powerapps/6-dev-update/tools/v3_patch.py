@@ -1,0 +1,303 @@
+# 개발자 v3 솔루션(TDL_VISITOR 3.x, Studio 내보내기 또는 개발자 전달 zip)에 결정 사항을 얹어 같은 파일 · 같은 개수로 다시 묶음
+#
+#   python3 v3_patch.py <개발자 솔루션 zip> <출력 zip> <새 버전 예: 3.0.2.4> <흐름 B 알림 받을 메일> <우리 Src 폴더(6-dev-update/Src)>
+#
+# 개발자 앱은 pac 으로 묶여 Studio 가 화면 YAML(Src/*.pa.yaml)을 원본으로 읽음(packed.json LoadFromYaml). 그래서 YAML 만 고치고
+# 나머지 파일(Controls · DataSources · packed.json 등)은 그대로 둠 — 개발자 patch-export.py 와 같은 방식.
+# 이 파일에는 회사 값이 없음 (메일은 실행할 때 인자로 받음).
+import datetime, io, json, re, sys, zipfile
+import yaml
+
+SRC_ZIP, OUT_ZIP, VERSION, ALERT_MAIL, OUR_SRC = sys.argv[1:6]
+src = zipfile.ZipFile(SRC_ZIP)
+order = [i.filename for i in src.infolist()]
+files = {n: src.read(n) for n in order}
+APP = next(n for n in order if n.endswith('_DocumentUri.msapp'))
+ms = zipfile.ZipFile(io.BytesIO(files[APP]))
+ms_order = [i.filename for i in ms.infolist()]
+mfiles = {n: ms.read(n) for n in ms_order}
+log = []
+
+
+def yname(screen):
+    return next(n for n in ms_order if n.replace('\\', '/') == f'Src/{screen}.pa.yaml')
+
+
+def edit(screen, old, new, count=1, why=''):
+    n = yname(screen)
+    s = mfiles[n].decode('utf-8')
+    c = s.count(old)
+    assert c == count, f'{screen}: {why or old[:60]!r} 찾은 수 {c} (기대 {count})'
+    mfiles[n] = s.replace(old, new).encode('utf-8')
+    log.append(f'{screen}: {why}')
+
+
+def block(screen, control):
+    """YAML 에서 컨트롤 하나의 '      - 이름:' 부터 다음 같은 깊이 항목 앞까지"""
+    s = mfiles[yname(screen)].decode('utf-8')
+    m = re.search(r'^( *)- ' + re.escape(control) + r':\n', s, re.M)
+    assert m, f'{screen}.{control} 없음'
+    ind = len(m.group(1))
+    nxt = re.compile(r'^ {0,%d}\S' % ind, re.M).search(s, m.end())
+    return s[m.start():nxt.start() if nxt else len(s)]
+
+
+def prop_block(screen, control, prop):
+    b = block(screen, control)
+    m = re.search(r'^( *)' + prop + r': (\|-\n(?:\1  .*\n|\n)*|.*\n)', b, re.M)
+    assert m, f'{screen}.{control}.{prop} 없음'
+    return m.group(0), len(m.group(1))
+
+
+def set_prop(screen, control, prop, value, why):
+    old, ind = prop_block(screen, control, prop)
+    if '\n' in value:
+        new = ' ' * ind + prop + ': |-\n' + ''.join(' ' * (ind + 2) + ln + '\n' for ln in value.split('\n'))
+    else:
+        new = ' ' * ind + prop + ': ' + value + '\n'
+    b = block(screen, control)
+    edit(screen, b, b.replace(old, new, 1), why=why)
+
+
+def ours(screen, control, prop):
+    y = yaml.safe_load(open(f'{OUR_SRC}/{screen}.pa.yaml', encoding='utf-8'))['Screens'][screen]
+
+    def w(ch):
+        for d in ch or []:
+            (k, v), = d.items()
+            if k == control:
+                return v
+            r = w(v.get('Children'))
+            if r:
+                return r
+    return w(y['Children'])['Properties'][prop]
+
+
+# ============================================================ 앱
+# 1) 보안팀(11/23): 신청 담당자 본인 개인정보 동의 체크 삭제 · ConsentAt 저장 안 함
+edit('scrBook', 'Reset(txtComment); Reset(txtAttMail); Reset(chkConsent);', 'Reset(txtComment); Reset(txtAttMail);', why='동의 체크 초기화 삭제')
+edit('scrBook', '3, chkConsent.Value && !gSaving,', '3, !gSaving,', why='[신청하기] 동의 조건 삭제')
+for c in ('chkConsent', 'recConsent'):
+    edit('scrBook', block('scrBook', c), '', why=f'{c} 삭제')
+b = block('scrBook', 'lblConsent')
+nb = re.sub(r'( *Text: )\|-\n *=.*\n', r'\1="참석자 개인정보는 참석자 본인이 Forms 에서 수집 · 이용 동의를 하고 직접 입력합니다. (신청 담당자 정보는 사내 계정 정보라 별도 동의를 받지 않습니다.)"\n', b, count=1)
+nb = nb.replace('- lblConsent:', '- lblAttNote:').replace('Y: =524', 'Y: =476').replace('Height: =126', 'Height: =40')
+assert nb != b
+edit('scrBook', b, nb, why='동의 안내 상자 → 참석자 Forms 동의 안내 한 줄')
+
+# 2) 대기 신청도 시간 차지(웹과 같음, 11/11) + 신청번호 무작위 4자리 — 우리 완성본 수식을 옮기고 개발자 파트너사명 규칙은 유지
+f = ours('scrBook', 'btnNext', 'OnSelect')
+f = f.replace('PartnerName: If(gCategory = "external" && gClientType = "파트너사 소개 고객", Trim(txtPartner.Text), "-"),',
+              'PartnerName: If(gCategory = "external" && gClientType = "파트너사 소개 고객", Substitute(Trim(txtPartner.Text), ",", " "), "-"),')
+assert 'Substitute(Trim(txtPartner.Text)' in f and 'gClaim' in f and 'ConsentAt' not in f
+set_prop('scrBook', 'btnNext', 'OnSelect', f, '신청: 대기 자리 먼저 잡기 · 무작위 신청번호 · 동의 시각 저장 안 함')
+
+# 3) 담당자 의견 → 고객사 물성 및 관심 설비 사전 정보 (웹 PR #102)
+set_prop('scrBook', 'lblComment', 'Text', '="고객사 물성 및 관심 설비 사전 정보 (선택)"', '사전 정보 칸 이름')
+b = block('scrBook', 'txtComment')
+edit('scrBook', b, b.replace('            Default: =""\n', '            Default: =""\n            HintText: ="취급 물성(품목·포장 형태·보관 온도 등)과 관심 있는 설비를 미리 적어 주시면 투어 가이드 시 참고하겠습니다."\n', 1), why='사전 정보 입력 예시')
+
+# 4) 공휴일 목록이 끝난 해 뒤 날짜 닫기 + 관리자 알림
+s = mfiles[yname('App')].decode('utf-8')
+m = re.search(r'(\n( *)HolidayKeys = \[.*?\];\n)', s, re.S)
+edit('App', m.group(1), m.group(1) + m.group(2) + '// [PA 전용] 공휴일 목록의 마지막 해. 그 뒤 날짜는 신청 달력에서 닫고 관리자 화면에서 알림 · 웹은 공휴일을 해마다 계산\n'
+     + m.group(2) + 'HolidayLastYear = Max(ForAll(HolidayKeys As h, {Y: Value(Left(h.Value, 4))}), Y);\n', why='HolidayLastYear')
+edit('App', '&& D >= If(gTour.Mtv, EarliestMtv, EarliestBase) && !(K in HolidayKeys.Value)}',
+     '&& D >= If(gTour.Mtv, EarliestMtv, EarliestBase) && !(K in HolidayKeys.Value) && Year(D) <= HolidayLastYear}', why='신청 달력 공휴일 목록 끝 뒤 닫기')
+edit('scrAdmin', '        ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))\n    Children:',
+     '        ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")));\n'
+     '        // [PA 전용] 공휴일 목록이 끝나 가면 알림 · 웹은 공휴일 자동 계산\n'
+     '        If(Year(Today()) + 1 > HolidayLastYear, Notify("공휴일 목록(App.Formulas 의 HolidayKeys)이 " & HolidayLastYear & "년까지만 있습니다. 그 뒤 날짜는 신청 달력에서 닫혀 있으니 다음 해 공휴일을 추가해 주세요.", NotificationType.Warning))\n    Children:',
+     why='관리자 화면 공휴일 알림')
+
+# 5) 실제 방문 인원 (ActualHeadcount 숫자 열) — 통계 인원은 실제 → 신청 인원 순 (웹 headcountOf)
+HC = 'Coalesce(ActualHeadcount, ExpectedHeadcount)'
+edit('App', 'KpiCur3 = Coalesce(Sum(StatBase, ExpectedHeadcount), 0);', f'KpiCur3 = Coalesce(Sum(StatBase, {HC}), 0);', why='KPI 방문 인원')
+edit('App', 'KpiPrev3 = Coalesce(Sum(StatBasePrev, ExpectedHeadcount), 0);', f'KpiPrev3 = Coalesce(Sum(StatBasePrev, {HC}), 0);', why='KPI 방문 인원(전년)')
+edit('App', 'Heads: Sum(Rows, ExpectedHeadcount),', f'Heads: Sum(Rows, {HC}),', why='파트너사별 인원')
+EDIT_VIS = '=gShowEdit && gEditMode = "edit" && Left(gSel.Title, 1) <> "M"'
+NEWCTL = f'''      - lblEdActual:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="실제 방문 인원"
+            X: =1023
+            Y: =504
+            Width: =136
+            Height: =18
+            Color: =cInk2
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =12
+            Visible: {EDIT_VIS}
+      - txtEdActual:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Default: =If(gEditMode = "edit" && !IsBlank(gSel.ActualHeadcount), Text(gSel.ActualHeadcount), "")
+            HintText: ="비우면 신청 인원"
+            X: =1023
+            Y: =524
+            Width: =136
+            Height: =34
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            Fill: =cSurface
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Format: =TextFormat.Number
+            HoverBorderColor: =cInk3
+            PaddingLeft: =10
+            PaddingRight: =10
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =12
+            Visible: {EDIT_VIS}
+      - chkEdMail:
+          Control: Classic/CheckBox@2.1.0
+          Properties:
+            Text: ="방문 완료 시 참석자에게 방명록 메일 보내기"
+            Default: =If(gEditMode = "edit", gSel.FeedbackMailOn = "Y", false)
+            X: =891
+            Y: =568
+            Width: =268
+            Height: =28
+            CheckboxBackgroundFill: =If(Self.Value, cPrimary, cWhite)
+            CheckboxBorderColor: =cInk3
+            CheckmarkFill: =cWhite
+            Color: =cInk
+            Font: =Font.'Segoe UI'
+            Size: =11
+            Visible: =gShowEdit && (gEditMode = "new" || Left(gSel.Title, 1) = "M")
+'''
+b = block('scrAdmin', 'txtEdHeads')
+edit('scrAdmin', b, b + NEWCTL, why='정보 수정 창: 실제 방문 인원 · 수기 건 방명록 메일 선택')
+edit('scrAdmin', 'Reset(txtEdHeads)', 'Reset(txtEdHeads); Reset(txtEdActual); Reset(chkEdMail)', count=2, why='창 열 때 초기화')
+edit('scrAdmin', '!IsNumeric(txtEdHeads.Text) || Value(txtEdHeads.Text) <= 0, Notify("방문 인원을 입력하세요.", NotificationType.Warning),',
+     '!IsNumeric(txtEdHeads.Text) || Value(txtEdHeads.Text) <= 0, Notify("방문 인원을 입력하세요.", NotificationType.Warning),\n'
+     '                  !IsBlank(Trim(txtEdActual.Text)) && (!IsNumeric(txtEdActual.Text) || Value(txtEdActual.Text) < 0), Notify("실제 방문 인원은 숫자로 입력하세요.", NotificationType.Warning),',
+     why='실제 방문 인원 숫자 확인')
+s = mfiles[yname('scrAdmin')].decode('utf-8')
+m = re.search(r'\n( *)ExpectedHeadcount: Value\(txtEdHeads\.Text\),\n', s)
+edit('scrAdmin', m.group(0), m.group(0) + m.group(1) + 'ActualHeadcount: If(gEditMode = "edit" && Left(no, 1) <> "M" && !IsBlank(Trim(txtEdActual.Text)), Value(txtEdActual.Text), Blank()),\n'
+     + m.group(1) + 'FeedbackMailOn: If(Left(no, 1) = "M" && chkEdMail.Value, "Y", "N"),  // [PA 전용] 수기 건 방문 완료 방명록 메일 여부 (흐름 TDLVisitDecision) · 웹은 수기 등록 창 체크\n',
+     why='저장: ActualHeadcount · FeedbackMailOn')
+s = mfiles[yname('scrAdmin')].decode('utf-8')
+i = s.index('=With({n: CountRows(galAtt.AllItems)}, "제출 " & Coalesce(n, 0) & "명 (신청 시 예상 "')
+j = s.index('\n', i)
+line = s[i:j]
+assert line.endswith(')')
+edit('scrAdmin', line, line[:-1] + ' & If(IsBlank(gSel.ActualHeadcount), "", " · 실제 방문 " & gSel.ActualHeadcount & "명"))', why='상세: 실제 방문 인원 표시')
+
+# 6) 대기 자리 처리: 승인(자기 대기 자리는 겹침에서 빼고 → 예약 자리로), 거절(대기 자리 삭제), 정보 수정 · 데이터 관리 동기화
+edit('scrAdmin', 'done && CountRows(Filter(Filter(TourBusy, DateKey = cur.DateKey), ', 'done && CountRows(Filter(Filter(TourBusy, DateKey = cur.DateKey, Title <> cur.Title), ', why='승인 겹침에서 자기 대기 자리 제외')
+s = mfiles[yname('scrAdmin')].decode('utf-8')
+m = re.search(r'\n( *)done,\n( *)Patch\(\n( *)TourBusy,\n', s)
+assert m and s.count(m.group(0)) == 1
+edit('scrAdmin', m.group(0), f'\n{m.group(1)}done,\n{m.group(2)}RemoveIf(TourBusy, Title = cur.Title, Kind = "대기");\n{m.group(2)}Patch(\n{m.group(3)}TourBusy,\n', why='승인 확정: 대기 자리 → 예약 자리')
+edit('scrAdmin', 'Notify("거절했습니다. 거절 메일이 발송됩니다.", NotificationType.Success),',
+     'RemoveIf(TourBusy, Title = cur.Title, Kind = "대기"); Notify("거절했습니다. 거절 메일이 발송됩니다.", NotificationType.Success),', why='거절: 대기 자리 삭제')
+edit('scrAdmin', '{occ: gEdTour <> "other" && st = "승인"}', '{occ: gEdTour <> "other" && st in ["대기", "승인"]}', why='정보 수정: 대기도 자리 차지')
+s = mfiles[yname('scrAdmin')].decode('utf-8')
+m = re.search(r'\n( *)occ,\n( *)Patch\(\n *TourBusy,\n *Defaults\(TourBusy\),\n(?: *.*\n){2,3}? *Kind: "예약", Reason: "-"\n', s)
+assert m
+edit('scrAdmin', m.group(0), m.group(0).replace('Kind: "예약", Reason: "-"', 'Kind: If(st = "대기", "대기", "예약"), Reason: "-"'), why='정보 수정: 대기는 대기 자리')
+edit('scrData', 'RemoveIf(TourBusy, Title = old.Title, Kind = "예약");', 'RemoveIf(TourBusy, Title = old.Title, Kind <> "막힘");', why='데이터 관리 동기화')
+edit('scrData', 'If(no <> old.Title, RemoveIf(TourBusy, Title = no, Kind = "예약"));', 'If(no <> old.Title, RemoveIf(TourBusy, Title = no, Kind <> "막힘"));', why='데이터 관리 동기화')
+edit('scrData', 'st in ["승인", "완료"],', 'st in ["대기", "승인", "완료"],', why='데이터 관리 동기화: 대기 포함')
+s = mfiles[yname('scrData')].decode('utf-8')
+i = s.index('{Title: no, DateKey: Trim(txtEfVDateKey.Text)')
+j = s.index('\n', i)
+line = s[i:j]
+assert line.count('Kind: "예약"') == 1
+edit('scrData', line, line.replace('Kind: "예약"', 'Kind: If(st = "대기", "대기", "예약")'), why='데이터 관리 동기화: 대기 자리')
+
+files[APP] = None
+
+
+# ============================================================ 흐름
+def flow(prefix):
+    n = next(x for x in order if x.startswith('Workflows/' + prefix))
+    return n, json.loads(files[n])
+
+
+def save(n, d):
+    files[n] = json.dumps(d, ensure_ascii=False).encode('utf-8')
+
+
+# C 결정: 후기 메일 — 미래 방문일 발송 막기(테스트 해제 되돌림) · 수기 건은 FeedbackMailOn = Y 일 때만 · 외국인 이름은 영문 메일
+n, d = flow('TDLVisitDecision')
+cs = d['properties']['definition']['actions']['Switch']['cases']['완료']['actions']['후기조건']
+conds = cs['expression']['and']
+conds.append({'lessOrEquals': ["@formatDateTime(triggerOutputs()?['body/field_3'], 'yyyy-MM-dd')",
+                               "@formatDateTime(convertFromUtc(utcNow(), 'Korea Standard Time'), 'yyyy-MM-dd')"]})
+conds.append({'or': [{'not': {'startsWith': ["@triggerOutputs()?['body/Title']", 'M']}},
+                     {'equals': ["@coalesce(triggerOutputs()?['body/FeedbackMailOn'], 'N')", 'Y']}]})
+acts = cs['actions']
+src_list = acts['후기메일']['inputs']['from']
+acts['외국인이름'] = {'type': 'Query', 'runAfter': {'후기링크': ['Succeeded']},
+                  'inputs': {'from': src_list, 'where': "@and(not(empty(trim(coalesce(item()?['Title'], '')))), "
+                             + ", ".join("not(contains(toUpper(uriComponent(trim(coalesce(item()?['Title'], '')))), '%%%s'))" % h for h in ['EA', 'EB', 'EC', 'ED']) + ")"}}
+acts['영문주소'] = {'type': 'Select', 'runAfter': {'외국인이름': ['Succeeded']},
+                 'inputs': {'from': "@body('외국인이름')", 'select': acts['후기메일']['inputs']['select']}}
+acts['후기발송']['runAfter'] = {'영문주소': ['Succeeded']}
+lang = acts['후기발송']['actions']['주소있나']['actions']['후기메일발송']
+assert lang['expression'] == {'equals': ["@equals(triggerOutputs()?['body/field_23'], '한국어')", True]}
+lang['expression'] = {'equals': ["@and(equals(triggerOutputs()?['body/field_23'], '한국어'), not(contains(body('영문주소'), items('후기발송'))))", True]}
+save(n, d)
+log.append('흐름 C: 후기 메일 미래 방문일 막기 · 수기 건 FeedbackMailOn · 외국인 이름 영문')
+
+# D 보관: 매일, 참석자 정보 방문 종료일로부터 3개월 (보안팀 11/23). 방명록 1년은 그대로
+n, d = flow('TDLRetention')
+df = d['properties']['definition']
+for t in df['triggers'].values():
+    t['recurrence'] = {'frequency': 'Day', 'interval': 1, 'schedule': {'hours': ['3'], 'minutes': [0]}, 'timeZone': 'Korea Standard Time'}
+p = df['actions']['만료']['inputs']['parameters']
+assert p['$filter'].startswith('field_9 lt ')
+p['$filter'] = "field_9 lt '@{addToTime(utcNow(), -3, 'Month', 'yyyy-MM-dd')}'"
+save(n, d)
+log.append('흐름 D: 매일 · 참석자 3개월')
+
+# B 참석자 수집: 동의하지 않은 응답(Forms 분기로 성함 없이 끝남) 저장 안 함 · 알림 메일 받는 사람
+n, d = flow('TDLAttendeeCollect')
+acts = d['properties']['definition']['actions']
+if '동의확인' not in acts:
+    name_expr = acts['Create_item']['inputs']['parameters']['item/Title']
+    assert name_expr.startswith("@outputs('응답')")
+    first = [k for k, v in acts.items() if v.get('runAfter') == {'응답': ['Succeeded']}]
+    acts['동의확인'] = {'type': 'If', 'runAfter': {'응답': ['Succeeded']},
+                     'expression': {'and': [{'equals': ['@empty(trim(coalesce(' + name_expr[1:] + ", '')))", True]}]},
+                     'actions': {'동의안함_종료': {'type': 'Terminate', 'runAfter': {}, 'inputs': {'runStatus': 'Succeeded'}}},
+                     'else': {'actions': {}}}
+    for k in first:
+        acts[k]['runAfter'] = {'동의확인': ['Succeeded']}
+txt = json.dumps(d, ensure_ascii=False)
+mails = set(re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+', txt))
+for m_ in mails:
+    if m_.lower() != ALERT_MAIL.lower():
+        txt = txt.replace(m_, ALERT_MAIL)
+files[n] = txt.encode('utf-8')
+log.append(f'흐름 B: 동의 안 한 응답 저장 안 함 · 알림 메일 {len(mails)}곳 → 지정 메일')
+
+# ============================================================ 앱 파일 · 버전 · 묶기
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+    for nm in ms_order:
+        z.writestr(nm, mfiles[nm])
+files[APP] = buf.getvalue()
+sx = files['solution.xml'].decode('utf-8')
+sx = re.sub(r'<Version>[^<]+</Version>', f'<Version>{VERSION}</Version>', sx, count=1)
+files['solution.xml'] = sx.encode('utf-8')
+now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+files['customizations.xml'] = re.sub(r'<AppVersion>[^<]*</AppVersion>', f'<AppVersion>{now}</AppVersion>', files['customizations.xml'].decode('utf-8'), count=1).encode('utf-8')
+with zipfile.ZipFile(OUT_ZIP, 'w', zipfile.ZIP_DEFLATED) as z:
+    for nm in order:
+        z.writestr(nm, files[nm])
+for x in log:
+    print(' ·', x)
+print('ok', VERSION, OUT_ZIP)

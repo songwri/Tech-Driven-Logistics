@@ -26,3 +26,22 @@ python3 6-dev-update/tools/solution_pack.py $W/TDL_VISITOR_1_0_0_1.zip $W/msapp_
 
 `Src/` · `tools/` 를 고쳐 올리면 GitHub 가 `check_src.py` 로 자동 점검합니다 (`.github/workflows/powerapps-check.yml`).
 이름 중복 · 수식 괄호 · 없는 컨트롤 참조 · 없는 화면 이동 · 쓸 수 없는 컨트롤 종류를 잡습니다. 빨간 X 가 뜨면 zip 을 만들기 전에 고칩니다.
+
+## 개발자 v3 (TDL_VISITOR 3.x) 에 결정 사항 얹기 — `v3_patch.py`
+
+개발자가 자체 생성기로 만든 v3 솔루션은 Studio 가 화면 YAML(`Src/*.pa.yaml`)을 원본으로 읽습니다(`packed.json` 의 `LoadFromYaml`).
+그래서 YAML 과 흐름만 고치고 나머지 파일은 그대로 두어 **파일 이름 · 개수 · 순서가 같은** zip 을 만듭니다.
+
+```bash
+python3 6-dev-update/tools/v3_patch.py <개발자 또는 Studio 내보내기 zip> <출력 zip> <새 버전> <흐름 B 알림 받을 메일> 6-dev-update/Src
+```
+
+| 바꾸는 것 | 내용 |
+| --- | --- |
+| scrBook | 담당자 동의 체크 삭제(보안팀) · 대기 신청도 시간 차지 · 무작위 신청번호 · 사전 정보 칸 이름 |
+| App · scrAdmin · scrData | 공휴일 목록 끝 뒤 날짜 닫기 · 실제 방문 인원(ActualHeadcount) · 수기 건 방명록 메일 선택(FeedbackMailOn) · 대기 자리 승인 · 거절 · 수정 · 동기화 |
+| 흐름 C | 후기 메일 미래 방문일 막기 · 수기 건 FeedbackMailOn · 외국인 이름 영문 메일 |
+| 흐름 D | 매일 · 참석자 3개월 |
+| 흐름 B | 동의 안 한 응답 저장 안 함 · 알림 메일 받는 사람 |
+
+개발자 소스가 바뀌어 찾을 곳이 없으면 어느 항목인지 알려 주고 멈춥니다(조용히 넘어가지 않음).
