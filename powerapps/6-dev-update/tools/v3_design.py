@@ -739,3 +739,262 @@ for i, x_ in ((0, 24), (1, 358), (3, 1026)):
 # 12-4 신청 완료: 체크 표시가 그려지며 나타남
 put_prop('scrDone', 'tagOk', 'Visible', '=false', '체크 버튼 숨김 (그림으로 바꿈)')
 after('scrDone', 'tagOk', img('imgDoneCheck', 6, Image='=DoneCheckSvg  // [PA 전용] 체크가 그려지며 나타남 · 웹은 정지 아이콘', X='=651', Y='=132', Width='=64', Height='=64'), '신청 완료 체크 그림')
+
+# =====================================================================================================
+# 13. 예약 한 화면: 위(스크롤 없이) = 작은 달력 + 그날 예약 · 예약 목록 · 선택 건 요약과 승인 버튼, 아래(스크롤) = 참석자 명단 · 메모
+#   메뉴 '예약 관리' + '달력' → '예약' 하나. 큰 달력(scrCalendar)은 '큰 달력 ›' 링크로 남김 (막기 풀기 · 칩 보기)
+#   스크롤 영역 부품 정의(templates/groupContainer_1.3.0.json)도 Microsoft 공개 시험 앱에서 가져옴
+# =====================================================================================================
+_tj = json.loads(mfiles[tpl_name].decode('utf-8-sig'))
+if not any(t['Name'] == 'groupContainer' for t in _tj['UsedTemplates']):
+    _tj['UsedTemplates'].append(json.load(open(os.path.join(_TOOLS, 'templates', 'groupContainer_1.3.0.json'), encoding='utf-8')))
+    mfiles[tpl_name] = (b'\xef\xbb\xbf' if _bom else b'') + json.dumps(_tj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    log.append('References/Templates.json: 스크롤 영역(groupContainer 1.3.0) 부품 등록')
+
+
+def btn(name, ind, text, fill='=cSurface', color='=cInk', border=None, **p):
+    base = {'Text': text, 'BorderColor': border or '=Color.Transparent', 'BorderThickness': '=1' if border else '=0', 'Color': color, 'DisabledColor': '=cInk3',
+            'DisabledFill': '=cSoft', 'Fill': fill, 'Font': "=Font.'Segoe UI'", 'FontWeight': '=FontWeight.Semibold', 'HoverColor': color,
+            'HoverFill': '=cSoft' if fill in ('=cSurface', '=Color.Transparent') else fill, 'PaddingBottom': '=0', 'PaddingLeft': '=4', 'PaddingRight': '=4', 'PaddingTop': '=0',
+            'PressedColor': color, 'PressedFill': '=cLine' if fill in ('=cSurface', '=Color.Transparent') else fill, 'RadiusBottomLeft': '=2', 'RadiusBottomRight': '=2',
+            'RadiusTopLeft': '=2', 'RadiusTopRight': '=2', 'Size': '=13'}
+    return ctl_yaml(name, 'Classic/Button@2.2.0', {**base, **p}, ind)
+
+
+def pill(name, ind, st, **p):
+    sty = f'LookUp(StatusStyle, S = {st})'
+    return btn(name, ind, f'={st}', fill=f'={sty}.Bg', color=f'={sty}.Fg', DisplayMode='=DisplayMode.View', DisabledFill=f'={sty}.Bg', DisabledColor=f'={sty}.Fg',
+               HoverFill=f'={sty}.Bg', PressedFill=f'={sty}.Bg', Size='=11', PaddingLeft='=0', PaddingRight='=0', **p)
+
+
+A = 'scrAdmin'
+SEL = '!IsBlank(gSel)'
+# 선택 건 표시 조건: 목록 필터에 없어도(달력에서 고른 건) 보이게
+_t = mfiles[yname(A)].decode('utf-8')
+_old = '(!IsBlank(gSel) && CountRows(Filter(galAdm.AllItems, Title = gSel.Title)) > 0)'
+edit(A, _old, f'({SEL})', count=_t.count(_old), why='선택 건 표시 조건: 달력에서 고른 건도')
+delete(A, 'btnAdmToCal', '달력에서 보기 삭제 (같은 화면에 달력)')
+
+# 이름 붙인 수식: 달력에 쓸 그 달 예약 · 막기
+ap = mfiles[yname('App')].decode('utf-8')
+m_ = re.search(r'\n( *)PendingCount = [^\n]*\n', ap)
+ind = m_.group(1)
+edit('App', m_.group(0), m_.group(0) + ind + '// [PA 전용] 예약 화면 작은 달력 (예약 관리 + 달력 한 화면) · 웹은 예약 관리와 달력이 탭으로 나뉨\n'
+     + ind + 'AdmMonthReqs = Filter(SiteReqs, StartsWith(DateKey, Text(gAdmMonth, "yyyy-mm")) && !(Status in ["거절", "취소"]));\n'
+     + ind + 'AdmMonthBlocks = Filter(TourBusy, MonthKey = Text(gAdmMonth, "yyyy-mm") && Kind = "막힘");\n'
+     + ind + 'AdmDayReqs = Sort(Filter(SiteReqs, DateKey = gAdmDay && !(Status in ["거절", "취소"])), Slot, SortOrder.Ascending);\n', why='예약 화면 달력 수식')
+
+# 화면 열 때: 달력 달 · 날짜 (고른 건이 있으면 그 날로)
+_t = mfiles[yname(A)].decode('utf-8')
+_m = re.search(r'(  scrAdmin:\n    Properties:\n(?:      .*\n)*?      OnVisible: \|-\n)((?:        .*\n)+)', _t)
+_body = _m.group(2).rstrip('\n')
+_add = ('\n        // [PA 전용] 작은 달력: 처음엔 이번 달 오늘, 고른 예약이 있으면 그 날로 · 웹은 달력 탭이 따로 있음\n'
+        '        If(IsBlank(gAdmMonth), Set(gAdmMonth, Date(Year(Today()), Month(Today()), 1)); Set(gAdmDay, Text(Today(), "yyyy-mm-dd")));\n'
+        '        If(!IsBlank(gSel), Set(gAdmDay, gSel.DateKey); Set(gAdmMonth, Date(Year(gSel.VisitDate), Month(gSel.VisitDate), 1)))\n')
+edit(A, _m.group(0), _m.group(1) + _body + ';' + _add, why='화면 열 때 작은 달력 위치')
+
+# ---------- 가운데: 예약 목록 (작게) ----------
+geo(A, 'shCardAdmList', x=480, y=19, w=400, h=624)
+geo(A, 'cardAdmList', x=480, y=16, w=400, h=624)
+geo(A, 'lblAdmH', x=500, y=28, w=90, h=26)
+set_prop(A, 'lblAdmH', 'Text', '="예약 목록"', '목록 제목')
+geo(A, 'lblAdmSite', x=590, y=33, w=164, h=18)
+put_prop(A, 'lblAdmSite', 'Size', '=11', '센터 표시 작게')
+geo(A, 'btnManualOpen', x=760, y=26, w=100, h=30)
+for nm, x_ in (('btnFltWait', 500), ('btnFltOk', 580), ('btnFltAll', 660)):
+    geo(A, nm, x=x_, y=64, w=78, h=30)
+    put_prop(A, nm, 'Size', '=12', f'{nm} 글자')
+geo(A, 'txtAdmSearch', x=500, y=102, w=360, h=34)
+geo(A, 'lblAdmRefAt', x=500, y=604, w=260, h=16)
+geo(A, 'btnAdmRefresh', x=780, y=598, w=80, h=26)
+geo(A, 'galAdm', x=500, y=146, w=360, h=446)
+put_prop(A, 'galAdm', 'TemplateSize', '=88', '목록 항목 높이 줄임')
+_gi = get_prop(A, 'galAdm', 'Items')
+set_prop(A, 'galAdm', 'Items', _gi.replace('IsBlank(txtAdmSearch.Text) ||', '(!gAdmDayOnly || DateKey = gAdmDay) && (IsBlank(txtAdmSearch.Text) ||', 1).replace(
+    'txtAdmSearch.Text in HostName', 'txtAdmSearch.Text in HostName)', 1), '목록: 그 날만 보기')
+set_prop(A, 'galAdm', 'OnSelect', '=Set(gSel, ThisItem); Set(gAdmDay, ThisItem.DateKey); Set(gAdmMonth, Date(Year(ThisItem.VisitDate), Month(ThisItem.VisitDate), 1))',
+         '목록에서 고르면 달력도 그 날로')
+for nm, g_ in (('recAdm', dict(x=0, y=0, w=360, h=88)), ('recAdmBar', dict(h=88)), ('recAdmDate', dict(x=12, y=16, w=44, h=56)), ('lblAdmMon', dict(x=12, y=20, w=44, h=14)),
+               ('lblAdmDay', dict(x=12, y=36, w=44, h=30)), ('recAdmDiv', dict(y=87, w=360)), ('lblAdmCo', dict(x=68, y=10, w=200, h=24)), ('lblAdmWhen', dict(x=68, y=34, w=200, h=20)),
+               ('lblAdmSub', dict(x=184, y=60, w=100, h=16)), ('tagAdm', dict(x=290, y=10, w=58, h=22)), ('lblAdmAge', dict(x=258, y=36, w=90, h=18)),
+               ('recAdmAttBg', dict(x=68, y=67, w=108, h=4)), ('recAdmAtt', dict(x=68, y=67, h=4))):
+    geo(A, nm, **g_)
+for nm, sz in (('lblAdmMon', 10), ('lblAdmDay', 20), ('lblAdmCo', 14), ('lblAdmWhen', 12), ('lblAdmSub', 11), ('tagAdm', 11)):
+    put_prop(A, nm, 'Size', f'={sz}', f'{nm} 글자 크기')
+set_prop(A, 'lblAdmSub', 'Text', f'="참석자 " & {ATT} & "/" & Coalesce(ThisItem.ExpectedHeadcount, 0)', '목록: 참석자 수만 (담당자는 오른쪽 요약에)')
+set_prop(A, 'recAdmAtt', 'Width', f'=Round(108 * Min(1, {ATT} / Max(1, Coalesce(ThisItem.ExpectedHeadcount, 0))), 0)', '제출 막대 폭')
+put_prop(A, 'lblAdmAge', 'Y', '=38', '대기 일수 위치')
+after(A, 'btnFltAll', btn('btnAdmDayOnly', 6, '=Month(DateValue(gAdmDay)) & "/" & Day(DateValue(gAdmDay)) & If(gAdmDayOnly, "만 ×", "만 보기")',
+                          fill='=If(gAdmDayOnly, cInk, cSurface)', color='=If(gAdmDayOnly, cWhite, cInk)', border='=cLine', X='=760', Y='=64', Width='=100', Height='=30', Size='=12',
+                          HoverFill='=If(gAdmDayOnly, cInk, cSoft)', PressedFill='=If(gAdmDayOnly, cInk, cLine)',
+                          OnSelect='=Set(gAdmDayOnly, !gAdmDayOnly)  // [PA 전용] 달력에서 고른 날만 목록에 · 웹에는 없음', Visible='=!IsBlank(gAdmDay)'), '목록: 그 날만 보기 버튼')
+
+# ---------- 오른쪽: 선택 건 요약 + 승인 ----------
+geo(A, 'shCardAdmDetail', x=896, y=19, w=446, h=624)
+geo(A, 'cardAdmDetail', x=896, y=16, w=446, h=624)
+geo(A, 'tagAdmDetail', x=920, y=36, w=84, h=26)
+geo(A, 'lblAdmNo', x=1010, y=40, w=308, h=18)
+put_prop(A, 'lblAdmNo', 'Align', '=Align.Right', '신청번호 오른쪽')
+put_prop(A, 'lblAdmNo', 'Size', '=11', '신청번호 작게')
+geo(A, 'lblAdmCoBig', x=920, y=74, w=300, h=36)
+set_prop(A, 'lblAdmCoBig', 'Text', '=Month(gSel.VisitDate) & "월 " & Day(gSel.VisitDate) & "일 (" & ' + DOW.format(d='gSel.VisitDate') + ' & ")"', '요약: 날짜만 크게')
+put_prop(A, 'lblAdmCoBig', 'Size', '=24', '날짜 크기')
+geo(A, 'lblAdmTour', x=920, y=114, w=398, h=24)
+set_prop(A, 'lblAdmTour', 'Text', '=gSel.Company', '요약: 업체')
+put_prop(A, 'lblAdmTour', 'Size', '=16', '업체 크기')
+put_prop(A, 'lblAdmTour', 'FontWeight', '=FontWeight.Semibold', '업체 굵게')
+put_prop(A, 'lblAdmTour', 'Color', '=cInk', '업체 색')
+geo(A, 'recAdmLine', x=920, y=172, w=398)
+geo(A, 'ar3K', x=920, y=180, w=76, h=24)
+geo(A, 'ar3V', x=1000, y=180, w=318, h=24)
+geo(A, 'ar5K', x=920, y=232, w=76, h=24)
+geo(A, 'ar5V', x=1000, y=232, w=318, h=48)
+geo(A, 'ar8K', x=920, y=308, w=76, h=24)
+geo(A, 'ar8V', x=1000, y=308, w=318, h=24)
+BOTH = 'If(gSel.ForMain = "Y" && gSel.ForMtv = "Y", 26, 0)'
+geo(A, 'arK9', x=920, y=f'=308 + {BOTH}', w=76, h=24)
+geo(A, 'arV9', x=1000, y=f'=308 + {BOTH}', w=318, h=40)
+for c_ in ('ar3K', 'ar3V', 'ar5K', 'ar5V', 'ar8K', 'ar8V', 'arK9', 'arV9'):
+    put_prop(A, c_, 'Size', '=12', f'{c_} 글자')
+set_prop(A, 'arK9', 'Text', '="사전 정보"', '사전 정보')
+GATT = 'If(gAttCntOk, CountRows(Filter(colAttCnt, No = gSel.Title)), Coalesce(gSel.AttendeeCount, 0))'
+GEXP = 'Coalesce(gSel.ExpectedHeadcount, 0)'
+after(A, 'lblAdmTour',
+      lbl('lblAdmSched', 6, Text='=gSel.ScheduleText & " · " & gSel.TourName', X='=920', Y='=142', Width='=398', Height='=20', Color='=cInk2', Size='=13', Visible=f'={SEL}')
+      + lbl('lblAdmDday', 6, Text='=With({d: DateDiff(Today(), gSel.VisitDate, TimeUnit.Days)}, If(d = 0, "오늘", If(d > 0, "D-" & d, "")))', X='=1220', Y='=78', Width='=98', Height='=30',
+            Align='=Align.Right', Font='=FontNum', FontWeight='=FontWeight.Bold', Size='=16', Color='=If(DateDiff(Today(), gSel.VisitDate, TimeUnit.Days) <= 3, cPrimary, cInk2)',
+            Visible=f'={SEL} && gSel.VisitDate >= Today() && gSel.Status in ["대기", "승인"]  // [PA 전용] 방문까지 남은 날 · 웹은 관리자 상세 D-day'),
+      '요약: 일정 · D-day')
+after(A, 'ar3V',
+      lbl('lblAdmAttK', 6, Text='="참석자"', X='=920', Y='=206', Width='=76', Height='=24', Color='=cInk2', Size='=12', Visible=f'={SEL}')
+      + rect('recAdmAttBg2', 6, X='=1000', Y='=215', Width='=200', Height='=6', Fill='=cLine', Visible=f'={SEL} && {GEXP} > 0')
+      + rect('recAdmAtt2', 6, X='=1000', Y='=215', Width=f'=Round(200 * Min(1, {GATT} / Max(1, {GEXP})), 0)', Height='=6',
+             Fill=f'=If({GATT} >= {GEXP}, cGreen, cBlue)', Visible=f'={SEL} && {GEXP} > 0  // [PA 전용] 참석자 제출 진행 · 웹에는 없음')
+      + lbl('lblAdmAttV', 6, Text=f'={GATT} & " / " & {GEXP} & "명 제출"', X='=1208', Y='=206', Width='=110', Height='=24', Align='=Align.Right', Color='=cInk', Size='=12',
+            Visible=f'={SEL}'),
+      '요약: 참석자 제출')
+after(A, 'ar5V',
+      lbl('lblAdmSameK', 6, Text='="같은 날"', X='=920', Y='=282', Width='=76', Height='=24', Color='=cInk2', Size='=12', Visible=f'={SEL}')
+      + lbl('lblAdmSameV', 6, Text='=With({o: Filter(SiteReqs, DateKey = gSel.DateKey && Title <> gSel.Title && !(Status in ["거절", "취소"]))}, If(IsEmpty(o), "다른 예약 없음", '
+            'Concat(o, Left(Slot, 5) & " " & Company & If(Status = "대기", "(대기)", ""), " · ")))', X='=1000', Y='=282', Width='=318', Height='=24', Color='=cInk', Size='=12',
+            Visible=f'={SEL}  // [PA 전용] 같은 날 다른 예약 · 웹에는 없음'),
+      '요약: 같은 날 다른 예약')
+for nm, x_ in (('btnApprove', 920), ('btnComplete', 920), ('btnReject', 1056), ('btnCancelAdm', 1056), ('btnEdit', 1192)):
+    geo(A, nm, x=x_, y=392, w=126 if nm == 'btnEdit' else 128, h=44)
+    put_prop(A, nm, 'Size', '=14', f'{nm} 글자')
+geo(A, 'btnClientEdit', x=1192, y=444, w=126, h=28)
+put_prop(A, 'btnClientEdit', 'Size', '=12', '고객 구분 글자')
+after(A, 'btnClientEdit',
+      lbl('lblAdmMailHint', 6, Text='=If(gSel.Status = "대기", "승인 · 거절을 누르면 보낼 메일을 먼저 보여 줍니다", If(gSel.Status = "승인", "방문 뒤 [방문 완료], 일정이 바뀌면 [일정 취소]", ""))',
+          X='=920', Y='=446', Width='=264', Height='=32', Color='=cInk2', Size='=11', Visible=f'={SEL}')
+      + lbl('lblAdmMore', 6, Text='="참석자 명단 · 관리자 메모는 아래로 ↓"', X='=920', Y='=600', Width='=398', Height='=20', Color='=cPrimary', FontWeight='=FontWeight.Semibold',
+            Size='=12', Visible=f'={SEL}'),
+      '요약: 안내 · 아래 상세 안내')
+geo(A, 'lblAdmNone', x=896, y=300, w=446, h=40)
+set_prop(A, 'lblAdmNone', 'Text', '="달력이나 목록에서 예약을 고르세요"', '선택 없음 문구')
+
+# ---------- 아래: 참석자 명단 · 메모 (스크롤) ----------
+DY, DX = 708 - 396, 44 - 508
+for c_ in ('recThBg', 'th0', 'th1', 'th2', 'th3', 'th4', 'galAtt'):
+    geo(A, c_, x=get_int(A, c_, 'X') + DX, y=get_int(A, c_, 'Y') + DY)
+geo(A, 'galAtt', h=380)
+geo(A, 'lblAttAdmH', x=44, y=674, w=800, h=24)
+put_prop(A, 'lblAttAdmH', 'Size', '=15', '참석자 제목')
+geo(A, 'lblMemo', x=880, y=674, w=442, h=24)
+geo(A, 'txtMemo', x=880, y=708, w=442, h=160)
+geo(A, 'btnMemoSave', x=1222, y=878, w=100, h=36)
+after(A, 'cardAdmDetail', rect('shCardAdmBottom', 6, X='=24', Y='=659', Width='=1318', Height='=500', Fill='=RGBA(30, 34, 41, 0.07)', Visible=f'={SEL}')
+      + rect('cardAdmBottom', 6, X='=24', Y='=656', Width='=1318', Height='=500', Fill='=cSurface', BorderColor='=cLine', BorderThickness='=1', Visible=f'={SEL}')
+      + rect('lineAdmBottom', 6, X='=860', Y='=674', Width='=1', Height='=460', Fill='=cLine', Visible=f'={SEL}'), '아래 상세 카드')
+
+# ---------- 왼쪽: 작은 달력 + 그 날 예약 ----------
+CAL_ITEMS = ('=ForAll(Sequence(42), With({D: DateAdd(gAdmMonth, Value - Weekday(gAdmMonth, StartOfWeek.Sunday), TimeUnit.Days)}, With({K: Text(D, "yyyy-mm-dd")}, '
+             'With({E: Filter(AdmMonthReqs, DateKey = K)}, {D: D, Key: K, Out: Month(D) <> Month(gAdmMonth), N: CountRows(E), Wait: CountRows(Filter(E, Status = "대기")), '
+             'Blk: CountRows(Filter(AdmMonthBlocks, DateKey = K))}))))')
+CLOSED_D = '(ThisItem.Out || !(Weekday(ThisItem.D, StartOfWeek.Monday) in [1, 3, 5]) || ThisItem.Key in HolidayKeys.Value)'
+cal_cells = [
+    rect('recAc', 12, X='=0', Y='=0', Width='=55', Height='=48', BorderThickness='=1', BorderColor='=If(ThisItem.Key = gAdmDay, cBrand, cLine)',
+         Fill=f'=If(ThisItem.Key = gAdmDay, cSel, If({CLOSED_D}, cBg, If(ThisItem.N = 0, cSurface, RGBA(31, 108, 159, Min(ThisItem.N, 4) * 0.05))))', OnSelect='=Select(Parent)',
+         Tooltip='=If(ThisItem.N + ThisItem.Blk = 0, "", "예약 " & ThisItem.N & "건 · 대기 " & ThisItem.Wait & "건" & If(ThisItem.Blk > 0, " · 일정 막힘", ""))'),
+    lbl('lblAcNo', 12, Text='=Day(ThisItem.D)', X='=4', Y='=3', Width='=20', Height='=16', Align='=Align.Center', Size='=11',
+        Color='=If(ThisItem.D = Today(), cWhite, If(ThisItem.Out, cInk3, cInk))', Fill='=If(ThisItem.D = Today(), cBrand, Color.Transparent)',
+        FontWeight='=If(ThisItem.Key = gAdmDay, FontWeight.Bold, FontWeight.Normal)', OnSelect='=Select(Parent)'),
+    lbl('lblAcCnt', 12, Text='=ThisItem.N', X='=30', Y='=3', Width='=20', Height='=16', Align='=Align.Right', Size='=11', Font='=FontNum', FontWeight='=FontWeight.Semibold',
+        Color='=cBlue', Visible='=ThisItem.N > 0 && !ThisItem.Out', OnSelect='=Select(Parent)'),
+    lbl('lblAcBlk', 12, Text='="막힘"', X='=27', Y='=32', Width='=26', Height='=13', Align='=Align.Center', Size='=8', Color='=cGray', Fill='=cGrayBg',
+        Visible='=ThisItem.Blk > 0 && !ThisItem.Out', OnSelect='=Select(Parent)'),
+] + [rect(f'recAcDot{i}', 12, X=f'={5 + (i - 1) * 9}', Y='=36', Width='=6', Height='=6', Fill=f'=If({i} <= ThisItem.Wait, cYellow, cGreen)',
+          Visible=f'=ThisItem.N >= {i} && !ThisItem.Out', OnSelect='=Select(Parent)') for i in (1, 2, 3)]
+day_rows = [
+    rect('recAd', 12, X='=0', Y='=0', Width='=400', Height='=33', Fill='=If(ThisItem.Title = gSel.Title, cSel, cSurface)', OnSelect='=Select(Parent)'),
+    rect('recAdLine', 12, X='=0', Y='=33', Width='=400', Height='=1', Fill='=cLine', OnSelect='=Select(Parent)'),
+    lbl('lblAdT', 12, Text='=Left(ThisItem.Slot, 5)', X='=6', Y='=7', Width='=46', Height='=20', Font='=FontNum', FontWeight='=FontWeight.Semibold', Color='=cInk0', Size='=12',
+        OnSelect='=Select(Parent)'),
+    lbl('lblAdTr', 12, Text='=Coalesce(LookUp(Tours, Id = ThisItem.Tour).Short, ThisItem.TourName)', X='=56', Y='=7', Width='=64', Height='=20', Color='=cInk2', Size='=12',
+        OnSelect='=Select(Parent)'),
+    lbl('lblAdCo', 12, Text='=ThisItem.Company', X='=124', Y='=7', Width='=200', Height='=20', Color='=cInk', FontWeight='=FontWeight.Semibold', Size='=12', OnSelect='=Select(Parent)'),
+    pill('tagAd', 12, 'ThisItem.Status', X='=334', Y='=6', Width='=56', Height='=22'),
+]
+DAYD = 'DateValue(gAdmDay)'
+cal_txt = (
+    rect('shCardAdmCal', 6, X='=24', Y='=19', Width='=440', Height='=624', Fill='=RGBA(30, 34, 41, 0.07)')
+    + rect('cardAdmCal', 6, X='=24', Y='=16', Width='=440', Height='=624', Fill='=cSurface', BorderColor='=cLine', BorderThickness='=1')
+    + lbl('lblAdmCalMonth', 6, Text='=Year(gAdmMonth) & "년 " & Month(gAdmMonth) & "월"', X='=44', Y='=28', Width='=140', Height='=30', Font='=FontNum', FontWeight='=FontWeight.Semibold',
+          Color='=cInk0', Size='=17')
+    + btn('btnAdmCalPrev', 6, '="‹"', border='=cLine', X='=188', Y='=29', Width='=28', Height='=28', Size='=14',
+          OnSelect='=Set(gAdmMonth, DateAdd(gAdmMonth, -1, TimeUnit.Months))')
+    + btn('btnAdmCalNext', 6, '="›"', border='=cLine', X='=220', Y='=29', Width='=28', Height='=28', Size='=14',
+          OnSelect='=Set(gAdmMonth, DateAdd(gAdmMonth, 1, TimeUnit.Months))')
+    + btn('btnAdmBigCal', 6, '="큰 달력 ›"', fill='=Color.Transparent', color='=cInk2', X='=254', Y='=30', Width='=80', Height='=26', Size='=12', FontWeight='=FontWeight.Normal',
+          Tooltip='="막기 풀기 · 칩으로 한 달 보기"',
+          OnSelect='=Set(gCalMonth, gAdmMonth); Set(gCalDay, gAdmDay); Navigate(scrCalendar, ScreenTransition.Fade)')
+    + btn('btnAdmBlock', 6, '="일정 막기"', color='=cPrimary', border='=cPrimary', X='=344', Y='=28', Width='=100', Height='=30', HoverFill='=cRedBg',
+          Tooltip='="고른 날(지났으면 다음 운영일)의 시간을 막아 신청을 받지 않습니다"',
+          OnSelect='=Set(gBlockDate, If(IsBlank(gAdmDay) || DateValue(gAdmDay) < Today(), NextOpDay, DateValue(gAdmDay))); Set(gBlockMonth, Date(Year(gBlockDate), Month(gBlockDate), 1)); '
+                   'Set(gBlockTarget, "메가와이즈"); Set(gBlockTime, "종일"); Set(gBlockErr, ""); Reset(txtBlkReason); Set(gShowBlock, true)')
+    + ''.join(lbl(f'lblAcWd{i}', 6, Text=f'="{w_}"', X=f'={44 + round(i * 400 / 7)}', Y='=64', Width='=55', Height='=16', Align='=Align.Center', Color='=cInk2', Size='=11')
+              for i, w_ in enumerate('일월화수목금토'))
+    + gal('galAdmCal', 6, cal_cells, Items=CAL_ITEMS + '  // [PA 전용] 예약 화면 작은 달력 · 웹은 달력 탭', X='=44', Y='=82', Width='=400', Height='=300', TemplateSize='=50',
+          WrapCount='=7', OnSelect='=Set(gAdmDay, ThisItem.Key); If(ThisItem.Out, Set(gAdmMonth, Date(Year(ThisItem.D), Month(ThisItem.D), 1)))')
+    + rect('lineAdmCal', 6, X='=44', Y='=388', Width='=400', Height='=1', Fill='=cLine')
+    + lbl('lblAdmDayH', 6, Text=f'=Month({DAYD}) & "월 " & Day({DAYD}) & "일 (" & ' + DOW.format(d=DAYD) + ' & ") · " & If(IsEmpty(AdmDayReqs), "예약 없음", "예약 " & CountRows(AdmDayReqs) & "건" & '
+          'With({w: CountRows(Filter(AdmDayReqs, Status = "대기"))}, If(w > 0, " · 대기 " & w & "건", "")))', X='=44', Y='=396', Width='=400', Height='=22', Color='=cInk0',
+          FontWeight='=FontWeight.Semibold', Size='=13', Visible='=!IsBlank(gAdmDay)')
+    + lbl('lblAdmDayBlk', 6, Text='="■ 일정 막힘 · " & Concat(Filter(TourBusy, DateKey = gAdmDay && Kind = "막힘"), Coalesce(Reason, "사유 없음"), ", ")', X='=44', Y='=418', Width='=400',
+          Height='=18', Color='=cGray', Size='=11', Visible='=!IsEmpty(Filter(TourBusy, DateKey = gAdmDay && Kind = "막힘"))')
+    + gal('galAdmDay', 6, day_rows, Items='=AdmDayReqs', X='=44', Y='=440', Width='=400', Height='=190', TemplateSize='=34', WrapCount='=1',
+          OnSelect='=Set(gSel, ThisItem)')
+)
+edit(A, block(A, 'shCardAdmList'), cal_txt + block(A, 'shCardAdmList'), why='왼쪽 작은 달력 · 그 날 예약')
+
+# ---------- 본문을 스크롤 영역으로 감싸기 (머리말 · 창(메일 · 수정 · 막기)은 밖에 고정) ----------
+_t = mfiles[yname(A)].decode('utf-8')
+_s = _t.index('      - shCardAdmCal:\n')
+_e = _t.index('      - scrimMail:\n')
+_body = _t[_s:_e]
+_body_in = ''.join(('            ' + l if l.strip() else l) for l in _body.splitlines(True))
+_wrap = ('      - conBodyAd:\n          Control: GroupContainer@1.3.0\n          Variant: AutoLayout\n          Properties:\n'
+         '            BorderThickness: =0\n            DropShadow: =DropShadow.None\n            Fill: =Color.Transparent\n            Height: =712\n'
+         '            LayoutAlignItems: =LayoutAlignItems.Start\n            LayoutDirection: =LayoutDirection.Vertical\n'
+         '            LayoutOverflowY: =LayoutOverflow.Scroll  // [PA 전용] 위 = 달력 · 목록 · 승인, 아래 = 상세 (스크롤) · 웹은 페이지 스크롤\n'
+         '            Width: =1366\n            X: =0\n            Y: =56\n          Children:\n'
+         '            - conPageAd:\n                Control: GroupContainer@1.3.0\n                Variant: ManualLayout\n                Properties:\n'
+         '                  BorderThickness: =0\n                  DropShadow: =DropShadow.None\n                  Fill: =Color.Transparent\n                  FillPortions: =0\n'
+         '                  Height: =If(IsBlank(gSel), 656, 1180)\n                  LayoutMinHeight: =0\n                  LayoutMinWidth: =0\n                  Width: =1366\n'
+         '                Children:\n')
+edit(A, _body, _wrap + _body_in, why='본문 스크롤 영역')
+
+# ---------- 메뉴: '예약 관리' + '달력' → '예약' ----------
+SHIFT = {'navStats': 608, 'navGuides': 676, 'navGuestAdmin': 792, 'navData': 908}
+for s_ in ALL_SCR:
+    t_ = mfiles[yname(s_)].decode('utf-8')
+    suf = re.search(r'- navCal(\w+):\n', t_).group(1)
+    if s_ == 'scrCalendar':
+        for k_ in ('Fill', 'Color', 'HoverFill', 'HoverColor', 'PressedFill', 'PressedColor', 'FontWeight'):
+            put_prop(s_, f'navAdmin{suf}', k_, get_prop(s_, f'navCal{suf}', k_), f'큰 달력에서 예약 탭 선택 표시 {k_}')
+    delete(s_, f'navCal{suf}', f'{s_}: 달력 탭 삭제 (예약 화면에 합침)')
+    set_prop(s_, f'navAdmin{suf}', 'Text', '="예약"', f'{s_}: 예약 관리 → 예약')
+    geo(s_, f'navAdmin{suf}', w=64)
+    for base_, x_ in SHIFT.items():
+        geo(s_, f'{base_}{suf}', x=x_)
+    geo(s_, f'hdrAdmZone{suf}', w=544)
