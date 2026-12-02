@@ -37,6 +37,7 @@ import { partnerNames } from './statsData'
 import { feedbackMailMessage } from './feedbackMail'
 import { ImportModal } from './ImportModal'
 import { downloadVisitRequests } from './importTemplate'
+import { ChristmasGreeting, LightGarland, SnowOverlay, isChristmasSeason } from './Christmas'
 
 type Tab = 'dashboard' | 'stats' | 'guides' | 'guestbook'
 
@@ -284,10 +285,17 @@ function AdminDashboard({ site }: { site: AdminSite }) {
     clearReviewParam()
   }
 
+  const xmas = isChristmasSeason()
   return (
     <div className="min-h-screen bg-[#f7f6f5]">
-      <header className="border-b-4 border-brand bg-[#1e2229] text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 md:px-8">
+      <header className="relative border-b-4 border-brand bg-[#1e2229] text-white">
+        {xmas && (
+          <>
+            <SnowOverlay />
+            <LightGarland />
+          </>
+        )}
+        <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 md:px-8">
           <div className="flex items-center gap-4">
             <Logo tone="light" className="h-8" />
             <div>
@@ -327,7 +335,7 @@ function AdminDashboard({ site }: { site: AdminSite }) {
           )}
         </div>
         {data.authenticated && (
-          <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 md:px-8" aria-label="관리자 메뉴">
+          <nav className="relative mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 md:px-8" aria-label="관리자 메뉴">
             {(
               [
                 ['dashboard', '예약 대시보드', CalendarRange],
@@ -354,6 +362,8 @@ function AdminDashboard({ site }: { site: AdminSite }) {
           </nav>
         )}
       </header>
+
+      {xmas && <ChristmasGreeting />}
 
       {data.mode === 'demo' && (
         <p className="border-b border-[#ffd8a8] bg-[#fff4e6] px-4 py-2 text-center text-[12px] text-[#9a3412]">
