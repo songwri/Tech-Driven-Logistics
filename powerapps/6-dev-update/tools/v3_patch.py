@@ -80,10 +80,58 @@ edit('scrBook', '3, chkConsent.Value && !gSaving,', '3, !gSaving,', why='[신청
 for c in ('chkConsent', 'recConsent'):
     edit('scrBook', block('scrBook', c), '', why=f'{c} 삭제')
 b = block('scrBook', 'lblConsent')
-nb = re.sub(r'( *Text: )\|-\n *=.*\n', r'\1="참석자 개인정보는 참석자 본인이 Forms 에서 수집 · 이용 동의를 하고 직접 입력합니다. (신청 담당자 정보는 사내 계정 정보라 별도 동의를 받지 않습니다.)"\n', b, count=1)
+nb = re.sub(r'( *Text: )\|-\n *=.*\n', r'\1="참석자 개인정보는 참석자 본인이 Forms 에서 동의하고 입력합니다."\n', b, count=1)
 nb = nb.replace('- lblConsent:', '- lblAttNote:').replace('Y: =524', 'Y: =476').replace('Height: =126', 'Height: =40')
 assert nb != b
 edit('scrBook', b, nb, why='동의 안내 상자 → 참석자 Forms 동의 안내 한 줄')
+
+# 1-2) 신청 3단계 화면 정리 (12/3): 담당자 이름 칸 기본값 정리 · 요약 줄 분리 · 참석자 안내 문구 짧게
+NAME = 'Trim(Left(Trim(Left(gMe.displayName, Find("/", gMe.displayName & "/") - 1)), Find("(", Trim(Left(gMe.displayName, Find("/", gMe.displayName & "/") - 1)) & "(") - 1))'
+set_prop('scrBook', 'txtHostName', 'Default', '=' + NAME, '담당자 이름 기본값: 괄호 영문명 · /부서 뗌 (한 줄로 나옴)')
+
+
+def get_int(screen, control, prop):
+    old, _ = prop_block(screen, control, prop)
+    return int(re.search(r'=(-?\d+)', old).group(1))
+
+
+# 요약: 신청 담당자(이름 직책) / 연락처 를 두 줄(행)로 나눔 → 아래 행은 38 씩 내림
+SHIFT = ['sum3K', 'sum3V', 'lineSum3', 'sum4K', 'sum4V', 'lineSum4', 'sum5K', 'sum5V', 'lineSum5', 'sum6K', 'sum6V', 'lineSum6',
+         'sum7K', 'sum7V', 'lineSum7', 'sum8K', 'sum8V', 'lineSum8', 'sum9K', 'sum9V', 'lineSum9', 'lblSumHint']
+for c in SHIFT:
+    set_prop('scrBook', c, 'Y', '=%d' % (get_int('scrBook', c, 'Y') + 38), f'요약 {c} 아래로')
+rows = ''
+for nm, new_nm, y, text in [('sum2K', 'sum2bK', 286, '="연락처"'), ('sum2V', 'sum2bV', 286, '=Trim(txtHostPhone.Text)'), ('lineSum2', 'lineSum2b', 316, None)]:
+    b = block('scrBook', nm)
+    b = b.replace(f'- {nm}:', f'- {new_nm}:', 1)
+    b = re.sub(r'Y: =\d+', f'Y: ={y}', b, count=1)
+    if text:
+        b = re.sub(r'( *Text: ).*\n', lambda m: m.group(1) + text + '\n', b, count=1)
+    rows += b
+b = block('scrBook', 'lineSum2')
+edit('scrBook', b, b + rows, why='요약: 연락처 줄 추가')
+set_prop('scrBook', 'sum2V', 'Text', '=Trim(txtHostName.Text) & " " & Trim(txtHostTitle.Text)', '요약: 신청 담당자는 이름 · 직책만')
+
+# 참석자 Forms 카드: 글자를 줄이고 '이메일을 적으면 무엇이 가고 왜 쓰는지' 를 중심으로
+set_prop('scrBook', 'lblF1', 'Text', '="신청하면 입력 링크가 내 메일로 옵니다"', 'Forms 안내 1')
+set_prop('scrBook', 'lblF2', 'Text', '="참석자가 직접 입력하고 동의합니다"', 'Forms 안내 2')
+set_prop('scrBook', 'lblF3', 'Text', '="승인되면 확정 메일이 갑니다"', 'Forms 안내 3')
+set_prop('scrBook', 'lblAttMail', 'Text', '="참석자 이메일 (선택)"', '참석자 이메일 제목')
+set_prop('scrBook', 'lblAttMail', 'FontWeight', '=FontWeight.Semibold', '참석자 이메일 제목 굵게')
+set_prop('scrBook', 'lblAttMail', 'Size', '=14', '참석자 이메일 제목 크기')
+set_prop('scrBook', 'lblAttMail', 'Color', '=cInk', '참석자 이메일 제목 색')
+set_prop('scrBook', 'lblAttMailHint', 'Text', '="세미콜론(;)으로 구분 · 링크 발송에만 쓰고 발송 뒤 지웁니다"', '참석자 이메일 안내')
+WHY = block('scrBook', 'lblAttMailHint').replace('- lblAttMailHint:', '- lblAttWhy:', 1)
+WHY = re.sub(r'Y: =\d+', 'Y: =350', WHY, count=1)
+WHY = re.sub(r'( *Text: ).*\n', lambda m: m.group(1) + '="적으면 참석자에게 입력 링크가 바로 갑니다." & Char(10) & "비우면 내 메일로 온 링크를 직접 전달하세요."\n', WHY, count=1)
+WHY = re.sub(r'Height: =\d+', 'Height: =40', WHY, count=1)
+WHY = re.sub(r'Color: =\w+', 'Color: =cInk', WHY, count=1)
+WHY = re.sub(r'Size: =\d+', 'Size: =13', WHY, count=1)
+edit('scrBook', block('scrBook', 'txtAttMail'), WHY + block('scrBook', 'txtAttMail'), why='이메일 적는 이유 안내')
+for c, y in [('txtAttMail', 396), ('lblAttMailHint', 472), ('lineConsent', 508), ('lblAttNote', 524)]:
+    set_prop('scrBook', c, 'Y', f'={y}', f'{c} 위치')
+set_prop('scrBook', 'lblAttNote', 'X', '=710', 'lblAttNote 왼쪽 맞춤')
+set_prop('scrBook', 'lblAttNote', 'Width', '=612', 'lblAttNote 폭')
 
 # 2) 대기 신청도 시간 차지(웹과 같음, 11/11) + 신청번호 무작위 4자리 — 우리 완성본 수식을 옮기고 개발자 파트너사명 규칙은 유지
 f = ours('scrBook', 'btnNext', 'OnSelect')
