@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { useLab } from '@/lib/labContext'
 import { RESERVE_URL } from '@/lib/routes'
+import { XmasStrip } from '@/admin/Christmas'
 import { EntryConveyor } from './EntryConveyor'
 import { HeroScene } from './HeroScene'
 import { GUESTBOOK_TEXT, readGuestbookLang, writeGuestbookLang, type GuestbookLang, type GuestbookText } from './i18n'
@@ -75,6 +76,7 @@ function GuestbookView({ lang, t, onLang }: { lang: GuestbookLang; t: GuestbookT
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-white text-warm-800">
+      <XmasStrip lang={lang} />
       <header className="border-b border-warm-300/40">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 md:px-6">
           <a href={`${import.meta.env.BASE_URL}guestbook/${lang === 'en' ? '?lang=en' : ''}`} aria-label={t.homeAria}>
