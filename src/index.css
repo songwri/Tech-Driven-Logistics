@@ -211,7 +211,7 @@ body.plain-bg {
 }
 @keyframes xmas-fall {
   to {
-    transform: translate3d(var(--drift, 10px), 220px, 0);
+    transform: translate3d(var(--drift, 10px), var(--fall, 220px), 0);
   }
 }
 
@@ -292,6 +292,23 @@ body.plain-bg {
 @keyframes xmas-bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
+}
+/* 공개 페이지(방명록 · 예약) 상단 띠 */
+.xmas-strip {
+  --fall: 64px;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(100deg, #7f1d1d 0%, #b91c1c 50%, #166534 100%);
+}
+.xmas-strip .xmas-lights { position: relative; }
+.xmas-strip-text {
+  position: relative;
+  padding: 6px 16px 9px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 @media (max-width: 640px) {
   .xmas-card-gift { display: none; }

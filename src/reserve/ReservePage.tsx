@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, CalendarCheck, MailCheck, Send, TriangleAlert } from 'lucide-react'
+import { XmasStrip } from '@/admin/Christmas'
 import { Logo } from '@/components/ui/Logo'
 import { ReservationForm } from '@/components/visit/ReservationForm'
 import { fetchSchedule, isLiveBackend, readCachedSchedule, type Schedule } from '@/lib/labApi'
@@ -44,6 +45,7 @@ export default function ReservePage() {
 
   return (
     <div className="min-h-screen">
+      <XmasStrip />
       <header className="border-b border-warm-300/40 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
           <a href={RESERVE_URL} aria-label="센터 · TDL Lab 방문 예약">

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 
 /**
- * 크리스마스 시즌 장식 (관리자 페이지 전용 · 웹에만 있는 기능).
+ * 크리스마스 시즌 장식 (웹에만 있는 기능). 관리자 페이지는 이 파일의 부품을, 방명록 · 예약 페이지는 XmasStrip 을 쓴다.
  * - 12월 한 달 동안만 자동으로 나온다. 다른 달에 미리 보려면 주소 뒤에 ?xmas=1, 끄려면 ?xmas=0.
  * - 축전 카드는 닫으면 그 해에는 다시 나오지 않는다(브라우저에만 기록).
  */
@@ -100,5 +100,23 @@ export function ChristmasGreeting() {
         <X width={14} height={14} />
       </button>
     </section>
+  )
+}
+
+/**
+ * 방명록 · 예약 같은 공개 페이지 맨 위에 붙이는 얇은 크리스마스 띠.
+ * 12월(또는 ?xmas=1)에만 나오고, 닫기 버튼은 없다.
+ */
+export function XmasStrip({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
+  if (!isChristmasSeason()) return null
+  const text = lang === 'en' ? 'Merry Christmas & Happy New Year' : '메리 크리스마스! 따뜻하고 행복한 연말 보내세요'
+  return (
+    <div className="xmas-strip" role="note">
+      <SnowOverlay />
+      <LightGarland />
+      <p className="xmas-strip-text">
+        <span aria-hidden="true">🎄</span> {text} <span aria-hidden="true">🎁</span>
+      </p>
+    </div>
   )
 }
