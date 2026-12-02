@@ -178,3 +178,20 @@ for k, v_ in refs.items():
         v_['connection']['connectionReferenceLogicalName'] = MAP[cur]
 save(nB, dB)
 log.append('흐름 B: 알림 받는 사람 = 관리자 목록, 연결 참조를 다른 흐름과 통일, 알림 메일 서식')
+
+# 관리자 3개 센터 (12/2): 알림 받는 사람에 center · lab 관리자 추가 (예전 main 도 그대로)
+nA2, dA2 = flow('TDLVisitSubmitted')
+tA2 = json.dumps(dA2, ensure_ascii=False)
+OLD_W = "@or(and(equals(item()?['field_1'], 'main'), equals(triggerBody()?['field_13'], 'Y')), and(equals(item()?['field_1'], 'mtv'), equals(triggerBody()?['field_14'], 'Y')))"
+NEW_W = ("@or(and(equals(item()?['field_1'], 'main'), equals(triggerBody()?['field_13'], 'Y')), and(equals(item()?['field_1'], 'mtv'), equals(triggerBody()?['field_14'], 'Y')), "
+         "and(equals(item()?['field_1'], 'center'), contains(createArray('center', 'combined', 'center_mtv', 'all3'), triggerBody()?['field_1'])), "
+         "and(equals(item()?['field_1'], 'lab'), contains(createArray('lab', 'combined', 'all3', 'other'), triggerBody()?['field_1'])))")
+assert tA2.count(OLD_W) == 1, '흐름 A 관리자 알림 받는 사람 조건을 찾지 못함'
+save(nA2, json.loads(tA2.replace(OLD_W, NEW_W)))
+log.append('흐름 A: 관리자 알림 받는 사람에 메가와이즈(center) · TDL Lab(lab) 관리자 추가')
+nB2, dB2 = flow('TDLAttendeeCollect')
+tB2 = json.dumps(dB2, ensure_ascii=False)
+OLD_B = "@equals(item()?['field_1'], 'main')"
+assert tB2.count(OLD_B) == 1, '흐름 B 관리자 조건을 찾지 못함'
+save(nB2, json.loads(tB2.replace(OLD_B, "@or(equals(item()?['field_1'], 'main'), equals(item()?['field_1'], 'center'), equals(item()?['field_1'], 'lab'))")))
+log.append('흐름 B: 알림 받는 관리자에 center · lab 추가')

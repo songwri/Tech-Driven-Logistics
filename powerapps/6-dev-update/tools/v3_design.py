@@ -998,3 +998,99 @@ for s_ in ALL_SCR:
     for base_, x_ in SHIFT.items():
         geo(s_, f'{base_}{suf}', x=x_)
     geo(s_, f'hdrAdmZone{suf}', w=544)
+
+# =====================================================================================================
+# 14. 관리자 3개 센터로 나눔: TourAdmins Site = center(메가와이즈) · lab(TDL Lab) · mtv(시화MTV) · hq(전체 보기) · data
+#   - 예전 main(메가와이즈 + Lab 함께)도 그대로 동작 (두 센터 몫을 한 번에 승인)
+#   - 두 센터 이상 들어간 투어는 각 센터가 모두 승인해야 확정 (메가+Lab 은 새 열 ApproveLab 사용)
+#   - 시화MTV 는 신청 화면에는 계속 닫아 두고(MtvEnabled) 관리자 권한만 켬
+#   - 옛 행(ApproveLab 비어 있음)은 ApproveMain 이 메가 · Lab 둘 다를 뜻함
+# =====================================================================================================
+def CEN(r):
+    return f'({r}.Tour = "center" || {r}.Tour = "combined" || {r}.Tour = "center_mtv" || {r}.Tour = "all3")'
+
+
+def LABT(r):
+    return f'({r}.Tour = "lab" || {r}.Tour = "combined" || {r}.Tour = "all3" || {r}.Tour = "other")'
+
+
+def EL(r):
+    return f'If(IsBlank({r}.ApproveLab), {r}.ApproveMain, {r}.ApproveLab)'
+
+
+def MYWAIT(r):
+    return (f'((gAdminSite = "main" && (({r}.ForMain = "Y" && {r}.ApproveMain = "대기") || ({LABT(r)} && {EL(r)} = "대기"))) || '
+            f'(gAdminSite = "center" && {CEN(r)} && {r}.ApproveMain = "대기") || (gAdminSite = "lab" && {LABT(r)} && {EL(r)} = "대기") || '
+            f'(gAdminSite = "mtv" && {r}.ApproveMtv = "대기"))')
+
+
+def DONE_AFTER(r):
+    """내가 지금 승인하면 확정되는지"""
+    m = f'If(gAdminSite in ["main", "center"], "승인", {r}.ApproveMain)'
+    l_ = f'If(gAdminSite in ["main", "lab"], "승인", {EL(r)})'
+    v = f'If(gAdminSite = "mtv", "승인", {r}.ApproveMtv)'
+    return f'((!{CEN(r)} || {m} = "승인") && (!{LABT(r)} || {l_} = "승인") && ({r}.ForMtv <> "Y" || {v} = "승인"))'
+
+
+ROLE = '// [PA 전용] 관리자 3개 센터(메가와이즈 · TDL Lab · 시화MTV) · 웹은 메가+Lab 한 키와 시화 키'
+# 로그인 시 권한: 시화MTV 관리자도 들어옴
+edit('App', 'If(MtvEnabled || site = "main", site, Blank())', 'site', why='시화MTV 관리자 권한 켬 (신청 화면은 MtvEnabled 그대로)')
+ap = mfiles[yname('App')].decode('utf-8')
+m_ = re.search(r'\n( *)PendingCount = [^\n]*\n', ap)
+edit('App', m_.group(0), m_.group(0) + m_.group(1) + ROLE + '\n' + m_.group(1) + 'IsMainSide = gAdminSite in ["main", "center", "lab"];\n', why='메가 · Lab 쪽 관리자 판별')
+# 볼 수 있는 예약 (목록 · 달력 · 통계)
+OLD_F = '(gAdminSite = "main" && ForMain = "Y")'
+NEW_F = ('(gAdminSite = "main" && ForMain = "Y") || (gAdminSite = "center" && (Tour = "center" || Tour = "combined" || Tour = "center_mtv" || Tour = "all3")) || '
+         '(gAdminSite = "lab" && (Tour = "lab" || Tour = "combined" || Tour = "all3" || Tour = "other"))')
+for s_ in ('App', 'scrCalendar', 'scrStats'):
+    c_ = mfiles[yname(s_)].decode('utf-8').count(OLD_F)
+    if c_:
+        edit(s_, OLD_F, NEW_F, count=c_, why=f'{s_}: 센터별로 볼 수 있는 예약 {c_}곳')
+# 가이드 배정 · 방명록 관리 메뉴는 메가 · Lab 쪽 관리자
+for s_ in ALL_SCR:
+    c_ = mfiles[yname(s_)].decode('utf-8').count('Visible: =gAdminSite = "main"\n')
+    if c_:
+        edit(s_, 'Visible: =gAdminSite = "main"\n', 'Visible: =IsMainSide\n', count=c_, why=f'{s_}: 메뉴 표시')
+for s_ in ('scrGuides', 'scrGuestAdmin'):
+    edit(s_, '    gAdminSite <> "main",\n', '    !IsMainSide,\n', why=f'{s_}: 메가 · Lab 쪽 관리자만')
+A = 'scrAdmin'
+edit(A, 'Switch(gAdminSite, "main", "메가와이즈 · TDL Lab", ', 'Switch(gAdminSite, "main", "메가와이즈 · TDL Lab", "center", "메가와이즈", "lab", "TDL Lab", ', why='목록 센터 이름')
+# 승인 · 거절 버튼: 내 센터 승인이 남은 건만
+OLD_V = '((gAdminSite = "main" && gSel.ApproveMain = "대기") || (gAdminSite = "mtv" && gSel.ApproveMtv = "대기"))'
+edit(A, OLD_V, MYWAIT('gSel'), count=2, why='승인 · 거절 버튼: 내 센터 차례인 건만')
+# '상대 센터 승인 대기' 안내 (메일 미리보기 · 버튼 글자)
+OLD_O = 'If(gAdminSite = "main", gSel.ApproveMtv = "대기", gAdminSite = "mtv" && gSel.ApproveMain = "대기")'
+edit(A, OLD_O, f'!{DONE_AFTER("gSel")}', count=3, why='다른 센터 승인 남음 안내')
+# 승인 저장
+edit(A, 'cur.Status <> "대기" || Switch(gAdminSite, "main", cur.ApproveMain, "mtv", cur.ApproveMtv, "") <> "대기",',
+     f'cur.Status <> "대기" || !{MYWAIT("cur")},', why='승인: 내 차례 재확인')
+edit(A, '''m: If(gAdminSite = "main", "승인", cur.ApproveMain),
+                                      v: If(gAdminSite = "mtv", "승인", cur.ApproveMtv)''',
+     f'''m: If(gAdminSite in ["main", "center"] || (gAdminSite = "lab" && !{CEN("cur")}), "승인", cur.ApproveMain),  {ROLE}
+                                      l: If(gAdminSite in ["main", "lab"] && {LABT("cur")}, "승인", If({LABT("cur")}, {EL("cur")}, "-")),
+                                      v: If(gAdminSite = "mtv", "승인", cur.ApproveMtv)''', why='승인: 센터별 값')
+edit(A, '{done: (cur.ForMain = "N" || m = "승인") && (cur.ForMtv = "N" || v = "승인")}',
+     f'{{done: (!{CEN("cur")} || m = "승인") && (!{LABT("cur")} || l = "승인") && (cur.ForMtv <> "Y" || v = "승인")}}', why='승인: 모든 센터 승인 시 확정')
+edit(A, 'Patch(VisitRequests, cur, {ApproveMain: m, ApproveMtv: v,', 'Patch(VisitRequests, cur, {ApproveMain: m, ApproveLab: l, ApproveMtv: v,', why='승인: ApproveLab 저장')
+edit(A, '''ApproveMain: If(gAdminSite = "main", "거절", cur.ApproveMain),
+                                      ApproveMtv: If(gAdminSite = "mtv", "거절", cur.ApproveMtv),''',
+     f'''ApproveMain: If(gAdminSite in ["main", "center"] || (gAdminSite = "lab" && !{CEN("cur")}), "거절", cur.ApproveMain),
+                                      ApproveLab: If(gAdminSite in ["main", "lab"] && {LABT("cur")}, "거절", cur.ApproveLab),
+                                      ApproveMtv: If(gAdminSite = "mtv", "거절", cur.ApproveMtv),''', why='거절: 센터별 값')
+# 수기 등록 · 수정
+edit(A, '''ApproveMain: If(gEditMode = "new", If(gEdTour = "other" || t.Main, If(st = "대기", "대기", "승인"), "-"), gSel.ApproveMain),''',
+     '''ApproveMain: If(gEditMode = "new", If(gEdTour = "other" || t.Main, If(st = "대기", "대기", "승인"), "-"), gSel.ApproveMain),
+                                          ApproveLab: If(gEditMode = "new", If(gEdTour in ["lab", "combined", "all3", "other"], If(st = "대기", "대기", "승인"), "-"), gSel.ApproveLab),  // [PA 전용] TDL Lab 승인 열 · 웹은 센터별승인 main''',
+     why='수기 등록: ApproveLab')
+# 신청
+edit('scrBook', 'ApproveMain: If(gTour.Main, "대기", "-"),',
+     'ApproveMain: If(gTour.Main, "대기", "-"),\n                                  ApproveLab: If(gTour.Id in ["lab", "combined", "all3"], "대기", "-"),  // [PA 전용] TDL Lab 승인 열 · 웹은 센터별승인 main',
+     why='신청: ApproveLab')
+# 센터별 승인 줄: 두 센터 이상 투어에서 각 센터 상태
+MULTI = '(gSel.Tour = "combined" || gSel.Tour = "center_mtv" || gSel.Tour = "all3")'
+for c_ in ('ar8K', 'ar8V'):
+    put_prop(A, c_, 'Visible', f'=({SEL}) && {MULTI}', f'{c_}: 두 센터 이상')
+set_prop(A, 'ar8V', 'Text', f'=Concat(Filter(Table({{n: "메가와이즈", s: gSel.ApproveMain, on: {CEN("gSel")}}}, {{n: "TDL Lab", s: {EL("gSel")}, on: {LABT("gSel")}}}, '
+         '{n: "시화MTV", s: gSel.ApproveMtv, on: gSel.ForMtv = "Y"}), on), n & " " & s, " · ")', '센터별 승인 상태')
+for c_ in ('arK9', 'arV9'):
+    put_prop(A, c_, 'Y', f'=308 + If({MULTI}, 26, 0)', f'{c_} 위치')

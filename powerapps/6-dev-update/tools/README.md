@@ -59,5 +59,6 @@ python3 6-dev-update/tools/v3_patch.py <개발자 또는 Studio 내보내기 zip
 | 움직임 · 인포그래픽 (`v3_design.py` 11절) | 화면 전환 Fade, 데이터 읽는 동안 회전 표시, 목록 마우스 올림 밀림(예약 관리 · 내 신청 · 방명록), 바탕과 같던 버튼 올림 · 눌림 색, 마우스 올림 설명(달력 칸 · 일정 막기 · KPI), 달력 칸 예약 수 농도, 통계 이번 달 강조 · 월 평균선 · 상태 비율 띠 · 요일 × 오전/오후 분포, 예약 관리 대기 n일째 · 참석자 제출 막대, 내 신청 D-day · 제출 막대, 방명록 별점 분포 |
 | 그림 부품 (`v3_design.py` 12절) | 그림(Image 2.2.3) 부품을 앱에 등록(`templates/image_2.2.3.json`, Microsoft PowerApps-Language-Tooling 공개 시험 앱에서 가져옴), 머리말 'TDL LAB' 글자를 웹 로고 그림(`public/tdl-logo-light.png`)으로, 통계 KPI 추이선 · 신청 완료 체크를 SVG 애니메이션으로 (타이머 없음) |
 | 예약 한 화면 (`v3_design.py` 13절) | 스크롤 영역(groupContainer 1.3.0) 부품 등록(`templates/groupContainer_1.3.0.json`, 같은 공개 시험 앱), 예약 관리에 작은 달력 · 그 날 예약을 넣고 목록 항목 높이 122 → 88, 오른쪽은 선택 건 요약(날짜 · 업체 · 일정 · D-day · 참석자 제출 · 같은 날 다른 예약)과 승인 · 거절 · 수정, 참석자 명단 · 메모는 아래 스크롤. 목록에서 고르면 달력도 그 날로, 날짜를 고르면 '그 날만 보기'. 모든 화면 메뉴에서 '달력' 탭을 빼고 '예약 관리' → '예약' |
+| 관리자 3개 센터 (`v3_design.py` 14절 · `v3_mails.py` 끝) | Site = center(메가와이즈) · lab(TDL Lab) · mtv(시화MTV) · hq · data, 예전 main 은 메가+Lab 함께. 센터별로 보이는 예약 · 승인 버튼 · 확정 조건(모든 센터 승인), 새 열 ApproveLab(빈 옛 행은 ApproveMain 이 Lab 몫도 뜻함), 시화 관리자 로그인 허용, 흐름 A · B 알림 받는 사람에 center · lab 추가 |
 
 개발자 소스가 바뀌어 찾을 곳이 없으면 어느 항목인지 알려 주고 멈춥니다(조용히 넘어가지 않음).
