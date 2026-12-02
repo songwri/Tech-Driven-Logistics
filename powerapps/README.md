@@ -522,4 +522,5 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 내 신청 진행 중 / 지난 신청 탭 · 4단계 진행 표시 · 거절 시 다시 신청 | `scrMy`, `App.Formulas` `MyShow` | 웹에는 내 신청 화면이 없음 |
 | (개발자 버전) 신청 완료 화면 '참석자에게 메일로 전달하기' (링크 주소를 보여 주지 않고 메일 작성창을 엶) | `scrDone` `btnCopy` | 웹에는 없음 |
 | (개발자 버전) 화면 인포그래픽: 달력 칸 예약 수 농도, 통계 이번 달 강조 · 월 평균선 · 상태 비율 띠 · 요일 × 오전/오후 분포, 예약 관리 대기 n일째 · 참석자 제출 막대, 내 신청 D-day · 제출 막대, 방명록 별점 분포 | `tools/v3_design.py` 11절 (`scrCalendar` recDay, `scrStats` · `App.Formulas` TrendHi · TrendAvg · Mix* · HeatRows, `scrAdmin` galAdm, `scrMy` galMy, `scrGuest` galGbDist) | 통계는 기간 × 지표 히트맵 표, 관리자 상세에 D-day. 나머지는 없음 |
+| (개발자 버전) 그림(SVG) 애니메이션: 통계 KPI 12개월 추이선, 신청 완료 체크 그려짐 | `tools/v3_design.py` 12절 (`App.Formulas` Spark0 · Spark1 · Spark3 · DoneCheckSvg, `scrStats` imgSpark*, `scrDone` imgDoneCheck) | 없음 (정지 아이콘) |
 | (개발자 버전) 데이터 관리 화면 · 변경 기록 · 접근 계정은 `TourAdmins` 의 Site = data | `6-dev-update/Src/scrData.pa.yaml`, `DataAdminLog` 목록, App `varIsDataAdmin` | 시트를 직접 편집 |

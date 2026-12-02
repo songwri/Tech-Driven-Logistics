@@ -6,7 +6,7 @@ import yaml
 
 SRC = sys.argv[1]
 ALLOWED = {'Label@2.5.1', 'Classic/Button@2.2.0', 'Rectangle@2.3.0', 'Classic/TextInput@2.3.2', 'Classic/CheckBox@2.1.0',
-           'Classic/DatePicker@2.6.0', 'Classic/DropDown@2.3.1', 'Classic/DropDown@2.4.0', 'Gallery@2.15.0', 'GroupContainer@1.3.0', 'Timer@2.1.0'}
+           'Classic/DatePicker@2.6.0', 'Classic/DropDown@2.3.1', 'Classic/DropDown@2.4.0', 'Gallery@2.15.0', 'GroupContainer@1.3.0', 'Timer@2.1.0', 'Image@2.2.3'}
 PREFIX = r'(?:lbl|btn|txt|gal|rec|con|chk|dd|dp|tmr|hdr|nav|line|tag|err|th)'
 problems, screens, names = [], {}, collections.Counter()
 

@@ -663,3 +663,79 @@ after('scrGuest', 'galGbAvgStars',
       gal('galGbDist', 6, dist, Items='=ForAll(Sequence(5), {s: 6 - Value, n: CountIf(colGbPublic, Rating = 6 - Value)})  // [PA 전용] 별점 분포 · 웹에는 없음',
           X='=1060', Y='=92', Width='=262', Height='=82', TemplateSize='=16', WrapCount='=1'),
       '방명록: 별점 분포')
+
+# =====================================================================================================
+# 12. 그림(Image) 부품: 로고 · KPI 추이선 · 신청 완료 체크 (SVG 자체 애니메이션, 타이머 없음)
+#   그림 부품 정의(templates/image_2.2.3.json)는 Microsoft PowerApps-Language-Tooling 공개 시험 앱(MIT)에서 가져옴
+# =====================================================================================================
+import base64 as _b64
+_TOOLS = os.path.dirname(os.path.abspath(__file__))
+tpl_name = next(n for n in ms_order if n.replace('\\', '/') == 'References/Templates.json')
+_raw = mfiles[tpl_name]
+_bom = _raw.startswith(b'\xef\xbb\xbf')
+_tj = json.loads(_raw.decode('utf-8-sig'))
+if not any(t['Name'] == 'image' for t in _tj['UsedTemplates']):
+    _tj['UsedTemplates'].append(json.load(open(os.path.join(_TOOLS, 'templates', 'image_2.2.3.json'), encoding='utf-8')))
+    mfiles[tpl_name] = (b'\xef\xbb\xbf' if _bom else b'') + json.dumps(_tj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    log.append('References/Templates.json: 그림(Image 2.2.3) 부품 등록')
+
+IMG = {'BorderThickness': '=0', 'ImagePosition': '=ImagePosition.Fit'}
+
+
+def img(name, ind, **p):
+    return ctl_yaml(name, 'Image@2.2.3', {**IMG, **p}, ind)
+
+
+# 12-1 이름 붙인 수식: 로고 · 체크 그림 · KPI 추이선
+_logo = _b64.b64encode(open(os.path.join(_TOOLS, '..', '..', '..', 'public', 'tdl-logo-light.png'), 'rb').read()).decode()
+ap = mfiles[yname('App')].decode('utf-8')
+m_ = re.search(r'\n( *)HeatMax = [^\n]*\n', ap)
+ind = m_.group(1)
+SPN = 'If(StatYear = Year(Today()), Month(Today()), 12)'
+
+
+def spark(name, val):
+    """12개월 값으로 그린 추이선 SVG (선이 왼쪽부터 그려지고 면이 뒤따라 나타남)"""
+    pts = (f'Concat(ForAll(Sequence({SPN}), With({{v: {val}}}, {{t: Text(4 + (Value - 1) * 96 / Max(1, {SPN} - 1), "0.0") & "," & Text(40 - v / Max(1, mx) * 34, "0.0")}})), t, " ")')
+    last = f'With({{v: With({{Value: {SPN}}}, {val})}}, Text(40 - v / Max(1, mx) * 34, "0.0"))'
+    return (f'{name} = With({{mx: Max(ForAll(Sequence({SPN}), {{v: {val}}}), v)}}, With({{p: {pts}}}, "data:image/svg+xml;utf8," & EncodeUrl('
+            f'"<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 104 44\'>'
+            f'<polygon points=\'4,40 " & p & " 100,40\' fill=\'rgba(167,43,43,0.10)\' opacity=\'0\'><animate attributeName=\'opacity\' from=\'0\' to=\'1\' begin=\'0.5s\' dur=\'0.5s\' fill=\'freeze\'/></polygon>'
+            f'<polyline points=\'" & p & "\' fill=\'none\' stroke=\'rgb(167,43,43)\' stroke-width=\'2\' stroke-linejoin=\'round\' stroke-linecap=\'round\' pathLength=\'100\' stroke-dasharray=\'100\' stroke-dashoffset=\'100\'>'
+            f'<animate attributeName=\'stroke-dashoffset\' from=\'100\' to=\'0\' dur=\'0.9s\' fill=\'freeze\'/></polyline>'
+            f'<circle cx=\'100\' cy=\'" & {last} & "\' r=\'3\' fill=\'rgb(167,43,43)\' opacity=\'0\'><animate attributeName=\'opacity\' from=\'0\' to=\'1\' begin=\'0.8s\' dur=\'0.2s\' fill=\'freeze\'/></circle></svg>")));')
+
+
+NEW_F2 = [
+    '// [PA 전용] 그림 부품용: 머리말 로고(웹 tdl-logo-light.png), 통계 KPI 12개월 추이선, 신청 완료 체크 그림 · 웹은 로고 그림만 같음',
+    f'LogoLight = "data:image/png;base64,{_logo}";',
+    spark('Spark0', 'CountIf(StatYearBase, Month(VisitDate) = Value)'),
+    spark('Spark1', 'CountIf(StatYearBase, Month(VisitDate) = Value && (Status = "승인" || Status = "완료"))'),
+    spark('Spark3', 'Sum(Filter(StatYearBase, Month(VisitDate) = Value), Coalesce(ActualHeadcount, ExpectedHeadcount))'),
+    'DoneCheckSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'>'
+    '<circle cx=\'32\' cy=\'32\' r=\'30\' fill=\'rgb(235,251,238)\'/>'
+    '<circle cx=\'32\' cy=\'32\' r=\'30\' fill=\'none\' stroke=\'rgb(43,138,62)\' stroke-width=\'3\' pathLength=\'100\' stroke-dasharray=\'100\' stroke-dashoffset=\'100\' transform=\'rotate(-90 32 32)\'>'
+    '<animate attributeName=\'stroke-dashoffset\' from=\'100\' to=\'0\' dur=\'0.6s\' fill=\'freeze\'/></circle>'
+    '<path d=\'M20 33 L28 41 L44 24\' fill=\'none\' stroke=\'rgb(43,138,62)\' stroke-width=\'4\' stroke-linecap=\'round\' stroke-linejoin=\'round\' pathLength=\'100\' stroke-dasharray=\'100\' stroke-dashoffset=\'100\'>'
+    '<animate attributeName=\'stroke-dashoffset\' from=\'100\' to=\'0\' begin=\'0.5s\' dur=\'0.35s\' fill=\'freeze\'/></path></svg>");',
+]
+edit('App', m_.group(0), m_.group(0) + ''.join(ind + l + '\n' for l in NEW_F2), why='그림 부품용 이름 붙인 수식 (로고 · 추이선 · 체크)')
+
+# 12-2 머리말 로고 (모든 화면, 'TDL LAB' 글자 대신)
+for s_ in ALL_SCR:
+    t_ = mfiles[yname(s_)].decode('utf-8')
+    nm = re.search(r'- (hdrTitle\w+):\n', t_).group(1)
+    after(s_, nm, img('imgLogo' + nm[len('hdrTitle'):], 6, Image='=LogoLight  // [PA 전용] 웹 로고 그림(흰 글자) · 웹은 같은 그림 파일', X='=24', Y='=13', Width='=75', Height='=30',
+                      Tooltip='="TDL · Tech Driven Logistics"'), f'{nm} → 로고 그림')
+    delete(s_, nm, f'{nm} 글자 삭제')
+
+# 12-3 통계 KPI 카드 오른쪽 위 12개월 추이선 (신청 건수 · 승인 · 방문 인원)
+for i, x_ in ((0, 24), (1, 358), (3, 1026)):
+    geo('scrStats', f'kpiK{i}', w=160)
+    geo('scrStats', f'kpiV{i}', w=160)
+    after('scrStats', f'kpiV{i}', img(f'imgSpark{i}', 6, Image=f'=Spark{i}  // [PA 전용] 올해 12개월 추이선 · 웹에는 없음', X=f'={x_ + 200}', Y='=146', Width='=104', Height='=44',
+                                      Tooltip=f'=StatYear & "년 월별 추이"', Visible='=gStatPeriod <> "all"'), f'KPI {i} 추이선')
+
+# 12-4 신청 완료: 체크 표시가 그려지며 나타남
+put_prop('scrDone', 'tagOk', 'Visible', '=false', '체크 버튼 숨김 (그림으로 바꿈)')
+after('scrDone', 'tagOk', img('imgDoneCheck', 6, Image='=DoneCheckSvg  // [PA 전용] 체크가 그려지며 나타남 · 웹은 정지 아이콘', X='=651', Y='=132', Width='=64', Height='=64'), '신청 완료 체크 그림')
