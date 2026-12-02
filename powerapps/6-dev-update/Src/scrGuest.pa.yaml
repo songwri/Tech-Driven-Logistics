@@ -9,10 +9,10 @@
 # scrGuest — 방명록 (N-1, 신규 화면 · 모든 사용자 · 센터 현장 태블릿). 웹 /guestbook/ 과 같은 구성
 #   · 가운데 띠: 별점 4점 이상 최근 10건이 왼쪽으로 흘러감, [멈춤] 으로 정지 · 오른쪽 평균 만족도
 #   · [방명록 남기기]: 투어 카드 · 0.5점 별점 · 소감 100자 · 이름 · 회사(선택) · 팀(선택) · 직책(선택) · 가명 미리보기 · 동의 (웹 PR 97)
-#   · 필요한 것: SharePoint Guestbook(관리자만) · GuestbookPublic(전 직원 읽기) 목록, 흐름 TDLGuestbookAdd · TDLGuestbookPublish
+#   · 필요한 것: SharePoint Guestbook(작성자는 자기 글만 · 관리자는 전부) · GuestbookPublic(전 직원 읽기) 목록. 흐름 TDLSetup 이 만들고 권한까지 설정
 # ── [PA 전용] ──
 #   · 공개 화면은 가명 값만 든 GuestbookPublic 을 읽음 (웹은 서버가 가명 값만 내려 줌)
-#   · 등록은 흐름 TDLGuestbookAdd 로 원본 Guestbook 에 저장 (작성자에게 원본 목록 권한이 없어도 됨)
+#   · 등록은 앱이 원본 Guestbook 과 가명 GuestbookPublic 에 바로 저장 (목록 권한: 작성자는 자기 원본만 읽기 · 수정)
 #   · 오른쪽 평균 만족도 카드 (웹은 로봇 · 컨베이어 그림) · conGbBody: 본문만 스크롤
 # 타이머(tmrGbLane) 붙여넣기에서 오류가 나면: 삽입 → 입력 → 타이머를 직접 추가해 이름을 tmrGbLane 으로 바꾸고 Duration 80 · Repeat true · AutoStart true · Visible false, Start · OnTimerEnd 는 이 파일 값
 Screens:
@@ -1815,8 +1815,17 @@ Screens:
                                   Notify(msg, NotificationType.Warning),
                                   Set(gGbSending, true);
                                   IfError(
-                                      // 원본(실명)은 관리자만 볼 수 있는 Guestbook 목록에 흐름(흐름 소유자 권한)으로 저장. 공개용 가명 행은 흐름 G 가 만든다.
-                                      TDLGuestbookAdd.Run(Trim(txtGbName.Text), Coalesce(Trim(txtGbCompany.Text), "-"), Coalesce(Trim(txtGbTeam.Text), "-"), Coalesce(Trim(txtGbRole.Text), "-"), gGbRating, gGbTour, Trim(txtGbMessage.Text));
+                                      // [PA 전용] 원본(실명)은 Guestbook, 가명 값은 GuestbookPublic 에 앱이 바로 저장. 목록 권한으로 작성자는 자기 원본만 봄 · 웹은 서버가 저장하며 가명 값을 만듦
+                                      With(
+                                          {gb: Patch(Guestbook, Defaults(Guestbook), {Title: Trim(txtGbName.Text), Company: Trim(txtGbCompany.Text), Team: Trim(txtGbTeam.Text), Role: Trim(txtGbRole.Text), Rating: gGbRating, Tour: gGbTour, Message: Left(Trim(txtGbMessage.Text), 100), ConsentAt: Now(), Source: "앱"})},
+                                          Patch(GuestbookPublic, Defaults(GuestbookPublic), {
+                                              Title: Text(gb.ID),
+                                              DisplayName: Concat(Filter(Split(Trim(txtGbName.Text), " "), !IsBlank(Value)), Left(Value, 1) & "**", " "),
+                                              DisplayCompany: If(IsBlank(Trim(txtGbCompany.Text)), "", Left(Trim(txtGbCompany.Text), 1) & "**"),
+                                              DisplayTeam: If(IsBlank(Trim(txtGbTeam.Text)), "", Left(Trim(txtGbTeam.Text), 1) & "**"),
+                                              Role: Trim(txtGbRole.Text), Rating: gGbRating, Message: Left(Trim(txtGbMessage.Text), 100), Tour: gGbTour, WrittenAt: Now()
+                                          })
+                                      );
                                       // 공개 목록에 반영되기 전에도 컨베이어에 바로 보이게 (웹의 '방금 도착')
                                       With(
                                           {pid: "new-" & Text(Now(), "hhmmss")},

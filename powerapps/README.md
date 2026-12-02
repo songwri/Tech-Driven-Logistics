@@ -513,7 +513,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | 센터별 오시는 길(약도)을 SharePoint 목록에서 읽어 메일에 삽입 | `CenterGuides` 목록, `App.OnStart` `colGuides`, `flows.md` C, `mail-templates.md` G-1 · G-2 | `Code.gs` 의 `VISIT_GUIDE` · `VISIT_GUIDE_MTV` 상수(코드 수정 후 재배포) |
 | 참석자(정보 제출자)에게도 오시는 길이 든 확정 메일 | `mail-templates.md` C-2 | 없음 (신청 담당자에게만) |
 | 통계 화면 한 화면(탭 없음) · 가장 큰 막대만 강조 · 값순 · 비율(%) · 투어 색 · 기간 필터 1회 계산 | `scrStats` | 통계 그리드(히트맵) · 탭 구성 |
-| 방명록 공개용 목록(가명 값만) · 흐름 G 로 가명 행 만들기 · 숨기기/다시 표시 때 공개 행 지우기/다시 만들기 | `GuestbookPublic`, `flows.md` G, `scrGuestAdmin` btnGbAdmToggle | 시트 한 장 + 서버가 가명 값만 내려 줌 |
+| 방명록 공개용 목록(가명 값만) · 흐름 G 로 가명 행 만들기(개발자 버전은 앱이 등록할 때 바로 만듦) · 숨기기/다시 표시 때 공개 행 지우기/다시 만들기 | `GuestbookPublic`, `flows.md` G, `scrGuestAdmin` btnGbAdmToggle | 시트 한 장 + 서버가 가명 값만 내려 줌 |
 | 외부 방문객 방명록을 Forms 로 받기 (흐름 F) | `2-forms/guestbook-form.md`, `flows.md` F | 공개 웹 페이지에서 바로 작성 |
 | 방명록 화면 오른쪽 평균 만족도 카드 · [멈춤] 버튼 | `scrGuest` conGbSummary · btnGbPlay | 로봇 · 컨베이어 그림, 마우스를 올리면 멈춤 |
 | 수기 등록 참석자: 이메일을 넣으면 참석자에게 Forms 링크 발송(참석자가 직접 동의 · 입력) · 방명록 메일은 수기 건마다 보냄/보내지 않음 선택(`FeedbackMailOn`) | `6-dev-update` scrAdmin `conEdit` `txtEdAttMail` · `galEdMail`, 흐름 TDLVisitSubmitted · TDLVisitDecision | 수기 등록 창에서 방문자 명단 직접 입력 + 체크 |

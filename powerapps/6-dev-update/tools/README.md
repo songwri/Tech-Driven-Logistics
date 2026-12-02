@@ -17,6 +17,7 @@ python3 6-dev-update/tools/solution_pack.py $W/TDL_VISITOR_1_0_0_1.zip $W/msapp_
 | 파일 | 하는 일 |
 | --- | --- |
 | `msapp_build.py` | `Src/*.pa.yaml` → Studio 가 읽는 `Controls/*.json`. 있는 컨트롤은 바뀐 속성만, 새 컨트롤은 같은 종류의 개발자 컨트롤을 본떠 만듦. 컨테이너 · 타이머는 풀어 냄. 이름 중복 · 괄호 · 없는 컨트롤 참조 점검 |
-| `solution_pack.py` | 앱 파일 교체, 흐름 4개 수정(접수 M 제외 · 완료 메일 · 동의 안 한 응답 저장 안 함 · 3개월 삭제), 버전 +1, 원본 순서로 묶기 |
+| `solution_pack.py` | 앱 파일 교체, 흐름 4개 수정(접수 M 제외 · 완료 메일 · 동의 안 한 응답 저장 안 함 · 3개월 삭제 · 방명록 1년 삭제), 새 흐름 2개 추가(`TDLSetup` · `TDLImportHistory`, 솔루션 XML 에 등록), 버전 +1, 원본 순서로 묶기 |
+| `history_convert.py` | 웹 시트를 엑셀로 내려받은 파일 → `tdl_history.json` (흐름 TDLImportHistory 가 읽음). 방문자 명단 등 개인정보 열은 옮기지 않음. `python3 history_convert.py 내려받은.xlsx tdl_history.json` |
 
-필요: Python 3, PyYAML (`pip install pyyaml`)
+필요: Python 3, PyYAML · openpyxl (`pip install pyyaml openpyxl`)
