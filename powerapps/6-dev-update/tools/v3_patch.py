@@ -49,14 +49,39 @@ def prop_block(screen, control, prop):
     return m.group(0), len(m.group(1))
 
 
+def fmt_prop(prop, value, ind):
+    """YAML 한 줄로 쓸 수 없는 값(': ' · ' #' 포함, 여러 줄)은 블록(|-)으로"""
+    if '\n' in value or ': ' in value or ' #' in value or value.endswith(':'):
+        return ' ' * ind + prop + ': |-\n' + ''.join(' ' * (ind + 2) + ln + '\n' for ln in value.split('\n'))
+    return ' ' * ind + prop + ': ' + value + '\n'
+
+
 def set_prop(screen, control, prop, value, why):
     old, ind = prop_block(screen, control, prop)
-    if '\n' in value:
-        new = ' ' * ind + prop + ': |-\n' + ''.join(' ' * (ind + 2) + ln + '\n' for ln in value.split('\n'))
-    else:
-        new = ' ' * ind + prop + ': ' + value + '\n'
+    new = fmt_prop(prop, value, ind)
     b = block(screen, control)
     edit(screen, b, b.replace(old, new, 1), why=why)
+
+
+def put_prop(screen, control, prop, value, why):
+    """속성이 있으면 바꾸고 없으면 추가"""
+    b = block(screen, control)
+    if re.search(r'^ *' + prop + r': ', b, re.M):
+        return set_prop(screen, control, prop, value, why)
+    m = re.search(r'^( *)Properties:\n( *)', b, re.M)
+    assert m, f'{screen}.{control}: Properties 없음'
+    ind = m.group(2)
+    line = fmt_prop(prop, value, len(ind))
+    pos = b.index('Properties:\n') + len('Properties:\n')
+    edit(screen, b, b[:pos] + line + b[pos:], why=why)
+
+
+def clone(screen, src_control, new_name, after_control, props, why):
+    """같은 화면의 컨트롤을 본떠 새 컨트롤을 after_control 뒤에 넣음"""
+    b = block(screen, src_control).replace(f'- {src_control}:', f'- {new_name}:', 1)
+    edit(screen, block(screen, after_control), block(screen, after_control) + b, why=why)
+    for k, v in props.items():
+        put_prop(screen, new_name, k, v, f'{new_name}.{k}')
 
 
 def ours(screen, control, prop):
@@ -181,6 +206,98 @@ for nm, lb, x, text, done in [('numD1', 'lblD1', 363, '접수 완료', True), ('
         set_prop(D, lb, 'Color', '=cInk2', f'{lb} 보조 색')
 set_prop(D, 'btnNew', 'Y', '=580', '새 신청 버튼 위치')
 set_prop(D, 'btnGoMy', 'Y', '=580', '내 신청 보기 버튼 위치')
+
+# 1-4) 내 신청 화면 정리 (12/3): 받는 사람(신청자)이 알아야 할 것만 — 언제 · 어디 · 참석자 입력 현황 · 해야 할 일
+M = 'scrMy'
+S = 'galMy.Selected'
+OPEN = f'=!({S}.Status in ["취소", "거절"])'
+CLOSED = f'={S}.Status in ["취소", "거절"]'
+OV = f'Coalesce({S}.AttendeeCount, 0) > Coalesce({S}.ExpectedHeadcount, 0)'
+# 목록 줄: 참석자 현황만 짧게
+set_prop(M, 'lblMySub', 'Text', '=If(ThisItem.Status in ["취소", "거절"], "", "참석자 " & Coalesce(ThisItem.AttendeeCount, 0) & "/" & Coalesce(ThisItem.ExpectedHeadcount, 0) & "명")', '목록: 참석자 현황 짧게')
+# 오른쪽 상세: 맨 위 = 상태 + 방문 일정(크게), 신청번호는 작은 보조 정보
+put_prop(M, 'lblMyNo', 'X', '=900', '신청번호 오른쪽으로')
+put_prop(M, 'lblMyNo', 'Width', '=414', '신청번호 폭')
+put_prop(M, 'lblMyNo', 'Align', '=Align.Right', '신청번호 오른쪽 정렬')
+put_prop(M, 'lblMyNo', 'Color', '=cInk3', '신청번호 연하게')
+put_prop(M, 'lblMyNo', 'Text', f'={S}.Title', '신청번호만')
+put_prop(M, 'lblMyCoBig', 'Y', '=126', '일정 위치')
+put_prop(M, 'lblMyCoBig', 'Height', '=38', '일정 높이')
+put_prop(M, 'lblMyCoBig', 'Size', '=26', '일정 크게')
+put_prop(M, 'lblMyCoBig', 'Text', f'=Month({S}.VisitDate) & "월 " & Day({S}.VisitDate) & "일 (" & Mid("일월화수목금토", Max(1, Weekday({S}.VisitDate, StartOfWeek.Sunday)), 1) & ")  " & {S}.ScheduleText', '맨 위: 방문 일정')
+put_prop(M, 'lblMyTour', 'Y', '=170', '투어 줄 위치')
+put_prop(M, 'lblMyTour', 'Color', '=cInk2', '투어 줄 보조 색')
+put_prop(M, 'lblMyTour', 'Text', f'={S}.TourName & " · " & {S}.Company', '투어 · 업체 한 줄')
+put_prop(M, 'lineMy1', 'Y', '=208', '구분선')
+# 참석자 입력 현황 (진행 중인 신청만)
+put_prop(M, 'lblAttH', 'Text', '="참석자 입력 현황"', '참석자 제목')
+put_prop(M, 'lblAttH', 'Y', '=224', '참석자 제목 위치')
+put_prop(M, 'lblAttH', 'Height', '=20', '참석자 제목 높이')
+put_prop(M, 'lblAttH', 'Size', '=13', '참석자 제목 크기')
+put_prop(M, 'lblAttH', 'Color', '=cInk2', '참석자 제목 보조 색')
+put_prop(M, 'lblAttH', 'Visible', OPEN, '참석자 영역: 진행 중일 때만')
+put_prop(M, 'lblAttCount', 'Y', '=248', '제출 수 위치')
+put_prop(M, 'lblAttCount', 'Size', '=22', '제출 수 크기')
+put_prop(M, 'lblAttCount', 'Text', f'=Coalesce({S}.AttendeeCount, 0) & " / " & Coalesce({S}.ExpectedHeadcount, 0) & "명 제출" & If({OV}, "  (+" & (Coalesce({S}.AttendeeCount, 0) - Coalesce({S}.ExpectedHeadcount, 0)) & ")", "")', '제출 수 짧게')
+put_prop(M, 'lblAttCount', 'Visible', OPEN, '제출 수: 진행 중일 때만')
+for c in ('recBarBg', 'recBarFill'):
+    put_prop(M, c, 'Y', '=292', f'{c} 위치')
+    put_prop(M, c, 'Visible', OPEN, f'{c}: 진행 중일 때만')
+edit(M, block(M, 'lblAttHint'), '', why='개인정보 안내 문장 삭제')
+put_prop(M, 'lblMyLinkCap', 'Y', '=316', '링크 제목 위치')
+put_prop(M, 'lblMyLinkCap', 'Size', '=13', '링크 제목 크기')
+put_prop(M, 'txtMyLink', 'Y', '=338', '링크 칸 위치')
+put_prop(M, 'btnMyCopy', 'Y', '=336', '링크 열기 위치')
+UP = f'If({S}.Status in ["취소", "거절"], -56, 0)'   # 거절 · 취소는 참석자 영역이 없어 아래 내용을 위로
+put_prop(M, 'lineMy2', 'Y', f'=396 + {UP}', '구분선 2')
+# 거절 · 취소: 같은 자리에 사유를 크게 (참석자 영역과 동시에 보이지 않음)
+clone(M, 'lineMy2', 'recMyReason', 'lineMy2', {'X': '=588', 'Y': '=224', 'Width': '=726', 'Height': '=96', 'Fill': '=cRedBg', 'Visible': CLOSED}, '사유 상자')
+put_prop(M, 'myr6K', 'X', '=608', '사유 제목 위치')
+put_prop(M, 'myr6K', 'Y', '=238', '사유 제목 위치')
+put_prop(M, 'myr6K', 'Width', '=300', '사유 제목 폭')
+put_prop(M, 'myr6K', 'Height', '=20', '사유 제목 높이')
+put_prop(M, 'myr6K', 'Size', '=12', '사유 제목 크기')
+put_prop(M, 'myr6K', 'Color', '=cRed', '사유 제목 빨강')
+put_prop(M, 'myr6K', 'Text', f'=If({S}.Status = "취소", "취소 사유", "거절 사유")', '사유 제목 문구')
+put_prop(M, 'myr6K', 'Visible', CLOSED, '사유 제목: 거절 · 취소')
+put_prop(M, 'myr6V', 'X', '=608', '사유 위치')
+put_prop(M, 'myr6V', 'Y', '=262', '사유 위치')
+put_prop(M, 'myr6V', 'Width', '=686', '사유 폭')
+put_prop(M, 'myr6V', 'Height', '=46', '사유 높이')
+put_prop(M, 'myr6V', 'Size', '=15', '사유 크기')
+put_prop(M, 'myr6V', 'Text', f'=If({S}.Status = "취소", Coalesce({S}.CancelReason, "-"), Coalesce({S}.AdminMemo, "-"))', '사유 문구')
+put_prop(M, 'myr6V', 'Visible', CLOSED, '사유: 거절 · 취소')
+# 신청 정보: 5줄 → 3줄 (담당자 · 방문 정보 한 줄 · 사전 정보는 있을 때만)
+put_prop(M, 'lblMyInfoH', 'Text', '="신청 정보"', '신청 정보 제목')
+put_prop(M, 'lblMyInfoH', 'Y', f'=412 + {UP}', '신청 정보 제목 위치')
+put_prop(M, 'lblMyInfoH', 'Height', '=20', '신청 정보 제목 높이')
+put_prop(M, 'lblMyInfoH', 'Size', '=13', '신청 정보 제목 크기')
+put_prop(M, 'lblMyInfoH', 'Color', '=cInk2', '신청 정보 제목 보조 색')
+for c, y in [('myr1K', 444), ('myr1V', 444), ('myr2K', 482), ('myr2V', 482), ('myr5K', 542), ('myr5V', 542)]:
+    put_prop(M, c, 'Y', f'={y} + {UP}', f'{c} 위치')
+put_prop(M, 'myr2K', 'Text', '="방문 정보"', '방문 정보 제목')
+put_prop(M, 'myr2V', 'Height', '=50', '방문 정보 높이 (두 줄)')
+put_prop(M, 'myr2V', 'VerticalAlign', '=VerticalAlign.Top', '방문 정보 위쪽 정렬')
+put_prop(M, 'myr2V', 'Text', f'=With({{s: {S}}}, s.Category & If(s.ClientType = "-", "", " · " & s.ClientType) & If(s.Industry = "-", "", " · " & s.Industry) & " · " & s.Purpose & " · " & s.Language & If(s.Interpreter = "Y", " · 통역 동반(" & s.InterpreterLanguage & ")", ""))', '방문 유형 · 업종 · 목적 · 언어를 한 줄로')
+for c in ('myr3K', 'myr3V', 'myr4K', 'myr4V'):
+    edit(M, block(M, c), '', why=f'{c} 삭제 (방문 정보에 합침)')
+put_prop(M, 'myr5K', 'Text', '="사전 정보"', '사전 정보 제목')
+put_prop(M, 'myr5V', 'Height', '=60', '사전 정보 높이')
+put_prop(M, 'myr5V', 'VerticalAlign', '=VerticalAlign.Top', '사전 정보 위쪽 정렬')
+for c in ('myr5K', 'myr5V'):
+    put_prop(M, c, 'Visible', f'=!IsBlank(Trim({S}.HostComment)) && Trim({S}.HostComment) <> "-"', f'{c}: 입력했을 때만')
+
+# 1-5) 통계 화면 (12/3): 기간 칸 넓히기 · 관리자에게 필요 없는 설명 줄이기
+ST = 'scrStats'
+set_prop(ST, 'dpFrom', 'Width', '=200', '시작일 칸 넓힘 (연 · 월 · 일이 다 보이게)')
+set_prop(ST, 'lblTilde', 'X', '=612', '~ 위치')
+set_prop(ST, 'dpTo', 'X', '=636', '종료일 위치')
+set_prop(ST, 'dpTo', 'Width', '=200', '종료일 칸 넓힘')
+set_prop(ST, 'lblPartSub', 'Text', '="파트너사 소개 고객 " & PartnerTotal & "건 · 파트너사 " & CountRows(PartnerRows) & "곳"', '파트너사: 묶는 규칙 설명 삭제')
+set_prop(ST, 'lblW1Sub', 'Text', '="신청 건수"', '담당(실) 설명 짧게')
+set_prop(ST, 'lblW2Sub', 'Text', '=""', '투어 언어: 고정 숫자(3건) 설명 삭제 (아래에 실제 건수 표시)')
+set_prop(ST, 'lblW3Sub', 'Text', '="참석자 수 기준"', '참석자 직무 설명 짧게')
+set_prop(ST, 'lblTrendSub', 'Text', '=StatYear & "년 · 선택 기간 밖의 달은 흐리게"', '추이 설명 짧게')
 
 # 2) 대기 신청도 시간 차지(웹과 같음, 11/11) + 신청번호 무작위 4자리 — 우리 완성본 수식을 옮기고 개발자 파트너사명 규칙은 유지
 f = ours('scrBook', 'btnNext', 'OnSelect')
@@ -385,6 +502,14 @@ files[n] = txt.encode('utf-8')
 log.append(f'흐름 B: 동의 안 한 응답 저장 안 함 · 알림 메일 {len(mails)}곳 → 지정 메일')
 
 # ============================================================ 앱 파일 · 버전 · 묶기
+# 고친 화면 YAML 이 읽히는지 먼저 확인 (깨진 파일이 zip 에 들어가지 않게)
+for nm in ms_order:
+    if nm.replace('\\', '/').startswith('Src/') and nm.endswith('.pa.yaml'):
+        try:
+            yaml.safe_load(mfiles[nm].decode('utf-8'))
+        except Exception as e:
+            sys.exit(f'YAML 읽기 실패: {nm}: {e}')
+
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
     for nm in ms_order:
