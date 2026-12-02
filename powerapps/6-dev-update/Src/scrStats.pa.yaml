@@ -1959,7 +1959,7 @@ Screens:
                                       Distinct(pb, pk) As g,
                                       With(
                                           {s: Filter(pb, pk = g.Value)},
-                                          {k: If(IsBlank(g.Value) || g.Value = "-", "(파트너사명 없음)", First(s).PartnerName), v: CountRows(s), ppl: Sum(s, ExpectedHeadcount), co: CountRows(Distinct(s, Lower(Substitute(Company, " ", "")))), last: Max(s, VisitDate)}
+                                          {k: If(IsBlank(g.Value) || g.Value = "-", "(파트너사명 없음)", First(s).PartnerName), v: CountRows(s), ppl: Sum(s, Coalesce(ActualHeadcount, ExpectedHeadcount)), co: CountRows(Distinct(s, Lower(Substitute(Company, " ", "")))), last: Max(s, VisitDate)}
                                       )
                                   )},
                                   With(

@@ -12,6 +12,7 @@
 #   A-3 목록 둘째 줄 한 줄(lblAdmSub) · A-4 참석자 표 머리글 선명하게, 구분 → 비고(추가 인원 표시)
 #   C-8 신청자 이름 괄호 영문명 · /부서 뗌(ar3V) · F-02 방문 유형에 파트너사명(ar5V)
 #   F-03 [변경] → conClient 고객 구분 빠른 변경 · F-04 [정보 수정] · [수기 등록] → conEdit
+#   실제 방문 인원(txtEdActual): [정보 수정] 에서 입력, 통계 인원은 실제 → 신청 인원 순 (웹 actualHeadcount 와 같음, 12/2)
 #   conEdit 는 신청 화면과 같은 순서(일정 → 담당자 · 방문 기관 → 목적 · 언어 · 통역 → 참석자 · 사전 정보)의 4열. 통역 동반 · 사전 정보 · 참석자 이메일 · 방명록 메일 선택 추가
 #   F-06 [방문 완료] → 상태 완료 저장, 흐름 TDLVisitDecision 사례 완료 가 방명록 요청 메일 (흐름 안내 문서)
 #   최적화: 상세 영역 표시 조건을 컨테이너 conAdmDetail 하나로 (컨트롤 약 40개가 각자 계산하던 것)
@@ -441,7 +442,7 @@ Screens:
                           Set(gEdTour, ""); Set(gEdSlot, ""); Set(gEdCat, "고객 방문"); Set(gEdClient, ""); Set(gEdInd, ""); Set(gEdPurpose, "");
                           Set(gEdLang, "한국어"); Set(gEdStatus, "승인"); Set(gEdPartnerDefault, ""); Set(gEdInterp, "통역 없음"); Set(gEdMail, "보내지 않음");
                           Reset(dpEdit); Reset(txtEdTime); Reset(txtEdCompany); Reset(txtEdPartner); Reset(txtEdHostName); Reset(txtEdHostTitle);
-                          Reset(txtEdDiv); Reset(txtEdOrg); Reset(txtEdPhone); Reset(txtEdEmail); Reset(txtEdHeads);
+                          Reset(txtEdDiv); Reset(txtEdOrg); Reset(txtEdPhone); Reset(txtEdEmail); Reset(txtEdHeads); Reset(txtEdActual);
                           Reset(txtEdInterpLang); Reset(txtEdComment); Reset(txtEdAttMail);
                           Set(gShowEdit, true)
                         PaddingBottom: =0
@@ -691,7 +692,7 @@ Screens:
                                 Set(gEdPartnerDefault, If(gSel.PartnerName = "-", "", gSel.PartnerName));
                                 Set(gEdInterp, If(gSel.Interpreter = "Y", "통역 동반", "통역 없음")); Set(gEdMail, If(gSel.FeedbackMailOn = "Y", "보냄", "보내지 않음"));
                                 Reset(dpEdit); Reset(txtEdTime); Reset(txtEdCompany); Reset(txtEdPartner); Reset(txtEdHostName); Reset(txtEdHostTitle);
-                                Reset(txtEdDiv); Reset(txtEdOrg); Reset(txtEdPhone); Reset(txtEdEmail); Reset(txtEdHeads);
+                                Reset(txtEdDiv); Reset(txtEdOrg); Reset(txtEdPhone); Reset(txtEdEmail); Reset(txtEdHeads); Reset(txtEdActual);
                                 Reset(txtEdInterpLang); Reset(txtEdComment); Reset(txtEdAttMail);
                                 Set(gShowEdit, true)
                               PaddingBottom: =0
@@ -1140,7 +1141,7 @@ Screens:
                               PaddingRight: =0
                               PaddingTop: =0
                               Text: |-
-                                =With({n: CountRows(galAtt.AllItems)}, "제출 " & Coalesce(n, 0) & "명 (신청 시 예상 " & Coalesce(gSel.ExpectedHeadcount, 0) & "명)" & If(Coalesce(n, 0) > Coalesce(gSel.ExpectedHeadcount, 0), " · 추가 인원 +" & (Coalesce(n, 0) - Coalesce(gSel.ExpectedHeadcount, 0)), "") & " · Forms")
+                                =With({n: CountRows(galAtt.AllItems)}, "제출 " & Coalesce(n, 0) & "명 (신청 시 예상 " & Coalesce(gSel.ExpectedHeadcount, 0) & "명)" & If(Coalesce(n, 0) > Coalesce(gSel.ExpectedHeadcount, 0), " · 추가 인원 +" & (Coalesce(n, 0) - Coalesce(gSel.ExpectedHeadcount, 0)), "") & " · Forms" & If(IsBlank(gSel.ActualHeadcount), "", " · 실제 방문 " & gSel.ActualHeadcount & "명"))
                               Width: =700
                               X: =92
                               Y: =294
@@ -4209,7 +4210,7 @@ Screens:
                         PaddingTop: =0
                         Size: =12
                         Text: ="방문 인원 *"
-                        Width: =272
+                        Width: =128
                         X: =1008
                         Y: =112
                   - txtEdHeads:
@@ -4235,6 +4236,47 @@ Screens:
                         Size: =14
                         Width: =120
                         X: =1008
+                        Y: =134
+                  - lblEdActual:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =cInk2
+                        Font: =Font.'Segoe UI'
+                        Height: =20
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="실제 방문 인원"
+                        Visible: =gEditMode = "edit" && Left(gSel.Title, 1) <> "M"
+                        Width: =160
+                        X: =1144
+                        Y: =112
+                  - txtEdActual:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =cLine
+                        BorderThickness: =1
+                        Color: =cInk
+                        Default: =If(gEditMode = "edit" && !IsBlank(gSel.ActualHeadcount), Text(gSel.ActualHeadcount), "")
+                        Fill: =cSurface
+                        FocusedBorderColor: =cInk
+                        Font: =Font.'Segoe UI'
+                        Format: =TextFormat.Number
+                        Height: =36
+                        HintText: ="비우면 신청 인원"
+                        HoverBorderColor: =cInk3
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Size: =14
+                        Visible: =gEditMode = "edit" && Left(gSel.Title, 1) <> "M"
+                        Width: =136
+                        X: =1144
                         Y: =134
                   - lblEdSec4:
                       Control: Label@2.5.1
@@ -4477,6 +4519,7 @@ Screens:
                               gEdCat = "고객 방문" && gEdClient = "파트너사 소개 고객" && IsBlank(Trim(txtEdPartner.Text)), Notify("소개한 파트너사명을 입력하세요.", NotificationType.Warning),
                               IsBlank(gEdPurpose), Notify("방문 목적을 고르세요.", NotificationType.Warning),
                               !IsNumeric(txtEdHeads.Text) || Value(txtEdHeads.Text) < 1, Notify("방문 인원을 입력하세요.", NotificationType.Warning),
+                              !IsBlank(Trim(txtEdActual.Text)) && (!IsNumeric(txtEdActual.Text) || Value(txtEdActual.Text) < 0), Notify("실제 방문 인원은 숫자로 입력하세요.", NotificationType.Warning),
                               With(
                                   {
                                       k: Text(dpEdit.SelectedDate, "yyyy-mm-dd"),
@@ -4520,6 +4563,7 @@ Screens:
                                                   HostPhone: Trim(txtEdPhone.Text),
                                                   HostEmail: Trim(txtEdEmail.Text),
                                                   ExpectedHeadcount: Value(txtEdHeads.Text),
+                                                  ActualHeadcount: If(gEditMode = "edit" && Left(no, 1) <> "M" && !IsBlank(Trim(txtEdActual.Text)), Value(txtEdActual.Text), Blank()),  // 실제 방문 인원 (웹 actualHeadcount 와 같음). 비우면 신청 인원으로 집계
                                                   Interpreter: If(gEdInterp = "통역 동반", "Y", "N"),  // [PA 전용] 수기 등록 · 수정에도 통역 동반 입력 · 웹은 수기 등록 창에서 입력
                                                   InterpreterLanguage: If(gEdInterp = "통역 동반" && !IsBlank(Trim(txtEdInterpLang.Text)), Trim(txtEdInterpLang.Text), "-"),
                                                   HostComment: If(IsBlank(Trim(txtEdComment.Text)), "-", Trim(txtEdComment.Text)),

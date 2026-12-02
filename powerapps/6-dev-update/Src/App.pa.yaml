@@ -253,8 +253,8 @@ App:
       KpiCur2 = If(CountIf(colStat, Status = "승인" || Status = "완료" || Status = "거절") = 0, 0, KpiCur1 / Max(1, CountIf(colStat, Status = "승인" || Status = "완료" || Status = "거절")) * 100);
       KpiPrev2 = If(CountIf(colStatPrev, Status = "승인" || Status = "완료" || Status = "거절") = 0, 0, KpiPrev1 / Max(1, CountIf(colStatPrev, Status = "승인" || Status = "완료" || Status = "거절")) * 100);
       // Sum 은 행이 없으면 빈 값(Blank)을 돌려주고, 빈 값은 '= 0' 비교에 걸리지 않아 증감이 ▲2100% 로 계산됨 → Coalesce 로 0 으로
-      KpiCur3 = Coalesce(Sum(StatBase, ExpectedHeadcount), 0);
-      KpiPrev3 = Coalesce(Sum(StatBasePrev, ExpectedHeadcount), 0);
+      KpiCur3 = Coalesce(Sum(StatBase, Coalesce(ActualHeadcount, ExpectedHeadcount)), 0);  // 실제 방문 인원이 있으면 그 값 (웹 headcountOf 와 같음)
+      KpiPrev3 = Coalesce(Sum(StatBasePrev, Coalesce(ActualHeadcount, ExpectedHeadcount)), 0);
       KpiCur4 = If(KpiCur0 = 0, 0, KpiCur3 / Max(1, KpiCur0));
       KpiPrev4 = If(KpiPrev0 = 0, 0, KpiPrev3 / Max(1, KpiPrev0));
       TrendRows = ForAll(
