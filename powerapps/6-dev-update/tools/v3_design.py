@@ -333,3 +333,54 @@ old_subj = 'subj: Switch(gMailMode, "승인", "[방문 확정] ", "거절", "[�
 new_subj = ('subj: "[TDL] " & Switch(gMailMode, "승인", "방문 확정", "거절", "방문 거절", "일정 취소") & " · " & gSel.Company & " " & Month(gSel.VisitDate) & "/" & Day(gSel.VisitDate) & "(" & '
             + DOW.format(d='gSel.VisitDate') + ' & ") " & Left(gSel.Slot, 5)')
 edit(A, old_subj, new_subj, why='메일 제목 규칙: [TDL] 상태 · 업체 날짜 시간')
+
+# =====================================================================================================
+# 5. 예약 관리 목록 머리: 처리 화면에 '일정 막기'(달력의 일)와 '새로고침'(보조 기능)이 주 행동처럼 놓여 있던 것을 정리
+#    - 일정 막기는 날짜를 보며 하는 일이라 달력 화면(이 날 막기)에 이미 있음 → 이 화면에서는 뺌
+#    - 수기 등록은 이 화면의 '만드는' 행동이라 제목 줄 오른쪽으로, 새로고침은 필터 줄 끝의 작은 글자로
+# =====================================================================================================
+delete(A, 'btnBlockOpen', '예약 관리의 일정 막기 버튼 삭제 (달력 화면에 있음)')
+put_prop(A, 'lblAdmH', 'Size', '=18', '목록 제목 크기')
+geo(A, 'lblAdmH', w=96)
+geo(A, 'lblAdmSite', x=140, y=92, w=180)
+put_prop(A, 'lblAdmSite', 'Size', '=12', '센터 이름 크기')
+geo(A, 'btnManualOpen', x=330, y=82, w=114, h=32)
+put_prop(A, 'btnManualOpen', 'Size', '=13', '수기 등록 크기')
+btn_style(A, 'btnManualOpen', '=cSurface', '=cInk', '=cLine')
+for nm, x in (('btnFltWait', 44), ('btnFltOk', 144), ('btnFltAll', 244)):
+    geo(A, nm, x=x, y=138, w=100, h=32)
+geo(A, 'btnAdmRefresh', x=352, y=138, w=92, h=32)
+put_prop(A, 'btnAdmRefresh', 'Size', '=12', '새로고침 크기')
+btn_style(A, 'btnAdmRefresh', '=Color.Transparent', '=cInk2')
+geo(A, 'lblAdmRefAt', x=256, y=118, w=188, h=16)
+put_prop(A, 'lblAdmRefAt', 'Size', '=12', '갱신 시각 크기')
+put_prop(A, 'lblAdmRefAt', 'Align', '=Align.Right', '갱신 시각 오른쪽 정렬')
+
+# 달력 위쪽 줄: 새로고침을 오른쪽 끝 작은 글자로, 갱신 시각은 그 아래
+C = 'scrCalendar'
+geo(C, 'btnCalRefresh', x=1230, y=74, w=112, h=30)
+put_prop(C, 'btnCalRefresh', 'Size', '=12', '새로고침 크기')
+btn_style(C, 'btnCalRefresh', '=Color.Transparent', '=cInk2')
+geo(C, 'lblCalRefAt', x=1200, y=104, w=142, h=16)
+put_prop(C, 'lblCalRefAt', 'Size', '=12', '갱신 시각 크기')
+put_prop(C, 'lblCalRefAt', 'Align', '=Align.Right', '갱신 시각 오른쪽 정렬')
+
+# 신청 단계: 고객 유형 버튼 글자 11 → 12
+for nm in ('btnClientOld', 'btnClientNew', 'btnClientPartner'):
+    put_prop('scrBook', nm, 'Size', '=12', f'{nm} 글자 크기')
+
+# =====================================================================================================
+# 6. 모든 화면 공통: 정보 글자(라벨)에 쓰던 가장 연한 회색(대비 2.4 : 1)을 한 단계 진한 회색으로
+#    (가장 연한 회색은 입력 칸 안내 글자 · 비활성 버튼에만)
+# =====================================================================================================
+n_fix = 0
+for nm in list(ms_order):
+    if not (nm.replace('\\', '/').startswith('Src/scr') and nm.endswith('.pa.yaml')):
+        continue
+    t = mfiles[nm].decode('utf-8')
+    hits = [m_ for m_ in re.finditer(r'^( *)Color: =cInk3\n', t, re.M) if 'Control: Label@' in t[t.rfind('Control: ', 0, m_.start()):t.rfind('Control: ', 0, m_.start()) + 40]]
+    for m_ in reversed(hits):
+        t = t[:m_.start()] + m_.group(1) + 'Color: =cInk2\n' + t[m_.end():]
+    mfiles[nm] = t.encode('utf-8')
+    n_fix += len(hits)
+log.append(f'전체 화면: 연한 회색 글자 {n_fix}곳을 한 단계 진하게')

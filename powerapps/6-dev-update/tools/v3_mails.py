@@ -73,6 +73,8 @@ def set_mail(action, subject, body):
     P['emailMessage/Body'] = body
 
 
+import copy
+
 # 앱으로 가는 링크 (관리자 알림 메일의 링크에서 가져옴: 회사 값은 개발자 흐름에 있는 그대로 사용)
 nA, dA = flow('TDLVisitSubmitted')
 adm = find_action(dA['properties']['definition']['actions'], '관리자알림')
@@ -141,3 +143,38 @@ set_mail(a_, "@concat('[TDL] 새 방문 요청 · ', " + T.format('field_20') + 
                '신청번호 ' + X_NO))
 save(nA, dA)
 log.append('흐름 A: 접수 · 참석자 안내 · 관리자 알림 메일 서식')
+
+
+# ---------------- 흐름 B: 신청번호 못 찾은 참석자 응답 알림 ----------------
+# 받는 사람을 흐름에 적어 두지 않고 관리자 목록(TourAdmins, main)에서 읽음 → 담당자가 바뀌어도 데이터 관리 화면에서 관리자만 바꾸면 됨.
+# 관리자가 한 명도 없을 때만 ALERT_MAIL(이 zip 을 만들 때 받은 주소)로 보냄.
+nB, dB = flow('TDLAttendeeCollect')
+fB = dB['properties']['definition']['actions']
+cond = find_action(fB, 'Condition')
+mailB = cond['else']['actions']['Send_an_email_(V2)']
+srcA = find_action(dA['properties']['definition']['actions'], '관리자목록')
+pre = {'관리자목록': copy.deepcopy(srcA)}
+pre['관리자목록']['runAfter'] = {}
+pre['해당관리자'] = {'type': 'Query', 'runAfter': {'관리자목록': ['Succeeded']},
+                 'inputs': {'from': "@outputs('관리자목록')?['body/value']", 'where': "@equals(item()?['field_1'], 'main')"}}
+pre['관리자메일'] = {'type': 'Select', 'runAfter': {'해당관리자': ['Succeeded']}, 'inputs': {'from': "@body('해당관리자')", 'select': "@item()?['Title']"}}
+mailB['runAfter'] = {'관리자메일': ['Succeeded', 'Failed']}
+cond['else']['actions'] = dict(pre, **{'Send_an_email_(V2)': mailB})
+RESP = "outputs('응답')?['body/{}']"
+set_mail(mailB, '[TDL] 신청번호를 찾을 수 없는 참석자 응답',
+         shell('확인 필요', '#FBF3DB', '#956400', '신청번호를 찾을 수 없는 참석자 응답이 있습니다', '관리자 알림',
+               rows([('입력된 번호', '@{' + RESP.format('rb7f5fe5a6acd4e4a9682af72e5646fd0') + '}'),
+                     ('소속', '@{' + RESP.format('r05454227ba1a4826b90ad1ebe7bb0b77') + '}'),
+                     ('Forms 응답 ID', "@{triggerOutputs()?['body/resourceData/responseId']}")])
+               + cta('<div style="font-size:13px;color:#736662;line-height:1.7">참석자 등록은 되었지만 어느 신청에도 연결되지 않았습니다. Forms 응답 탭에서 확인한 뒤 수동으로 연결해 주세요.</div>'),
+               '개인정보 보호를 위해 이름 · 연락처는 메일에 넣지 않았습니다.', sched=False))
+mailB['inputs']['parameters']['emailMessage/To'] = "@if(greater(length(body('관리자메일')), 0), join(body('관리자메일'), ';'), '" + ALERT_MAIL + "')"
+# 연결 참조를 다른 흐름과 같은 것으로 통일 → 발송 계정을 바꿀 때 솔루션의 연결 참조 3개(Office 365 · SharePoint · Forms)만 바꾸면 모든 흐름이 따라감
+refs = dB['properties']['connectionReferences']
+MAP = {'new_sharedoffice365_0b741': 'crebc_sharedoffice365_tdl3', 'new_sharedsharepointonline_35b23': 'crebc_sharedsharepointonline_tdl3'}
+for k, v_ in refs.items():
+    cur = v_['connection']['connectionReferenceLogicalName']
+    if cur in MAP:
+        v_['connection']['connectionReferenceLogicalName'] = MAP[cur]
+save(nB, dB)
+log.append('흐름 B: 알림 받는 사람 = 관리자 목록, 연결 참조를 다른 흐름과 통일, 알림 메일 서식')
