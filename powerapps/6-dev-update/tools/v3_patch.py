@@ -133,10 +133,62 @@ for c, y in [('txtAttMail', 396), ('lblAttMailHint', 472), ('lineConsent', 508),
 set_prop('scrBook', 'lblAttNote', 'X', '=710', 'lblAttNote 왼쪽 맞춤')
 set_prop('scrBook', 'lblAttNote', 'Width', '=612', 'lblAttNote 폭')
 
+# 1-3) 신청 완료 화면 정리 (12/3): 글자를 줄이고 '무엇을 하면 되는지' 한 가지만 크게 + 진행 단계 표시
+D = 'scrDone'
+set_prop(D, 'cardDone', 'Height', '=560', '완료 카드 높이')
+set_prop(D, 'lblDoneTitle', 'Size', '=24', '완료 제목 크기')
+set_prop(D, 'lblDoneInfo', 'Y', '=256', '일정 줄 위치')
+set_prop(D, 'lblDoneInfo', 'Height', '=26', '일정 줄 높이')
+set_prop(D, 'lblDoneInfo', 'Size', '=16', '일정 줄 크기')
+set_prop(D, 'lblDoneInfo', 'FontWeight', '=FontWeight.Semibold', '일정 줄 굵게')
+set_prop(D, 'lblDoneInfo', 'Color', '=cInk', '일정 줄 색')
+set_prop(D, 'lblDoneNo', 'Y', '=288', '신청번호 위치')
+set_prop(D, 'lblDoneNo', 'Height', '=20', '신청번호 높이')
+set_prop(D, 'lblDoneNo', 'Size', '=12', '신청번호 크기')
+set_prop(D, 'lblDoneNo', 'FontWeight', '=FontWeight.Normal', '신청번호 굵기')
+set_prop(D, 'lblDoneNo', 'Color', '=cInk3', '신청번호 색 (보조 정보)')
+set_prop(D, 'lblDoneNo', 'Text', '="신청번호 " & gNo', '신청번호 문구')
+set_prop(D, 'lineDone', 'Y', '=326', '구분선 위치')
+# '참석자 정보 입력 링크 (Forms)' 자리를 이 화면의 핵심 안내로
+set_prop(D, 'lblDoneLinkCap', 'Text', '=If(gDoneMailN > 0, "참석자 " & gDoneMailN & "명에게 입력 링크를 보냈습니다", "참석자에게 입력 링크를 전달해 주세요")', '핵심 안내: 참석자 메일 여부에 따라')
+set_prop(D, 'lblDoneLinkCap', 'Y', '=346', '핵심 안내 위치')
+set_prop(D, 'lblDoneLinkCap', 'Width', '=640', '핵심 안내 폭')
+set_prop(D, 'lblDoneLinkCap', 'Height', '=26', '핵심 안내 높이')
+set_prop(D, 'lblDoneLinkCap', 'Size', '=16', '핵심 안내 크기')
+set_prop(D, 'lblDoneLinkCap', 'FontWeight', '=FontWeight.Semibold', '핵심 안내 굵게')
+set_prop(D, 'lblDoneLinkCap', 'Color', '=If(gDoneMailN > 0, cGreen, cInk)', '핵심 안내 색')
+set_prop(D, 'txtDoneLink', 'Y', '=384', '링크 칸 위치')
+set_prop(D, 'btnCopy', 'Y', '=382', '링크 열기 버튼 위치')
+set_prop(D, 'lblDoneHint', 'Y', '=428', '힌트 위치')
+set_prop(D, 'lblDoneHint', 'Width', '=640', '힌트 폭')
+set_prop(D, 'lblDoneHint', 'Text', '="같은 링크가 내 메일로도 갑니다"', '힌트 짧게')
+edit(D, block(D, 'lblNextH'), '', why="'다음 단계' 제목 삭제")
+# 3줄 설명 → 가로 진행 단계 (접수 완료 · 참석자 입력 · 센터 승인)
+for nm, lb, x, text, done in [('numD1', 'lblD1', 363, '접수 완료', True), ('numD2', 'lblD2', 576, '참석자 입력', False), ('numD3', 'lblD3', 789, '센터 승인', False)]:
+    set_prop(D, nm, 'X', f'={x}', f'{nm} 가로 배치')
+    set_prop(D, nm, 'Y', '=490', f'{nm} 위치')
+    set_prop(D, lb, 'X', f'={x + 34}', f'{lb} 가로 배치')
+    set_prop(D, lb, 'Y', '=488', f'{lb} 위치')
+    set_prop(D, lb, 'Width', '=170', f'{lb} 폭')
+    set_prop(D, lb, 'Text', f'="{text}"', f'{lb} 짧게')
+    if done:
+        set_prop(D, nm, 'Text', '="✓"', 'numD1 완료 표시')
+        set_prop(D, nm, 'Fill', '=cGreenBg', 'numD1 초록 바탕')
+        set_prop(D, nm, 'Color', '=cGreen', 'numD1 초록 글자')
+        set_prop(D, lb, 'Color', '=cGreen', 'lblD1 초록')
+        set_prop(D, lb, 'FontWeight', '=FontWeight.Semibold', 'lblD1 굵게')
+    else:
+        set_prop(D, lb, 'Color', '=cInk2', f'{lb} 보조 색')
+set_prop(D, 'btnNew', 'Y', '=580', '새 신청 버튼 위치')
+set_prop(D, 'btnGoMy', 'Y', '=580', '내 신청 보기 버튼 위치')
+
 # 2) 대기 신청도 시간 차지(웹과 같음, 11/11) + 신청번호 무작위 4자리 — 우리 완성본 수식을 옮기고 개발자 파트너사명 규칙은 유지
 f = ours('scrBook', 'btnNext', 'OnSelect')
 f = f.replace('PartnerName: If(gCategory = "external" && gClientType = "파트너사 소개 고객", Trim(txtPartner.Text), "-"),',
               'PartnerName: If(gCategory = "external" && gClientType = "파트너사 소개 고객", Substitute(Trim(txtPartner.Text), ",", " "), "-"),')
+old_set = 'Set(gDoneLink, Substitute(FormsPrefillUrl, "REQNO", no));'
+assert f.count(old_set) == 1
+f = f.replace(old_set, old_set + '\n                Set(gDoneMailN, CountRows(Filter(Split(Substitute(Trim(txtAttMail.Text), ",", ";"), ";"), Len(Trim(Value)) > 0)));')
 assert 'Substitute(Trim(txtPartner.Text)' in f and 'gClaim' in f and 'ConsentAt' not in f
 set_prop('scrBook', 'btnNext', 'OnSelect', f, '신청: 대기 자리 먼저 잡기 · 무작위 신청번호 · 동의 시각 저장 안 함')
 
