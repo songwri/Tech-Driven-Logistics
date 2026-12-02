@@ -6,7 +6,6 @@ import {
   CATEGORY_LABEL,
   CLIENT_TYPE_LABEL,
   INDUSTRIES,
-  JOBS,
   MAIN_DIVISIONS,
   MAX_VISITORS,
   OTHER,
@@ -331,7 +330,7 @@ export function PrivacyConsent({
         <p className="mt-2 font-semibold text-warm-800">1. 수집 항목</p>
         <p>
           · 담당자: 성함, 직책, 조직명, 연락처, 이메일
-          <br />· 방문자: 성함, 직책, 조직명, 이메일(선택), 방문 차량번호(선택), 직무 구분(선택)
+          <br />· 방문자: 성함, 직책, 조직명, 이메일(선택), 방문 차량번호(선택)
         </p>
         <p className="mt-2 font-semibold text-warm-800">2. 수집 · 이용 목적</p>
         <p>
@@ -693,8 +692,8 @@ export function FieldLabel({ children, required, optional }: { children: ReactNo
 
 /* ------------------------------------------------------------ 방문자 */
 
-const VISITOR_COLUMNS = '성함 · 직책 · 조직명 · 이메일 · 차량번호 · 직무'
-const rowGrid = 'md:grid-cols-[28px_1fr_0.8fr_1.2fr_1.6fr_1fr_1fr_28px]'
+const VISITOR_COLUMNS = '성함 · 직책 · 조직명 · 이메일 · 차량번호'
+const rowGrid = 'md:grid-cols-[28px_1fr_0.8fr_1.2fr_1.6fr_1fr_28px]'
 
 /** 엑셀/표에서 복사한 줄들을 방문자 목록으로 바꾼다. (탭 또는 쉼표 구분) */
 function parseVisitorRows(text: string, defaultOrg: string): Visitor[] {
@@ -704,22 +703,21 @@ function parseVisitorRows(text: string, defaultOrg: string): Visitor[] {
     .filter(Boolean)
     .map((line) => (line.includes('\t') ? line.split('\t') : line.split(',')).map((cell) => cell.trim()))
     .filter((cells) => !/^(성함|이름|name)$/i.test(cells[0] ?? ''))
-    .map(([name = '', title = '', org = '', email = '', car = '', job = '']) => ({
+    .map(([name = '', title = '', org = '', email = '', car = '']) => ({
       name,
       title,
       org: org || defaultOrg,
       email,
       car,
-      jobs: JOBS.includes(job) ? [job] : [],
     }))
 }
 
 const isEmptyVisitor = (visitor: Visitor) =>
-  !visitor.name && !visitor.title && !visitor.email && !visitor.car && visitor.jobs.length === 0
+  !visitor.name && !visitor.title && !visitor.email && !visitor.car
 
 /**
  * 방문자 명단. 한 사람을 한 줄로 입력하고(데스크톱은 표, 모바일은 카드),
- * 직무는 드롭다운 하나로 고른다. 단체 방문은 엑셀에서 붙여넣기로 한 번에 등록.
+ * 단체 방문은 엑셀에서 붙여넣기로 한 번에 등록.
  */
 export function VisitorsFields({
   visitors,
@@ -789,9 +787,6 @@ export function VisitorsFields({
         </span>
         <span>
           차량번호 <span className="font-normal text-warm-600">선택</span>
-        </span>
-        <span>
-          직무 <span className="font-normal text-warm-600">선택</span>
         </span>
         <span />
       </div>
@@ -874,24 +869,6 @@ export function VisitorsFields({
                 placeholder="00가0000"
                 className={cellInput}
               />
-            </label>
-            <label>
-              <span className={cellLabel}>
-                직무 <span className="font-normal text-warm-600">선택</span>
-              </span>
-              <select
-                aria-label={`방문자 ${index + 1} 직무`}
-                value={visitor.jobs[0] ?? ''}
-                onChange={(e) => update(index, { jobs: e.target.value ? [e.target.value] : [] })}
-                className="w-full border border-warm-300/70 bg-white px-2 py-2 text-sm text-warm-800 outline-none transition focus:border-brand"
-              >
-                <option value="">선택</option>
-                {JOBS.map((job) => (
-                  <option key={job} value={job}>
-                    {job}
-                  </option>
-                ))}
-              </select>
             </label>
             {visitors.length > 1 ? (
               <button

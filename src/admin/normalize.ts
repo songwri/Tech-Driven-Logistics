@@ -9,7 +9,7 @@ const list = (value: unknown) => (Array.isArray(value) ? value.map(text).filter(
 
 function visitor(value: unknown): Visitor {
   const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
-  return { name: text(v.name), title: text(v.title), org: text(v.org), email: text(v.email), car: text(v.car), jobs: list(v.jobs) }
+  return { name: text(v.name), title: text(v.title), org: text(v.org), email: text(v.email), car: text(v.car) }
 }
 
 export function normalizeRequest(value: unknown): VisitRequest {

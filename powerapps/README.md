@@ -501,6 +501,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | 참석자 Forms 직접 입력 · 동의 (흐름 B) | `App.Formulas` `FormsPrefillUrl`, `scrDone`, `flows.md` B | 신청자가 명단 대리 입력 |
 | 참석자 정보 방문 종료일로부터 3개월 뒤 자동 삭제 (흐름 D, 매일) | `flows.md` D | 없음 (보유기간 문구만 3개월) |
 | 내 신청 화면 · 신청자 본인 취소 | `scrMy` | 없음 |
+| 참석자 직무 수집(Forms 질문 8번) · 통계 화면 `참석자 직무` 카드 · 데이터 관리 `직무` 칸 | `scrStats` lblW3H, `scrData` txtEfAJobs, `2-forms/attendee-form.md` | 없음 (웹은 직무 수집 · 통계를 없앰) |
 | 연속 클릭 잠금 | `scrBook` btnNext, `scrAdmin` 승인 · 거절 · 취소 · 완료 | 없음 |
 | 신청 직전 재확인 + 먼저 저장된 쪽만 남김 | `scrBook` btnNext | 서버 잠금(LockService) 안에서 확인 |
 | 신청번호 · 막기 번호 무작위 4자리 | `scrBook` btnNext, `scrAdmin` btnBlockSave (개발자 버전: `scrBook` btnNext, `scrAdmin` 수기 등록 번호) | 내부 ID 는 UUID |

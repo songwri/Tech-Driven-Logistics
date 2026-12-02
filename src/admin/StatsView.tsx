@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils'
 import { downloadWorkbook } from '@/lib/xlsx'
 import { tourLanguageName, FOREIGN_LANGUAGES,
   INDUSTRIES,
-  JOBS,
   OTHER,
   PURPOSES,
   SITES,
@@ -229,12 +228,6 @@ export function StatsView({ requests, site }: { requests: VisitRequest[]; site: 
       return others.length > 0 ? [withList('기타 외국어', others)] : []
     })(),
   ]
-  // 직무는 방문자 수 기준이라 값(명)은 그대로 두고, 눌렀을 때는 해당 직무 방문자가 있는 방문 건을 보여준다.
-  const jobs: Datum[] = JOBS.map((job) => ({
-    label: job,
-    value: scoped.reduce((sum, request) => sum + request.visitors.filter((visitor) => visitor.jobs.includes(job)).length, 0),
-    requests: scoped.filter((request) => request.visitors.some((visitor) => visitor.jobs.includes(job))),
-  }))
 
   const partners = partnerStats(scoped)
   const divisions = divisionStats(scoped)
@@ -477,10 +470,6 @@ export function StatsView({ requests, site }: { requests: VisitRequest[]; site: 
           />
         </Card>
       </div>
-
-      <Card title="방문자 직무" subtitle={`${periodLabel} · 방문자 수 기준`}>
-        <ColumnChart data={byValue(jobs)} height={130} unit="명" onSelect={select('방문자 직무')} />
-      </Card>
 
       <section className="border border-warm-300/50 bg-white p-5">
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">

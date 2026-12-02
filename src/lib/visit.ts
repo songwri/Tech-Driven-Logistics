@@ -330,19 +330,6 @@ export const INDUSTRIES = ['리테일', '화학', '헬스케어', '패션&뷰티
 
 export const PURPOSES = ['기존 고객사 Lock-in', '신규 영업', '교육', '투어']
 
-export const JOBS = [
-  '경영진',
-  '영업',
-  '기획',
-  '마케팅',
-  '구매',
-  '운영',
-  '물류',
-  '품질관리',
-  'IT/개발',
-  'R&D/연구개발',
-]
-
 export const TOUR_LANGUAGE_LABEL: Record<TourLanguage, string> = {
   ko: '한국어',
   foreign: '외국어',
@@ -418,7 +405,6 @@ export interface Visitor {
   org: string
   email: string
   car: string
-  jobs: string[]
 }
 
 export interface VisitHost {
@@ -598,7 +584,7 @@ export function divisionGroup(value: string | undefined): string {
   return (key && DIVISION_ALIASES[key]) || OTHER_DIVISION
 }
 
-export const emptyVisitor = (): Visitor => ({ name: '', title: '', org: '', email: '', car: '', jobs: [] })
+export const emptyVisitor = (): Visitor => ({ name: '', title: '', org: '', email: '', car: '' })
 
 /* ------------------------------------------------------------ 날짜 */
 

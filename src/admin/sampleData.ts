@@ -9,59 +9,59 @@ import { MTV_ENABLED, isCrossSite, toDateKey, type SiteApprovals, type TourType,
 const MOCKUP: VisitRequest[] = [
   mock('m1', '2026-09-23', 'lab', '10:30-11:30', 'approved', '가나로지스틱스', 'existing', ['기타'], ['기존 고객사 Lock-in'],
     '기존 계약 갱신 논의 겸 최신 자동화 설비 시연 요청', ['김도현', '책임', 'CL사업담당 풀필먼트팀'], [
-      ['이정민', '팀장', '물류혁신팀', 'jm.lee@ganalog.example', '12가 3456', ['운영', '기획']],
-      ['박서준', '매니저', '구매팀', 'sj.park@ganalog.example', '', ['구매']],
+      ['이정민', '팀장', '물류혁신팀', 'jm.lee@ganalog.example', '12가 3456'],
+      ['박서준', '매니저', '구매팀', 'sj.park@ganalog.example', ''],
     ]),
   mock('m2', '2026-09-23', 'lab', '14:00-15:00', 'pending', '스마일리테일', 'new', ['리테일'], ['신규 영업'],
     '온라인 풀필먼트 자동화 니즈 확인 필요', ['최유리', '선임', 'CL사업담당 신사업팀'], [
-      ['한지훈', '이사', '경영기획실', 'jh.han@smiretail.example', '34나 7890', ['경영진']],
-      ['오세영', '팀장', 'IT전략팀', 'sy.oh@smiretail.example', '', ['IT/개발']],
-      ['류하은', '매니저', '영업팀', 'he.ryu@smiretail.example', '', ['영업']],
+      ['한지훈', '이사', '경영기획실', 'jh.han@smiretail.example', '34나 7890'],
+      ['오세영', '팀장', 'IT전략팀', 'sy.oh@smiretail.example', ''],
+      ['류하은', '매니저', '영업팀', 'he.ryu@smiretail.example', ''],
     ]),
   mock('m3', '2026-09-25', 'combined', '09:30-11:30', 'approved', '블루웨어전자', 'existing', ['전자'], ['교육'],
     '신규 라인 담당자 대상 설비 이해 교육 목적', ['박준서', '책임', 'CL사업담당 전자산업팀'], [
-      ['정민아', '연구원', '생산기술연구소', 'ma.jung@bluware.example', '', ['R&D/연구개발']],
-      ['윤태호', '주임', '품질보증팀', 'th.yoon@bluware.example', '56다 1234', ['품질관리']],
+      ['정민아', '연구원', '생산기술연구소', 'ma.jung@bluware.example', ''],
+      ['윤태호', '주임', '품질보증팀', 'th.yoon@bluware.example', '56다 1234'],
     ]),
   mock('m4', '2026-09-25', 'lab', '14:00-15:00', 'rejected', '탑패션', 'new', ['패션&뷰티'], ['투어'],
     '단순 시설 견학 요청, 일정 조율 어려움으로 거절', ['최유리', '선임', 'CL사업담당 신사업팀'], [
-      ['김소라', '매니저', '마케팅팀', 'sr.kim@topfashion.example', '', ['마케팅']],
+      ['김소라', '매니저', '마케팅팀', 'sr.kim@topfashion.example', ''],
     ]),
   mock('m5', '2026-09-28', 'center', '09:30-10:30', 'pending', '그린푸드', 'existing', ['식품용품'], ['기존 고객사 Lock-in'],
     '냉동/냉장 물류 자동화 확장 검토', ['김도현', '책임', 'CL사업담당 풀필먼트팀'], [
-      ['서민준', '팀장', '영업1팀', 'mj.seo@greenfood.example', '78라 4567', ['영업']],
-      ['배지현', '매니저', '물류운영팀', 'jh.bae@greenfood.example', '', ['물류']],
+      ['서민준', '팀장', '영업1팀', 'mj.seo@greenfood.example', '78라 4567'],
+      ['배지현', '매니저', '물류운영팀', 'jh.bae@greenfood.example', ''],
     ]),
   mock('m6', '2026-09-28', 'combined', '13:00-15:00', 'approved', '시티모터스', 'new', ['오토(Auto)'], ['신규 영업'],
     '부품 물류센터 자동화 제안 목적, 경영진 동반 방문', ['박준서', '책임', 'CL사업담당 전자산업팀'], [
-      ['노현우', '상무', '경영지원본부', 'hw.noh@citymotors.example', '90마 5678', ['경영진']],
-      ['장미란', '팀장', '구매팀', 'mr.jang@citymotors.example', '', ['구매']],
-      ['홍석진', '매니저', 'IT인프라팀', 'sj.hong@citymotors.example', '', ['IT/개발']],
-      ['이수빈', '주임', '물류운영팀', 'sb.lee@citymotors.example', '', ['운영']],
+      ['노현우', '상무', '경영지원본부', 'hw.noh@citymotors.example', '90마 5678'],
+      ['장미란', '팀장', '구매팀', 'mr.jang@citymotors.example', ''],
+      ['홍석진', '매니저', 'IT인프라팀', 'sj.hong@citymotors.example', ''],
+      ['이수빈', '주임', '물류운영팀', 'sb.lee@citymotors.example', ''],
     ]),
   mock('m7', '2026-09-30', 'lab', '10:30-11:30', 'pending', '라이프헬스케어', 'new', ['헬스케어'], ['교육'],
     '의약품 보관/추적 자동화 사례 학습 목적', ['최유리', '선임', 'CL사업담당 신사업팀'], [
-      ['조은비', '연구원', '품질보증팀', 'eb.cho@lifehealth.example', '', ['품질관리']],
-      ['문성재', '선임연구원', '연구개발팀', 'sj.moon@lifehealth.example', '', ['R&D/연구개발']],
+      ['조은비', '연구원', '품질보증팀', 'eb.cho@lifehealth.example', ''],
+      ['문성재', '선임연구원', '연구개발팀', 'sj.moon@lifehealth.example', ''],
     ]),
   mock('m8', '2026-09-30', 'center', '14:00-15:00', 'approved', '한빛물류', 'existing', ['기타'], ['기존 고객사 Lock-in'],
     '', ['김도현', '책임', 'CL사업담당 풀필먼트팀'], [
-      ['강태윤', '팀장', '운영관리팀', 'ty.kang@hanbitlog.example', '11바 2222', ['운영']],
+      ['강태윤', '팀장', '운영관리팀', 'ty.kang@hanbitlog.example', '11바 2222'],
     ]),
   mock('m9', '2026-10-02', 'combined', '09:30-11:30', 'pending', 'CVS프레시', 'new', ['리테일'], ['신규 영업'],
     '점포 물류 자동화 솔루션 소개 요청', ['박준서', '책임', 'CL사업담당 전자산업팀'], [
-      ['유하림', '팀장', '영업개발팀', 'hr.yoo@cvsfresh.example', '', ['영업']],
-      ['백승우', '매니저', '전략기획팀', 'sw.baek@cvsfresh.example', '', ['기획']],
+      ['유하림', '팀장', '영업개발팀', 'hr.yoo@cvsfresh.example', ''],
+      ['백승우', '매니저', '전략기획팀', 'sw.baek@cvsfresh.example', ''],
     ]),
   mock('m10', '2026-10-02', 'lab', '14:00-15:00', 'rejected', '홈리빙퍼니처', 'new', ['건자재'], ['투어'],
     '내부 사정으로 일정 취소', ['최유리', '선임', 'CL사업담당 신사업팀'], [
-      ['남지수', '매니저', '브랜드마케팅팀', 'js.nam@homeliving.example', '', ['마케팅']],
+      ['남지수', '매니저', '브랜드마케팅팀', 'js.nam@homeliving.example', ''],
     ]),
   {
     ...mock('m11', '2026-10-05', 'center', '13:00-14:00', 'pending', 'CL사업담당 신입사원 교육', undefined, [], ['교육'],
       '신입사원 현장 이해 교육', ['김대현', '책임', '테크이노베이션팀'], [
-        ['이하늘', '사원', 'CL사업담당', 'hn.lee@lxpantos.example', '', ['운영']],
-        ['정다은', '사원', 'CL사업담당', 'de.jung@lxpantos.example', '', ['기획']],
+        ['이하늘', '사원', 'CL사업담당', 'hn.lee@lxpantos.example', ''],
+        ['정다은', '사원', 'CL사업담당', 'de.jung@lxpantos.example', ''],
       ]),
     category: 'internal',
   },
@@ -69,21 +69,21 @@ const MOCKUP: VisitRequest[] = [
   {
     ...mock('m12', '2026-10-21', 'center_mtv', '10:00-15:00', 'pending', '한빛전자', 'existing', ['전자'], ['기존 고객사 Lock-in'],
       '메가와이즈 자동화 설비와 시화MTV 운영 비교', ['박준서', '책임', 'CL사업담당 전자산업팀'], [
-        ['김하준', '팀장', 'SCM팀', 'hj.kim@hanbit.example', '', ['물류']],
-        ['이서윤', '매니저', '구매팀', 'sy.lee@hanbit.example', '', ['구매']],
+        ['김하준', '팀장', 'SCM팀', 'hj.kim@hanbit.example', ''],
+        ['이서윤', '매니저', '구매팀', 'sy.lee@hanbit.example', ''],
       ]),
     approvals: { main: 'approved' },
   },
   {
     ...mock('m13', '2026-10-23', 'all3', '10:00-15:00', 'pending', '코스모뷰티', 'new', ['패션&뷰티'], ['신규 영업'],
       '3개 센터 전체 투어 요청', ['최유리', '선임', 'CL사업담당 신사업팀'], [
-        ['정다인', '이사', '경영기획실', 'di.jung@cosmo.example', '', ['경영진']],
+        ['정다인', '이사', '경영기획실', 'di.jung@cosmo.example', ''],
       ]),
     approvals: {},
   },
 ]
 
-type VisitorTuple = [string, string, string, string, string, string[]]
+type VisitorTuple = [string, string, string, string, string]
 
 function mock(
   id: string,
@@ -124,7 +124,7 @@ function mock(
       phone: '010-0000-0000',
       email: 'host@lxpantos.example',
     },
-    visitors: visitors.map(([name, title, org, email, car, jobs]): Visitor => ({ name, title, org, email, car, jobs })),
+    visitors: visitors.map(([name, title, org, email, car]): Visitor => ({ name, title, org, email, car })),
     note: '',
     consent: true,
   }
@@ -176,7 +176,6 @@ const HOSTS: [string, string, string][] = [
 const SURNAMES = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오']
 const GIVEN = ['민준', '서연', '지훈', '하은', '도윤', '수아', '현우', '지민', '예준', '채원', '승현', '유진']
 const TITLES = ['사원', '주임', '매니저', '팀장', '책임', '이사']
-const JOB_POOL = ['영업', '운영', '기획', '구매', 'IT/개발', '경영진', '마케팅', '물류', '품질관리', 'R&D/연구개발']
 const PURPOSE_POOL = ['기존 고객사 Lock-in', '신규 영업', '신규 영업', '교육', '투어']
 
 const MORNING: [TourType, string][] = [
@@ -239,7 +238,6 @@ function generate(): VisitRequest[] {
             org: internal ? 'CL사업담당' : `${company} ${pick(['영업팀', '물류팀', '기획팀', '구매팀', 'IT팀'])}`,
             email: 'visitor@example.com',
             car: random() < 0.3 ? `${10 + Math.floor(random() * 89)}가 ${1000 + Math.floor(random() * 8999)}` : '',
-            jobs: [pick(JOB_POOL)],
           }
         })
         const created = new Date(cursor)

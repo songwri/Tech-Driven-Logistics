@@ -227,7 +227,6 @@ function visitorsFrom(value: string): Visitor[] {
         org: String(item.org ?? ''),
         email: String(item.email ?? ''),
         car: String(item.car ?? ''),
-        jobs: Array.isArray(item.jobs) ? item.jobs.map(String) : [],
       }))
       .filter((visitor) => visitor.name)
   } catch {

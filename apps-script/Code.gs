@@ -1211,7 +1211,6 @@ function sanitizeVisit_(payload, requireConsent) {
         org: requireText_(v.org, label + '조직명', 60),
         email: optionalEmail_(v.email, label + '이메일'),
         car: optionalText_(v.car, 20),
-        jobs: (v.jobs || []).map(function (job) { return optionalText_(job, 30); }).slice(0, 12),
       };
     }),
     note: optionalText_(payload.note, 500),
@@ -1358,7 +1357,6 @@ function sanitizeManual_(payload) {
     return {
       name: optionalText_(v.name, 40), title: optionalText_(v.title, 40), org: optionalText_(v.org, 60),
       email: optionalText_(v.email, 120), car: optionalText_(v.car, 20),
-      jobs: (v.jobs || []).map(function (job) { return optionalText_(job, 30); }).slice(0, 12),
     };
   }).filter(function (v) { return v.name; });
   var headcount = Number(payload.headcount);
@@ -1790,12 +1788,11 @@ function visitorsTable_(visitors) {
   var head = 'padding:6px 8px;border:1px solid #eeecea;font-size:11px;color:#736662;background:#faf9f8;text-align:left;';
   var html = ['<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:8px;">',
     '<tr><th style="', head, '">성함</th><th style="', head, '">직책</th><th style="', head, '">조직</th>',
-    '<th style="', head, '">차량</th><th style="', head, '">직무</th></tr>'];
+    '<th style="', head, '">차량</th></tr>'];
   visitors.forEach(function (v) {
     html.push('<tr><td style="', cell, '">', escapeHtml_(v.name), '</td><td style="', cell, '">',
       escapeHtml_(v.title), '</td><td style="', cell, '">', escapeHtml_(v.org), '</td><td style="', cell, '">',
-      escapeHtml_(v.car || '-'), '</td><td style="', cell, '">', escapeHtml_((v.jobs || []).join(', ') || '-'),
-      '</td></tr>');
+      escapeHtml_(v.car || '-'), '</td></tr>');
   });
   html.push('</table>');
   return html.join('');

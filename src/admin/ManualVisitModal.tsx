@@ -172,7 +172,7 @@ export function ManualVisitModal({
     if (count !== undefined && !(Number.isInteger(count) && count >= 0)) return setError('방문 인원수는 0 이상의 숫자로 입력해 주세요.')
 
     // 완전히 빈 줄은 버리고, 성함 없이 다른 칸만 채운 줄과 형식이 틀린 이메일은 알려 준다.
-    const listed = visitors.filter((v) => v.name.trim() || v.title.trim() || v.org.trim() || v.email.trim() || v.car.trim() || v.jobs.length > 0)
+    const listed = visitors.filter((v) => v.name.trim() || v.title.trim() || v.org.trim() || v.email.trim() || v.car.trim())
     const noName = listed.findIndex((v) => !v.name.trim())
     if (noName >= 0) return setError(`방문자 ${noName + 1}의 성함을 입력해 주세요. (이름이 없는 줄은 저장되지 않습니다)`)
     const badEmail = listed.findIndex((v) => v.email.trim() && !EMAIL.test(v.email.trim()))

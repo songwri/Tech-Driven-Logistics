@@ -14,6 +14,7 @@
 #   F-03 파트너사별 실적 표 (galPartner, 맨 아래)
 # ── [PA 전용] ──
 #   · conBodySt: 본문만 스크롤
+#   · 참석자 직무 카드(lblW3H): 웹은 직무 수집 · 통계를 없앴음
 Screens:
   scrStats:
     Properties:
@@ -1612,7 +1613,7 @@ Screens:
                         PaddingRight: =0
                         PaddingTop: =0
                         Size: =15
-                        Text: ="참석자 직무"
+                        Text: ="참석자 직무"  // [PA 전용] 참석자 Forms 의 직무 통계 · 웹에는 없음 (웹은 직무 수집을 없앰)
                         Width: =200
                         X: =930
                         Y: =1270

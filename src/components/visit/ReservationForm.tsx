@@ -76,7 +76,7 @@ function trimDraft(draft: VisitDraft): VisitDraft {
   }
 }
 
-/** 담당자 정보로 만든 방문자 한 줄. 차량번호 · 직무는 직접 입력한다. */
+/** 담당자 정보로 만든 방문자 한 줄. 차량번호는 직접 입력한다. */
 const hostAsVisitor = (host: VisitHost, base: Visitor = emptyVisitor()): Visitor => ({
   ...base,
   name: host.name,
@@ -86,7 +86,7 @@ const hostAsVisitor = (host: VisitHost, base: Visitor = emptyVisitor()): Visitor
 })
 
 const isBlankVisitor = (visitor: Visitor) =>
-  !visitor.name.trim() && !visitor.title.trim() && !visitor.org.trim() && !visitor.email.trim() && !visitor.car.trim() && visitor.jobs.length === 0
+  !visitor.name.trim() && !visitor.title.trim() && !visitor.org.trim() && !visitor.email.trim() && !visitor.car.trim()
 
 const sectionId = (section: FormSection) => `rf-${section}`
 

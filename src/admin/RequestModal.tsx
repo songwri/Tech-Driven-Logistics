@@ -411,7 +411,7 @@ export function RequestModal({ site, readOnly, request, requests, onClose, onSet
             <table className="w-full min-w-[560px] border-collapse text-[12px]">
               <thead>
                 <tr className="bg-cream text-left font-mono text-[11px] text-warm-600">
-                  {['성함', '직책', '조직명', '이메일', '차량번호', '직무'].map((head) => (
+                  {['성함', '직책', '조직명', '이메일', '차량번호'].map((head) => (
                     <th key={head} className="border border-warm-300/40 px-2 py-1.5 font-semibold">
                       {head}
                     </th>
@@ -426,7 +426,6 @@ export function RequestModal({ site, readOnly, request, requests, onClose, onSet
                     <td className="border border-warm-300/40 px-2 py-1.5">{visitor.org}</td>
                     <td className="border border-warm-300/40 px-2 py-1.5">{visitor.email}</td>
                     <td className="border border-warm-300/40 px-2 py-1.5">{visitor.car || '-'}</td>
-                    <td className="border border-warm-300/40 px-2 py-1.5">{visitor.jobs.join(', ') || '-'}</td>
                   </tr>
                 ))}
               </tbody>

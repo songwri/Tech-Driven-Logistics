@@ -1,7 +1,6 @@
 import {
   DIVISION_GROUPS,
   INDUSTRIES,
-  JOBS,
   OTHER,
   PURPOSES,
   STATUS_LABEL,
@@ -265,15 +264,6 @@ function distributionSheet(name: string, requests: VisitRequest[]): Sheet {
     requests.length,
   )
   push('업종(고객 방문)', tally((request) => request.industries.map(baseOption), [...INDUSTRIES, OTHER], external), external.length)
-  const visitorCount = requests.reduce((sum, request) => sum + headcountOf(request), 0)
-  push(
-    '방문자 직무',
-    JOBS.map((job) => [
-      job,
-      requests.reduce((sum, request) => sum + request.visitors.filter((visitor) => visitor.jobs.includes(job)).length, 0),
-    ]),
-    visitorCount,
-  )
 
   return {
     name,
