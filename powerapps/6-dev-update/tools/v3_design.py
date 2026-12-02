@@ -192,11 +192,12 @@ put_prop(M, 'myr5V', 'Height', '=44', '사전 정보 높이')
 put_prop(M, 'myr5V', 'VerticalAlign', '=VerticalAlign.Top', '사전 정보 위쪽 정렬')
 for c in ('myr5K', 'myr5V'):
     put_prop(M, c, 'Visible', f'=!IsBlank(Trim({S}.HostComment)) && Trim({S}.HostComment) <> "-"', f'{c}: 입력했을 때만')
-# 신청 취소는 윤곽 버튼이 아니라 작은 글자 (실수 방지, 주 행동과 구분)
-geo(M, 'btnMyCancel', x=588, y=706, w=120, h=32)
-put_prop(M, 'btnMyCancel', 'Size', '=13', '신청 취소 크기')
-put_prop(M, 'btnMyCancel', 'Align', '=Align.Left', '신청 취소 왼쪽 정렬')
-btn_style(M, 'btnMyCancel', '=Color.Transparent', '=cRed')
+# 신청 취소: 오른쪽 아래, 빨간 테두리 버튼 (주 행동 '링크' 와 구분되면서 놓치지 않게). 확인 단계에서는 빨간 채움
+geo(M, 'btnMyCancel', x=1174, y=696, w=140, h=40)
+put_prop(M, 'btnMyCancel', 'Size', '=14', '신청 취소 크기')
+btn_style(M, 'btnMyCancel', '=If(locCancelAsk, cRed, cSurface)', '=If(locCancelAsk, cWhite, cRed)', '=cRed')
+put_prop(M, 'btnMyCancel', 'HoverFill', '=If(locCancelAsk, cRed, cRedBg)', '신청 취소 올림 색')
+put_prop(M, 'btnMyCancel', 'PressedFill', '=cRedBg', '신청 취소 누름 색')
 
 # =====================================================================================================
 # 2. 통계 (scrStats)
@@ -384,3 +385,91 @@ for nm in list(ms_order):
     mfiles[nm] = t.encode('utf-8')
     n_fix += len(hits)
 log.append(f'전체 화면: 연한 회색 글자 {n_fix}곳을 한 단계 진하게')
+
+# =====================================================================================================
+# 7. 글자 · 색 · 입체감 (12/4)
+#    - 한글은 기기 글꼴로 나와 앱에서 바꿀 수 없으므로, 숫자 · 영문만 별도 글꼴(FontNum)로 큰 숫자에 사용
+#    - 큰 제목 · 숫자는 한 단계 진한 색(cInk0), 카드에는 아주 옅은 그림자(네모 모서리는 웹 디자인과 같게 유지)
+# =====================================================================================================
+ap = mfiles[yname('App')].decode('utf-8')
+m_ = re.search(r'\n( *)cInk = ColorValue\([^\n]*\n', ap)
+assert m_, 'cInk 색 정의를 찾지 못함'
+ind = m_.group(1)
+edit('App', m_.group(0), m_.group(0)
+     + f'{ind}cInk0 = ColorValue("#1E2229");        // 큰 제목 · 숫자용 (본문 cInk 보다 한 단계 진함)\n'
+     + f'{ind}FontNum = Font.Montserrat;            // 숫자 · 영문용 글꼴 (한글은 기기 글꼴). 목록에 없다는 오류가 나면 Font.\'Open Sans\' 등으로 바꾸면 전체가 따라감\n', why='cInk0 · FontNum 정의')
+BIGNUM = [('scrMy', 'lblMyDay'), ('scrMy', 'lblMyCoBig'), ('scrMy', 'lblAttCount'), ('scrAdmin', 'lblAdmDay'), ('scrAdmin', 'lblAdmCoBig'),
+          ('scrDone', 'lblDoneInfo'), ('scrBook', 'lblMonth'), ('scrCalendar', 'lblCalMonth'), ('scrCalendar', 'lblDayTitle')] + [('scrStats', f'kpiV{i}') for i in range(4)]
+for scr_, c_ in BIGNUM:
+    put_prop(scr_, c_, 'Font', '=FontNum', f'{c_}: 숫자 글꼴')
+    if c_ not in ('lblMonth', 'lblCalMonth'):
+        put_prop(scr_, c_, 'Color', '=cInk0', f'{c_}: 큰 글자는 한 단계 진하게')
+for scr_, cards_ in (('scrBook', ('cardTour', 'cardDate', 'cardTime', 'cardHost', 'cardBiz', 'cardSum', 'cardForms')), ('scrDone', ('cardDone',)),
+                     ('scrMy', ('cardMyList', 'cardMyDetail')), ('scrAdmin', ('cardAdmList', 'cardAdmDetail')), ('scrCalendar', ('cardCal', 'cardCalDay')), ('scrStats', ('cardStatFilter',))):
+    for c_ in cards_:
+        b_ = block(scr_, c_)
+        y_ = int(re.search(r'^ *Y: =(-?\d+)\n', b_, re.M).group(1))
+        sh = b_.replace(f'- {c_}:', f'- sh{c_[0].upper()}{c_[1:]}:', 1)
+        sh = re.sub(r'^( *)Y: =-?\d+\n', lambda m: f'{m.group(1)}Y: ={y_ + 3}\n', sh, count=1, flags=re.M)
+        for k_, v_ in (('Fill', '=RGBA(30, 34, 41, 0.07)'), ('BorderColor', '=Color.Transparent')):
+            sh = re.sub(r'^( *)' + k_ + r': .*\n', lambda m: f'{m.group(1)}{k_}: {v_}\n', sh, count=1, flags=re.M)
+        sh = re.sub(r'^( *)BorderThickness: .*\n', lambda m: f'{m.group(1)}BorderThickness: =0\n', sh, count=1, flags=re.M)
+        edit(scr_, b_, sh + b_, why=f'{c_} 그림자')
+
+# =====================================================================================================
+# 8. 방문 신청: 단계 표시를 오른쪽 끝에 맞춰 연결선과 함께, 달 선택을 한 덩어리로
+# =====================================================================================================
+B = 'scrBook'
+for i, (x_no, x_tx, w_tx) in enumerate([(882, 914, 84), (1058, 1090, 72), (1222, 1254, 88)], 1):
+    geo(B, f'stepNo{i}', x=x_no, y=79, w=22, h=22)
+    geo(B, f'stepTx{i}', x=x_tx, y=76, w=w_tx, h=28)
+    put_prop(B, f'stepTx{i}', 'Size', '=14', f'단계 {i} 글자 크기')
+    put_prop(B, f'stepTx{i}', 'FontWeight', f'=If(gStep = {i}, FontWeight.Semibold, FontWeight.Normal)', f'단계 {i}: 지금 단계만 굵게')
+for i, x_ in ((1, 1014), (2, 1178)):
+    clone(B, 'lineHost', f'lineStep{i}', f'stepTx{i}', {'X': f'={x_}', 'Y': '=89', 'Width': '=28', 'Height': '=2', 'Visible': '=true', 'Fill': f'=If(gStep > {i}, cPrimary, cLine)'}, f'단계 연결선 {i}')
+put_prop(B, 'lblWarn', 'Size', '=12', '경고 문구 크기')
+# 달 선택: ‹ 2026년 12월 › 한 덩어리 (네모, 테두리)
+geo(B, 'btnMonthPrev', x=744, y=130, w=36, h=36)
+geo(B, 'btnMonthNext', x=904, y=130, w=36, h=36)
+clone(B, 'lineHost', 'recMonthBox', 'lblDateH', {'X': '=780', 'Y': '=130', 'Width': '=124', 'Height': '=36', 'Visible': '=true', 'Fill': '=cSurface', 'BorderColor': '=cLine', 'BorderThickness': '=1'}, '달 표시 상자')
+geo(B, 'lblMonth', x=780, y=130, w=124, h=36)
+put_prop(B, 'lblMonth', 'Align', '=Align.Center', '달 표시 가운데')
+put_prop(B, 'lblMonth', 'Size', '=15', '달 표시 크기')
+put_prop(B, 'lblMonth', 'FontWeight', '=FontWeight.Semibold', '달 표시 굵게')
+for nm in ('btnMonthPrev', 'btnMonthNext'):
+    btn_style(B, nm, '=cSurface', '=cInk', '=cLine')
+    put_prop(B, nm, 'HoverFill', '=cSoft', f'{nm} 올림')
+
+# =====================================================================================================
+# 9. 달력: 범례(칩 색 · 왼쪽 띠 · EN/ZH) 삭제, 일정 막기를 위쪽 줄과 오른쪽 패널 아래에 눈에 띄게
+# =====================================================================================================
+C = 'scrCalendar'
+for c_ in ('lineLeg', 'lblLegCap', 'tagL1', 'tagL2', 'tagL3', 'tagL4', 'tagL5', 'lblLegEn'):
+    delete(C, c_, f'범례 {c_} 삭제 (과도한 정보)')
+block_on = get_prop(C, 'btnDayBlock', 'OnSelect')
+geo(C, 'galDay', h=480)
+geo(C, 'btnDayBlock', x=1040, y=690, w=282, h=44)
+put_prop(C, 'btnDayBlock', 'Size', '=14', '이 날 막기 크기')
+put_prop(C, 'btnDayBlock', 'FontWeight', '=FontWeight.Semibold', '이 날 막기 굵게')
+btn_style(C, 'btnDayBlock', '=cPrimary', '=cWhite')
+put_prop(C, 'btnDayBlock', 'HoverFill', '=cPrimaryHover', '이 날 막기 올림')
+put_prop(C, 'btnDayBlock', 'DisabledFill', '=cSoft', '이 날 막기 비활성 바탕')
+put_prop(C, 'btnDayBlock', 'DisabledColor', '=cInk2', '이 날 막기 비활성 글자')
+put_prop(C, 'btnDayBlock', 'DisplayMode', '=If(DateValue(gCalDay) < Today() || !(Weekday(DateValue(gCalDay), StartOfWeek.Monday) in [1, 3, 5]), DisplayMode.Disabled, DisplayMode.Edit)', '이 날 막기: 막을 수 없는 날은 비활성')
+for nm, x_ in (('btnTfLab', 656), ('btnTfCenter', 810), ('btnTfComb', 964)):
+    geo(C, nm, x=x_, w=150)
+blk_top = block_on.replace('DateValue(gCalDay)', 'If(IsBlank(gCalDay) || DateValue(gCalDay) < Today(), NextOpDay, DateValue(gCalDay))')
+assert 'NextOpDay' in blk_top
+clone(C, 'btnDayBlock', 'btnCalBlock', 'btnTfComb', {'Text': '="일정 막기"', 'X': '=1124', 'Y': '=74', 'Width': '=100', 'Height': '=30', 'Size': '=13', 'OnSelect': blk_top,
+                                                    'DisplayMode': '=DisplayMode.Edit'}, '위쪽 줄 일정 막기 버튼')
+btn_style(C, 'btnCalBlock', '=cSurface', '=cPrimary', '=cPrimary')
+put_prop(C, 'btnCalBlock', 'HoverFill', '=cRedBg', '일정 막기 올림')
+
+# =====================================================================================================
+# 10. 예약 관리 → 달력 연결 (같은 건의 날짜로 바로 이동)
+# =====================================================================================================
+vis_detail = get_prop(A, 'tagAdmDetail', 'Visible')
+geo(A, 'lblAdmNo', w=330)
+clone(A, 'btnAdmRefresh', 'btnAdmToCal', 'tagAdmDetail', {'Text': '="달력에서 보기 ›"', 'X': '=940', 'Y': '=96', 'Width': '=128', 'Height': '=28', 'Size': '=13', 'Visible': vis_detail,
+                                                      'OnSelect': '=Set(gCalMonth, Date(Year(gSel.VisitDate), Month(gSel.VisitDate), 1)); Set(gCalDay, gSel.DateKey); Navigate(scrCalendar, ScreenTransition.None)'}, '달력에서 보기')
+btn_style(A, 'btnAdmToCal', '=Color.Transparent', '=cPrimary')

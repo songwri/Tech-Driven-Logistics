@@ -519,4 +519,6 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | 수기 등록 참석자: 이메일을 넣으면 참석자에게 Forms 링크 발송(참석자가 직접 동의 · 입력) · 방명록 메일은 수기 건마다 보냄/보내지 않음 선택(`FeedbackMailOn`) | `6-dev-update` scrAdmin `conEdit` `txtEdAttMail` · `galEdMail`, 흐름 TDLVisitSubmitted · TDLVisitDecision | 수기 등록 창에서 방문자 명단 직접 입력 + 체크 |
 | 방명록 엑셀은 SharePoint 목록 내보내기로 | `scrGuestAdmin` btnGbAdmExcel, `App.Formulas` `GuestbookListUrl` | 화면에서 바로 엑셀 파일 |
 | 공휴일 목록이 끝난 해 뒤 날짜 닫기 · 관리자 알림 | `App.Formulas` `HolidayLastYear`, `scrBook` galCal, `scrAdmin` OnVisible (개발자 버전: `App.Formulas` `CalDays` 와 `HolidayLastYear`, `scrAdmin` OnVisible) | 공휴일 자동 계산 |
+| (개발자 버전) 내 신청 진행 중 / 지난 신청 탭 · 4단계 진행 표시 · 거절 시 다시 신청 | `scrMy`, `App.Formulas` `MyShow` | 웹에는 내 신청 화면이 없음 |
+| (개발자 버전) 신청 완료 화면 '참석자에게 메일로 전달하기' (링크 주소를 보여 주지 않고 메일 작성창을 엶) | `scrDone` `btnCopy` | 웹에는 없음 |
 | (개발자 버전) 데이터 관리 화면 · 변경 기록 · 접근 계정은 `TourAdmins` 의 Site = data | `6-dev-update/Src/scrData.pa.yaml`, `DataAdminLog` 목록, App `varIsDataAdmin` | 시트를 직접 편집 |
