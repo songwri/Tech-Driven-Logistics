@@ -7,6 +7,7 @@
 # For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
 # ************************************************************************************************
 # scrBook — 방문 신청 (3단계). 개발자 10/18 버전을 기준으로 수정 요청서(11/10) 반영
+# (개발자 버전 zip, 12/3) 2단계로 줄임: ① 일정 선택 ② 정보 입력 → 신청하기. 확인 단계는 tools/v3_design.py 16절에서 삭제
 # 바뀐 곳: 머리말(C-1 · C-2 · C-3 · C-9) · 본문 스크롤(conBodyBk) · 각진 모서리(C-5) · 색 토큰(C-4 · C-6)
 #   B-1 선택일 빨강 · B-2 선택 카드 빨간 테두리 + 초록 배지 · B-3 가능일 강조 + lblMonthAvail · B-4 lblMultiWarn
 #   F-01 업종 9종(기타 직접 입력 칸 lblIndOther · txtIndOther 삭제) · F-02 btnClientPartner + txtPartner(PartnerName 저장)

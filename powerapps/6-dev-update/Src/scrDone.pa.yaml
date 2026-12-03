@@ -10,6 +10,7 @@
 # 바뀐 곳: 머리말(C-1 · C-2 · C-3 · C-9) · 본문 스크롤(conBodyDn) · 각진 모서리(C-5) · 색 토큰
 # ── [PA 전용] ──
 #   · conBodyDn: 본문만 스크롤
+#   · (개발자 버전) 접수 체크 표시가 그려지며 나타나는 그림 · 웹은 정지 아이콘
 Screens:
   scrDone:
     Properties:

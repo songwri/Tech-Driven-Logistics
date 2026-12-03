@@ -21,20 +21,27 @@
 ### 1-A. 솔루션 가져오기 (권장)
 
 전달한 `TDL_VISITOR_1_0_0_2.zip` 은 개발자 솔루션 1.0.0.1 과 **같은 폴더 · 같은 파일 구성**입니다
-(`customizations.xml` · `solution.xml` · `Workflows/` 흐름 4개 · `CanvasApps/crebc_tdl_0bea4_*` · `[Content_Types].xml`).
-바뀐 것은 앱 파일(`.msapp`) 안의 화면 소스, 흐름 4개, 버전(1.0.0.2) 뿐입니다. 만드는 방법은 `tools/README.md`.
+(`customizations.xml` · `solution.xml` · `Workflows/` · `CanvasApps/crebc_tdl_0bea4_*` · `[Content_Types].xml`).
+바뀐 것은 앱 파일(`.msapp`) 안의 화면 소스, 흐름 4개, 새 흐름 2개(`TDLSetup` 설치 · `TDLImportHistory` 이력 가져오기), 버전(1.0.0.2) 입니다. 만드는 방법은 `tools/README.md`.
 
-1. **백업**: 지금 솔루션을 내보내 둠 (관리되지 않음).
-2. **SharePoint 먼저** (가져오기 전에 해 두면 앱 오류가 줄어듦)
-   - `VisitRequests` 열 추가: `PartnerName`(한 줄 텍스트), `Guides`(여러 줄 텍스트), `FeedbackMailOn`(한 줄 텍스트, 기본값 `N` — 수기 등록 건의 '방문 완료 시 방명록 메일' 선택)
-   - 새 목록: `Guestbook` · `GuestbookPublic` · `GuideRoster` — `../1-sharepoint/` 의 CSV 로 만들고 권한은 `../README.md` 3-4절
-   - `TourAdmins`: 데이터 관리 화면을 쓸 사람을 `Title = 메일(소문자)`, `Site = data` 행으로 추가
-3. make.powerapps.com → 솔루션 → **가져오기** → zip 선택 → 연결 참조는 지금 쓰는 SharePoint · Office 365 연결 선택 → 기존 솔루션 업그레이드(1.0.0.1 → 1.0.0.2).
-4. 앱 **편집** 으로 열기 → 데이터 → `Guestbook` · `GuestbookPublic` · `GuideRoster` 추가 → VisitRequests **새로 고침**(새 열 인식).
-   흐름 `TDLGuestbookAdd`(3절)를 만든 뒤 앱에 추가. 이 단계 전에는 방명록 · 가이드 화면 수식에 빨간 줄이 보이는 것이 정상입니다.
-5. 흐름 `TDLVisitDecision` 의 사례 **완료** → 작성 `후기링크` 안의 `https://방명록-Forms-링크를-넣으세요…` 를 방명록 Forms 의 미리 채운 링크로 바꿈
-   (`TOURQ` · `REQNO` 자리는 그대로). 바꾸기 전에는 조건에서 걸러져 **메일이 나가지 않습니다** (깨진 링크 메일 방지).
-6. App → `...` → **OnStart 실행** → 저장 · 게시 → 4절 테스트.
+**꼭 할 일 (순서대로, 손으로 고치는 수식 · 흐름 없음)**
+
+| # | 할 일 | 걸리는 시간 |
+| --- | --- | --- |
+| 1 | 지금 솔루션 내보내기 (백업) | 1분 |
+| 2 | make.powerapps.com → 솔루션 → **가져오기** → zip → 연결은 지금 쓰는 SharePoint · Office 365 · Forms 연결 → 업그레이드 | 5분 |
+| 3 | 솔루션 안 흐름 **`TDLSetup` → 실행** (입력칸은 비워도 됨). SharePoint 열 4개 · 목록 4개(Guestbook · GuestbookPublic · GuideRoster · TDLConfig) · 목록 권한 · 실행한 사람을 데이터 관리 계정으로 · 가이드 명단을 한 번에 만듦. 다시 실행해도 안전 | 2분 |
+| 4 | 앱 **편집** → 데이터 → `Guestbook` · `GuestbookPublic` · `GuideRoster` 추가 → `VisitRequests` **새로 고침** → OnStart 실행 → 저장 · **게시** | 5분 |
+| 5 | 참석자 Forms 동의서 고치기 (`../2-forms/attendee-form.md` 2절, 보안팀 기준) | 10분 |
+| 6 | (이력을 옮길 때) 웹 시트를 엑셀로 내려받아 Claude 에게 전달 → 받은 `tdl_history.json` 을 사이트 **문서** 라이브러리 맨 위에 올림 → 흐름 **`TDLImportHistory` → 실행** → 끝나면 파일 삭제 | 5분 |
+
+**나중에 해도 되는 것**
+- 외부 방문객 방명록 Forms (`../2-forms/guestbook-form.md`): 만든 뒤 미리 채운 링크를 `TDLSetup` 을 **다시 실행**하며 입력칸에 붙여 넣으면 방문 완료 메일이 그 링크로 나감 (흐름 수정 없음). 넣기 전에는 완료 메일이 나가지 않음
+- 외부 Forms 응답을 앱 방명록으로 모으는 흐름 `TDLGuestbookForms` (`../4-power-automate/flows.md` F, Forms 질문 ID 가 있어야 해서 Forms 를 만든 뒤)
+
+**알아 둘 것**
+- 방명록 관리자(예약 관리 · 방명록 관리 화면을 쓰는 사람)는 사이트 권한이 **편집 이상**이어야 다른 사람의 방명록 원본을 봅니다 (목록이 '자기 글만 보기' 로 설정됨)
+- 이력 가져오기로 들어온 예약은 `MailedStatus` 가 채워져 있어 접수 · 승인 메일이 다시 나가지 않음. 같은 신청번호는 건너뛰므로 두 번 실행해도 중복되지 않음
 
 가져오기 파일에서 달라진 점 (붙여넣기 소스 `Src/` 와 동작은 같음)
 - 개발자 앱에 없는 컨트롤 종류(컨테이너 · 타이머)를 쓰지 않도록 풀어 둠: 컨테이너 안 컨트롤은 화면 바로 아래로 옮기고 좌표 · 표시 조건을 합침.
@@ -49,7 +56,7 @@
 1. **백업**: 지금 앱을 솔루션째 내보내 두거나 '다른 이름으로 저장'.
 2. **설정 → 표시**: '화면에 맞게 크기 조정' 끄기, '가로 세로 비율 잠금' 끄기.
 3. **SharePoint**: 1-A 의 2번과 같음.
-4. **데이터 추가**: `Guestbook`, `GuestbookPublic`, `GuideRoster` 연결. 흐름 `TDLGuestbookAdd`(아래 3절)를 만든 뒤 앱에 추가.
+4. **데이터 추가**: 흐름 `TDLSetup` 을 실행한 뒤 `Guestbook`, `GuestbookPublic`, `GuideRoster` 연결.
 5. **App**: 트리 뷰 App → `Formulas` · `OnStart` 를 `Src/App.pa.yaml` 의 값으로 바꿈 (StartScreen 은 그대로).
 6. **기존 화면 7개 교체**: 화면마다 **옛 화면을 지운 뒤** 새 YAML 을 붙여넣음. 순서: scrDone → scrMy → scrCalendar → scrStats → scrData → scrAdmin → scrBook
 7. **새 화면 3개 붙여넣기**: scrGuest → scrGuestAdmin → scrGuides.
@@ -104,15 +111,16 @@
 | TDLVisitDecision | ① 트리거 조건의 `or(...)` 에 `equals(triggerOutputs()?['body/field_17'], '완료')` 추가 ② Switch 에 사례 **완료** 추가 (아래) ③ 마지막 Update_item(MailedStatus) 은 그대로. 수기 등록(M…) 건은 `FeedbackMailOn = Y` 로 정했을 때만 완료 메일을 보냄 |
 | TDLRetention | ① 반복을 **매일**로 ② 참석자(`VisitAttendees`) 삭제 기준을 방문일 1년 → **방문 종료일로부터 3개월** (`addToTime(utcNow(), -3, 'Month', 'yyyy-MM-dd')`) ③ 등록 1년 지난 `Guestbook` 항목 삭제 추가 (`../4-power-automate/flows.md` D) |
 | TDLAttendeeCollect | 트리거 다음에 조건 `동의확인` 추가: 성함이 빈 응답(Forms 에서 '동의하지 않습니다' → 양식 끝)은 저장하지 않고 끝냄 (`flows.md` B 2-1). 이메일이 선택 항목이 되므로 비어 있어도 그대로 저장 |
-| TDLGuestbookAdd (신규) | 앱 방명록 등록 → Guestbook 저장. 입력 순서 Name · Company · Team · Role · Rating(숫자) · Tour · Message (회사 · 팀 · 직책은 비면 앱이 `-` 를 보냄 → 빈 칸으로 저장). `flows.md` E |
-| TDLGuestbookForms (신규) | 외부 방문객 방명록 Forms → Guestbook. `flows.md` F |
-| TDLGuestbookPublish (신규) | Guestbook 새 행 → 가명 처리 → GuestbookPublic. `flows.md` G |
+| TDLSetup (신규, zip 에 포함) | 수동 실행. SharePoint 열 · 목록 · 권한 · 데이터 관리 계정 · 가이드 명단 · 방명록 링크(TDLConfig) 설정. 이미 있으면 건너뜀 |
+| TDLImportHistory (신규, zip 에 포함) | 수동 실행. 사이트 문서의 `tdl_history.json`(도구 `tools/history_convert.py` 로 만듦)을 VisitRequests · TourBusy 에 넣음. 같은 신청번호는 건너뜀 |
+| TDLGuestbookForms (나중) | 외부 방문객 방명록 Forms → Guestbook · GuestbookPublic. `flows.md` F |
+| (없앰) TDLGuestbookAdd · TDLGuestbookPublish | 앱이 Guestbook(원본) · GuestbookPublic(가명) 에 바로 저장. 목록 권한으로 작성자는 자기 원본만 봄 (12/2) |
 
-> 가져오기 zip(1-A)에는 흐름 4개의 변경이 **이미 들어 있습니다** (TDLRetention 의 방명록 1년 삭제만 빼고: Guestbook 목록을 만든 뒤 추가). 신규 흐름 3개는 직접 만듭니다.
+> 가져오기 zip(1-A)에는 흐름 4개의 변경과 새 흐름 2개가 **모두 들어 있습니다** (TDLRetention 의 방명록 1년 삭제 포함). 직접 만들 흐름은 나중에 할 TDLGuestbookForms 뿐입니다.
 > TDLRetention 의 삭제 필터는 열 내부 이름 `field_9`(VisitAttendees 의 VisitDate, 흐름 B 가 저장하는 열)로 바꿨습니다. 개발자 원본 필터는 표시 이름 `VisitDate` 와 끝 공백이 들어 있어 SharePoint 가 열을 찾지 못할 수 있습니다.
 
 **사례 '완료' (방문 후 방명록 요청 메일, F-06)** — 웹 `sendFeedbackMail_` 와 같은 조건 (zip 에 들어 있는 구성)
-1. 작성 `후기링크`: 방명록 Forms 미리 채운 링크 (`TOURQ` = 투어 이름, `REQNO` = 신청번호). 자리표시 그대로면 아래 조건에서 걸러져 보내지 않음
+1. `설정읽기` → 작성 `후기링크`: TDLConfig 목록의 `FeedbackLink` 값(흐름 TDLSetup 으로 입력, `TOURQ` = 투어 이름, `REQNO` = 신청번호). 없으면 아래 조건에서 걸러져 보내지 않음
 2. 조건 `보낼조건`: 링크가 `https://forms` 로 시작 **그리고** (수기 등록(M…) 아님 **또는** `FeedbackMailOn = Y`) **그리고** 신청일(Created)이 2026-10-22 이후 **그리고** 방문일이 오늘(한국 시간) 이전
 3. `후기참석자` VisitAttendees `field_1(RequestNo) eq 신청번호` → `참석확인`(Status 미매칭 제외) → `후기주소`(소문자 · 공백 제거) → `받는사람`(같은 주소 1번, 이메일 형식만)
 4. 한 사람씩 메일: Language = 한국어 → F-1, 그 밖 → F-2 (영문 위 · 한국어 아래). 문구는 `../4-power-automate/mail-templates.md` 와 같음
@@ -159,7 +167,8 @@
 **웹 대비 안전장치 추가 (11/11 결정)**
 - 신청번호 끝에 무작위 4자리: `V261111-143015-7F3A` (수기 등록은 `M261111-143015-7F3A`). 같은 초에 들어온 두 신청이 같은 번호가 되어 참석자 Forms 응답이 엉뚱한 신청에 붙거나, 취소 때 다른 건의 자리까지 지워지는 것을 막음
 - 공휴일 목록(`HolidayKeys`)이 끝난 해 뒤 날짜는 신청 달력에서 닫힘 (`HolidayLastYear`). 다음 해가 목록에 없으면 관리자 화면을 열 때 노란 알림
-- 운영 기록(실제 방문 인원 · 주요 인원 · 유관 부서 · 후속 진행)은 반영하지 않음 (웹에만 있음, `../README.md` 12절)
+- 운영 기록 중 주요 인원 · 유관 부서 · 후속 진행은 반영하지 않음 (웹에만 있음, `../README.md` 12절)
+- 실제 방문 인원(12/2 추가): 관리자 [정보 수정] 창의 `txtEdActual` → `ActualHeadcount` 저장. 통계 · KPI 인원은 실제 방문 인원이 있으면 그 값, 없으면 신청 인원 (웹 `headcountOf` 와 같음). 수기 등록은 방문 인원 칸이 곧 실제 인원이라 칸을 숨김
 
 **보안팀 검토 반영 (11/23)**
 - 신청 담당자(당사 직원) 본인의 개인정보 수집 · 이용 동의 체크 삭제: 사내 포털 계정 정보라 별도 동의 불필요 (보안팀 의견). 신청 3단계의 동의 체크 · 동의 안내 상자 대신 '참석자는 Forms 에서 본인이 동의' 안내 한 줄(`lblAttNote`)

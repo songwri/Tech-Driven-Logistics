@@ -14,6 +14,8 @@
 #   F-03 파트너사별 실적 표 (galPartner, 맨 아래)
 # ── [PA 전용] ──
 #   · conBodySt: 본문만 스크롤
+#   · (개발자 버전) 월별 추이 이번 달 강조 · 월 평균선 · 상태 비율 띠 · 요일 × 오전/오후 분포 카드 · KPI 마우스 올림 설명 (웹은 기간 × 지표 히트맵 표)
+#   · (개발자 버전) KPI 카드 오른쪽 위 올해 12개월 추이선 그림(왼쪽부터 그려짐) · 웹에는 없음
 Screens:
   scrStats:
     Properties:
@@ -1959,7 +1961,7 @@ Screens:
                                       Distinct(pb, pk) As g,
                                       With(
                                           {s: Filter(pb, pk = g.Value)},
-                                          {k: If(IsBlank(g.Value) || g.Value = "-", "(파트너사명 없음)", First(s).PartnerName), v: CountRows(s), ppl: Sum(s, ExpectedHeadcount), co: CountRows(Distinct(s, Lower(Substitute(Company, " ", "")))), last: Max(s, VisitDate)}
+                                          {k: If(IsBlank(g.Value) || g.Value = "-", "(파트너사명 없음)", First(s).PartnerName), v: CountRows(s), ppl: Sum(s, Coalesce(ActualHeadcount, ExpectedHeadcount)), co: CountRows(Distinct(s, Lower(Substitute(Company, " ", "")))), last: Max(s, VisitDate)}
                                       )
                                   )},
                                   With(

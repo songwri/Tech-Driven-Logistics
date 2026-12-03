@@ -1,0 +1,22 @@
+name: Power Apps 소스 점검
+
+on:
+  push:
+    paths: ['powerapps/6-dev-update/**', 'powerapps/1-sharepoint/GuideRoster.csv', 'powerapps/4-power-automate/mail-templates.md']
+  pull_request:
+    paths: ['powerapps/6-dev-update/**', 'powerapps/1-sharepoint/GuideRoster.csv', 'powerapps/4-power-automate/mail-templates.md']
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml openpyxl
+      - name: 화면 소스 점검 (이름 중복 · 괄호 · 없는 컨트롤 참조)
+        run: python3 powerapps/6-dev-update/tools/check_src.py powerapps/6-dev-update/Src
+      - name: 도구 문법 점검
+        run: python3 -m py_compile powerapps/6-dev-update/tools/*.py
