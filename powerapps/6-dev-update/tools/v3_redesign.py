@@ -671,17 +671,17 @@ _s2 = (_s.replace('Set(gAdmMI,', 'Set(@@,').replace('IsBlank(gAdmMI)', 'IsBlank(
 edit(A, _s, _s2, why='예약 달력: gAdmMI 읽기를 AdmMI 로(1900년 방지)')
 
 # 7) 서랍이 열리면 달력 카드를 서랍 왼쪽까지로 좁힘(금 · 토가 가려지지 않게)
-CW = 'If(IsBlank(gSel), 1318, 896)'
+CW = '896'
 for c_ in ('shCardAdmCal', 'cardAdmCal'):
     put_prop(A, c_, 'Width', f'={CW}', '달력 카드 폭: 서랍 열리면 좁힘')
-put_prop(A, 'galAdmCal', 'Width', f'={CW}  // [PA 전용] 서랍이 열리면 달력을 좁혀 금 · 토가 가려지지 않게 · 웹에는 없음', '달력 폭: 서랍 열리면 좁힘')
+put_prop(A, 'galAdmCal', 'Width', f'={CW}  // [PA 전용] 오른쪽 다가오는 방문 · 서랍 자리만큼 달력 폭 · 웹에는 없음', '달력 폭: 서랍 열리면 좁힘')
 for i in range(7):
     put_prop(A, f'lblAcWd{i}', 'X', f'=Round(30 + {i} * {CW} / 7, 0)', '요일 위치')
     geo(A, f'lblAcWd{i}', w=110)
-put_prop(A, 'lblAdmCalLegend', 'Visible', '=IsBlank(gSel)', '서랍 열리면 범례 숨김')
+put_prop(A, 'lblAdmCalLegend', 'Visible', '=false', '범례 숨김(자리 없음)')
 geo(A, 'lblAdmCalSum', w=320)
-put_prop(A, 'btnAdmBlock', 'X', '=If(IsBlank(gSel), 1102, 680)', '일정 막기 위치')
-put_prop(A, 'btnManualOpen', 'X', '=If(IsBlank(gSel), 1214, 792)', '수기 등록 위치')
+put_prop(A, 'btnAdmBlock', 'X', '=680', '일정 막기 위치')
+put_prop(A, 'btnManualOpen', 'X', '=792', '수기 등록 위치')
 
 # 8) 내 신청: 아래 목록 왼쪽에 미니 달력(내 신청한 날 = 상태 색, 누르면 그 신청을 위에 보임)
 M = 'scrMy'
@@ -837,3 +837,82 @@ for c_, x_ in (('btnScUp', 430), ('btnScAll', 516), ('btnAdmDayOnly', 604), ('bt
     geo(A, c_, x=x_)
 geo(A, 'txtAdmSearch', x=1080, w=136)
 log.append('R11 투어 카드 시간 둘째 줄 · 투어 색 틀 · 예약 요청 목록 달 넘김')
+
+# =====================================================================================================
+# R12. 12/3 의견 3: 내 신청도 투어 색 틀 · 목록 카드 투어 이름 안 잘림 · 참석자 막대가 글자 위로 지나가던 것 고침
+#      신청 정보는 '항목 이름 + 값' 칸으로(가운데 점 나열 대신) · 예약 화면 오른쪽에 늘 '다가오는 방문'(누르면 서랍에서 승인 · 거절)
+# =====================================================================================================
+M = 'scrMy'
+TCM = 'Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Color, cInk3)'
+_ind = len(re.match(r'( *)- ', block(M, 'shCardMyDetail')).group(1))
+before(M, 'shCardMyDetail', rect('recMyFrame', _ind, X='=16', Y='=64', Width='=1334', Height='=432', Fill=f'=ColorFade({TCM}, 0.9)', BorderColor=f'={TCM}', BorderThickness='=2',
+                                    Visible='=!IsBlank(galMy.Selected)  // [PA 전용] 고른 신청의 투어 색 틀 · 웹에는 없음'), '내 신청: 투어 색 틀')
+put_prop(M, 'recMySel', 'Fill', '=Coalesce(LookUp(Tours, Id = ThisItem.Tour).Color, cInk3)', '목록 카드 왼쪽 띠 = 투어 색')
+put_prop(M, 'recMySel', 'Width', '=If(ThisItem.Title = galMy.Selected.Title, 6, 3)', '고른 카드는 띠 굵게')
+geo(M, 'lblMyCo', y=12, w='=Parent.TemplateWidth - 104')
+put_prop(M, 'lblMyCo', 'Size', '=14', '투어 이름 크기')
+geo(M, 'lblMyDday', x='=Parent.TemplateWidth - 84', y=40)
+geo(M, 'lblMyWhen', y=40, w='=Parent.TemplateWidth - 180')
+geo(M, 'lblMySub', w='=Parent.TemplateWidth - 104')
+geo(M, 'recMyAttBg', x=92, y=84, w='=Parent.TemplateWidth - 108', h=3)
+geo(M, 'recMyAtt', x=92, y=84, h=3)
+put_prop(M, 'recMyAtt', 'Width', '=Round((Parent.TemplateWidth - 108) * Min(1, Coalesce(ThisItem.AttendeeCount, 0) / Max(1, Coalesce(ThisItem.ExpectedHeadcount, 0))), 0)', '참석자 막대 폭')
+
+# 신청 정보: 칸마다 작은 항목 이름 + 값
+_hn = re.search(r'With\(\{t: (.*?) & " " & galMy\.Selected\.HostTitle', get_prop(M, 'myr1V', 'Text')).group(1)
+for c_ in ('myr1K', 'myr1V', 'myr2K', 'myr2V'):
+    delete(M, c_, f'{c_}: 칸 나눈 신청 정보로 바꿈')
+S_ = 'galMy.Selected'
+_cells = (
+    ('신청 담당자', f'={_hn} & " " & {S_}.HostTitle', 52, 150),
+    ('소속', f'=Trim({S_}.HostDivision & " " & {S_}.HostOrg)', 208, 300),
+    ('방문 유형', f'={S_}.Category', 514, 150),
+    ('고객 유형', f'=If(IsBlank({S_}.ClientType) || {S_}.ClientType = "-", "-", {S_}.ClientType & If({S_}.ClientType = "파트너사 소개 고객" && {S_}.PartnerName <> "-", " (" & {S_}.PartnerName & ")", ""))', 670, 206),
+    ('업종', f'=If(IsBlank({S_}.Industry) || {S_}.Industry = "-", "-", {S_}.Industry)', 52, 150),
+    ('방문 목적', f'={S_}.Purpose', 208, 300),
+    ('투어 언어', f'={S_}.Language & If({S_}.Interpreter = "Y", " · 통역(" & {S_}.InterpreterLanguage & ")", "")', 514, 150),
+    ('예상 인원', f'={S_}.ExpectedHeadcount & "명"', 670, 206),
+)
+_t = ''
+for k, (cap, val, x_, w_) in enumerate(_cells):
+    y_ = 364 if k < 4 else 402
+    _t += (lbl(f'myc{k}K', _ind, Text=f'="{cap}"', X=f'={x_}', Y=f'={y_}', Width=f'={w_}', Height='=14', Size='=10', Color='=cInk3', Wrap='=false')
+           + lbl(f'myc{k}V', _ind, Text=val, X=f'={x_}', Y=f'={y_ + 15}', Width=f'={w_ - 8}', Height='=20', Size='=12', Color='=cInk', FontWeight='=FontWeight.Semibold',
+                 Wrap='=false', Tooltip=val))
+before(M, 'myr5K', _t, '신청 정보: 항목 이름 + 값 칸')
+geo(M, 'myr5K', y=446, w=100, h=20)
+geo(M, 'myr5V', y=446, h=34)
+for c_ in ('myr5K',):
+    put_prop(M, c_, 'Size', '=10', '사전 정보 이름 작게')
+    put_prop(M, c_, 'Color', '=cInk3', '사전 정보 이름 색')
+
+# 예약: 오른쪽 '다가오는 방문'(확정 · 대기). 누르면 서랍(상세 · 승인 · 거절)
+A = 'scrAdmin'
+UPF = 'VisitDate >= Today() && If(gUpMode = "wait", Status = "대기", Status = "승인")'
+_d = 'DateDiff(Today(), ThisItem.VisitDate, TimeUnit.Days)'
+_row = [
+    rect('recUpRow', P + 6, X='=0', Y='=0', Width='=Parent.TemplateWidth', Height='=56', Fill='=If(!IsBlank(gSel) && ThisItem.Title = gSel.Title, cSel, cSurface)',
+         BorderColor='=cLine', BorderThickness='=1', OnSelect='=Select(Parent)'),
+    rect('recUpBar', P + 6, X='=0', Y='=0', Width='=4', Height='=56', Fill='=Coalesce(LookUp(Tours, Id = ThisItem.Tour).Color, cInk3)', OnSelect='=Select(Parent)'),
+    lbl('lblUpDate', P + 6, Text='=Text(ThisItem.VisitDate, "mm.dd") & " (" & Mid("일월화수목금토", Max(1, Weekday(ThisItem.VisitDate, StartOfWeek.Sunday)), 1) & ")"',
+        X='=14', Y='=8', Width='=100', Height='=20', Size='=12', FontWeight='=FontWeight.Semibold', Wrap='=false', OnSelect='=Select(Parent)'),
+    lbl('lblUpTime', P + 6, Text='=ThisItem.ScheduleText', X='=14', Y='=30', Width='=100', Height='=18', Size='=11', Color='=cInk2', Wrap='=false', OnSelect='=Select(Parent)'),
+    lbl('lblUpCo', P + 6, Text='=ThisItem.Company', X='=118', Y='=8', Width='=Parent.TemplateWidth - 178', Height='=20', Size='=13', FontWeight='=FontWeight.Semibold',
+        Wrap='=false', OnSelect='=Select(Parent)'),
+    lbl('lblUpTour', P + 6, Text='=Coalesce(LookUp(Tours, Id = ThisItem.Tour).Short, ThisItem.TourName) & " · " & Coalesce(ThisItem.ExpectedHeadcount, 0) & "명"',
+        X='=118', Y='=30', Width='=Parent.TemplateWidth - 178', Height='=18', Size='=11', Color='=cInk2', Wrap='=false', OnSelect='=Select(Parent)'),
+    lbl('lblUpDday', P + 6, Text=f'=If({_d} = 0, "오늘", "D-" & {_d})', X='=Parent.TemplateWidth - 60', Y='=8', Width='=50', Height='=20', Size='=12', Align='=Align.Right',
+        FontWeight='=FontWeight.Bold', Color=f'=If({_d} <= 3, cPrimary, cInk2)', Wrap='=false', OnSelect='=Select(Parent)'),
+]
+_up = (rect('shCardAdmUp', P, X='=936', Y='=19', Width='=406', Height='=668', Fill='=RGBA(30, 34, 41, 0.07)')
+       + rect('cardAdmUp', P, X='=936', Y='=16', Width='=406', Height='=668', Fill='=cSurface', BorderColor='=cLine', BorderThickness='=1')
+       + lbl('lblUpH', P, Text='="다가오는 방문"', X='=956', Y='=28', Width='=180', Height='=30', Size='=16', FontWeight='=FontWeight.Bold', Wrap='=false')
+       + seg_btn('btnUpOk', 1150, 30, 84, '="확정 " & CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "승인"))', 'gUpMode <> "wait"', '=Set(gUpMode, "ok")')
+       + seg_btn('btnUpWait', 1238, 30, 84, '="대기 " & CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "대기"))', 'gUpMode = "wait"', '=Set(gUpMode, "wait")')
+       + gal('galUp', P, _row, Items=f'=// [PA 전용] 예약 화면 오른쪽 다가오는 방문(확정 · 대기), 누르면 서랍에서 승인 · 거절 · 웹에는 없음\nFirstN(SortByColumns(Filter(SiteReqs, {UPF}), "VisitDate", SortOrder.Ascending, "Slot", SortOrder.Ascending), 50)',
+             X='=948', Y='=72', Width='=382', Height='=600', TemplateSize='=60', WrapCount='=1', ShowScrollbar='=true',
+             OnSelect='=Set(gSel, ThisItem); Set(gAdmDay, ThisItem.DateKey); Set(gAdmMI, Year(ThisItem.VisitDate) * 12 + Month(ThisItem.VisitDate) - 1)')
+       + lbl('lblUpEmpty', P, Text='=If(gUpMode = "wait", "대기 중인 신청이 없습니다", "다가오는 확정 방문이 없습니다")', X='=956', Y='=90', Width='=366', Height='=24', Size='=12',
+             Color='=cInk3', Visible='=CountRows(galUp.AllItems) = 0'))
+after(A, 'galAdmCal', _up, '예약: 오른쪽 다가오는 방문')
+log.append('R12 내 신청 투어 색 틀 · 카드 글자 · 신청 정보 칸 · 예약 다가오는 방문')
