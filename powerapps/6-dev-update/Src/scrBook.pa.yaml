@@ -21,6 +21,7 @@
 #   · (개발자 버전) 참석자 이메일 안내: 고객 방문은 방문객만 · 신청자 본인 제외 (lblAttMailHint, R9) · 웹에는 없음
 #   · (개발자 버전) 고객 유형을 고르면 방문 목적 미리 고름 (btnClient*, R9) · 웹에는 없음
 #   · (개발자 버전) 투어 언어 기타 + 언어 이름 칸 (btnLangEtc · txtLangEtc, R9) · 웹은 한국어 · 영어 · 중국어만
+#   · (개발자 버전) 고른 투어 색 틀 recTourFrame · lblTourBand (R11) · 웹에는 없음
 Screens:
   scrBook:
     Properties:

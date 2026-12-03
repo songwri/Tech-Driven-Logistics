@@ -782,3 +782,58 @@ set_prop('scrGuides', 'lblGdYSub', 'Text', '="사람 × 월"', '연간 부제 �
 set_prop('scrStats', 'lblTrendSub', 'Text', '=StatYear & "년"', '추이 부제 줄임')
 set_prop('scrStats', 'lblHeatSub', 'Text', '="선택 기간 · 거절 · 취소 제외"', '분포 부제 줄임')
 log.append('R9 12/3 의견: 투어 카드 · 참석자 이메일 안내 · 목적 미리 고름 · 기타 언어 · 완료 ① 카드 · 내 신청 미니 달력 · 예약 달력 이번 달 · 서랍 · 가이드 배정 한 목록')
+
+# =====================================================================================================
+# R11. 12/3 의견 2: 투어 카드 시간은 둘째 줄 · 투어를 고르면 아래 입력 영역 전체를 그 투어 색 틀로 감쌈(스크롤할 곳이 있다는 걸 알게)
+#      예약 요청 목록 머리에 ‹ 달 › (위 달력까지 올라가지 않고 달을 넘김)
+# =====================================================================================================
+B = 'scrBook'
+put_prop(B, 'lblTourDesc', 'Text', '=If(" · " & ThisItem.Hours in ThisItem.Desc, Substitute(ThisItem.Desc, " · " & ThisItem.Hours, "") & Char(10) & ThisItem.Hours, ThisItem.Desc)',
+         '투어 카드: 시간은 둘째 줄')
+put_prop(B, 'lblTourDesc', 'Wrap', '=false', '투어 설명 줄바꿈은 글에서만')
+geo(B, 'lblTourDesc', w='=Parent.TemplateWidth - 32')
+
+# 입력 영역 틀: 본문을 8 넓히고(오른쪽 끝까지), 투어 아래 컨트롤은 오른쪽 8 · 아래 48 밀고, 맨 위에 투어 색 띠 + 연한 바탕 틀
+DX, DY, TOP = 8, 48, 150
+geo(B, 'conBookBody', x=332, w=1034)
+_pg = block(B, 'conBookPage')
+_ind = re.match(r'( *)- ', _pg).group(1)
+_kids = re.findall(r'^' + _ind + r'      - (\w+):\n', _pg, re.M)
+_ext = re.compile(r'^=If\(gCategory = "external", (\d+), (\d+)\)$')
+for c_ in _kids:
+    _y = get_prop(B, c_, 'Y')
+    if re.fullmatch(r'=-?\d+', _y):
+        if int(_y[1:]) < TOP:
+            continue
+        put_prop(B, c_, 'Y', f'={int(_y[1:]) + DY}', '틀 자리만큼 아래로')
+    else:
+        m_ = _ext.match(_y)
+        assert m_, (c_, _y)
+        put_prop(B, c_, 'Y', f'=If(gCategory = "external", {int(m_.group(1)) + DY}, {int(m_.group(2)) + DY})', '틀 자리만큼 아래로')
+    _x = get_prop(B, c_, 'X')
+    assert re.fullmatch(r'=-?\d+', _x), (c_, _x)
+    put_prop(B, c_, 'X', f'={int(_x[1:]) + DX}', '틀 안으로')
+_h = int(get_prop(B, 'conBookPage', 'Height')[1:])
+put_prop(B, 'conBookPage', 'Height', f'={_h + DY + 16}', '틀 높이만큼')
+put_prop(B, 'conBookPage', 'Width', '=1018', '틀 폭')
+TC = 'Coalesce(gTour.Color, cInk3)'
+_frame = (rect('recTourFrame', len(_ind) + 6, X='=0', Y=f'={TOP}', Width='=1018', Height=f'={_h + DY + 16 - TOP - 8}', Fill=f'=ColorFade({TC}, 0.9)', BorderColor=f'={TC}',
+               BorderThickness='=2')
+          + rect('recTourBand', len(_ind) + 6, X='=0', Y=f'={TOP}', Width='=1018', Height='=40', Fill=f'={TC}')
+          + lbl('lblTourBand', len(_ind) + 6, Text='=If(IsBlank(gTour.Id), "투어를 먼저 고르세요", gTour.Name & " 신청 정보 · 아래 ② ~ ⑤")  // [PA 전용] 고른 투어 색 틀 · 웹에는 없음',
+                X='=16', Y=f'={TOP}', Width='=980', Height='=40', Size='=13', Color='=cWhite', FontWeight='=FontWeight.Semibold', Wrap='=false'))
+after(B, 'galTour', _frame, '방문 신청: 고른 투어 색 틀')
+
+# 예약 요청 목록: ‹ 달 › 로 달 넘김(위 달력도 같이 넘어감)
+A = 'scrAdmin'
+_mv = 'Set(gAdmScope, ""); Set(gAdmDayOnly, false)'
+geo(A, 'btnScMonth', x=328, w=70)
+put_prop(A, 'btnScMonth', 'Text', f'=Text({MI0.replace("gAdmMI", "AdmMI")}, "yyyy.mm")', '목록 달: 연.월')
+after(A, 'btnScMonth',
+      btn('btnScPrev', P, '="‹"', border='=cLine', X='=300', Y='=715', Width='=26', Height='=30', Size='=14', OnSelect=f'=Set(gAdmMI, AdmMI - 1); {_mv}')
+      + btn('btnScNext', P, '="›"', border='=cLine', X='=400', Y='=715', Width='=26', Height='=30', Size='=14', OnSelect=f'=Set(gAdmMI, AdmMI + 1); {_mv}'),
+      '예약 요청 목록: 달 넘김')
+for c_, x_ in (('btnScUp', 430), ('btnScAll', 516), ('btnAdmDayOnly', 604), ('btnFltWait', 712), ('btnFltOk', 798), ('btnFltNo', 884), ('btnFltAll', 990)):
+    geo(A, c_, x=x_)
+geo(A, 'txtAdmSearch', x=1080, w=136)
+log.append('R11 투어 카드 시간 둘째 줄 · 투어 색 틀 · 예약 요청 목록 달 넘김')

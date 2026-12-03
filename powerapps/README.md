@@ -528,6 +528,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 신청 화면 참석자 이메일 안내(고객 방문은 방문객만 · 신청자 본인 제외, 내부 방문은 본인도 가면 포함) · 완료 화면에서 메일 받은 수가 예상 인원보다 적으면 남은 인원 알림 + [나머지 분께 메일로 전달하기] | `tools/v3_redesign.py` R9 (`scrBook` lblAttMailHint, `scrDone` lblDoneLinkCap · btnCopy) | 웹에는 참석자 이메일 칸이 없음 |
 | (개발자 버전) 고객 유형을 고르면 방문 목적을 미리 고름(기존 → 기존 고객사 Lock-in, 신규 · 파트너 소개 → 신규 영업, 투어 · 교육 · 기타를 고른 뒤엔 그대로) | `tools/v3_redesign.py` R9 (`scrBook` btnClientOld · btnClientNew · btnClientPartner) | 없음 (각각 고름) |
 | (개발자 버전) 투어 언어 '기타' + 언어 이름 칸(일본어 등), 저장은 적은 이름 그대로 | `tools/v3_redesign.py` R9 (`scrBook` btnLangEtc · txtLangEtc) | 한국어 · 영어 · 중국어만 |
+| (개발자 버전) 방문 신청: 투어를 고르면 아래 입력 영역(② ~ ⑤) 전체를 그 투어 색 띠 · 연한 바탕 틀로 감쌈 | `tools/v3_redesign.py` R11 (`scrBook` recTourFrame · recTourBand · lblTourBand) | 없음 |
 | (개발자 버전) 내 신청 미니 달력(신청한 날을 상태 색으로, 누르면 그 신청을 위에 보임) | `tools/v3_redesign.py` R9 (`scrMy` galMyCal, 변수 gMyCalM) | 없음 |
 | (개발자 버전) 예약 서랍이 열리면 큰 달력을 서랍 왼쪽까지로 좁힘(금 · 토가 가려지지 않게) | `tools/v3_redesign.py` R9 (`scrAdmin` galAdmCal Width) | 없음 |
 | (개발자 버전) 관리자 3개 센터: `TourAdmins` Site = center · lab · mtv (예전 main 은 메가+Lab 함께), 두 센터 이상 투어는 모두 승인해야 확정, `VisitRequests.ApproveLab`, 시화 관리자 권한만 켬 | `tools/v3_design.py` 14절, `tools/v3_mails.py` 끝 (흐름 A · B 알림 받는 사람), `6-dev-update/담당자-변경-가이드.md` | 메가+Lab 한 관리자 키(ADMIN_KEY)와 시화 키 |
