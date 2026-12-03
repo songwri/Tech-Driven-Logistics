@@ -909,7 +909,7 @@ _up = (rect('shCardAdmUp', P, X='=936', Y='=19', Width='=406', Height='=668', Fi
        + lbl('lblUpH', P, Text='="다가오는 방문"', X='=956', Y='=28', Width='=180', Height='=30', Size='=16', FontWeight='=FontWeight.Bold', Wrap='=false')
        + seg_btn('btnUpOk', 1150, 30, 84, '="확정 " & CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "승인"))', 'gUpMode <> "wait"', '=Set(gUpMode, "ok")')
        + seg_btn('btnUpWait', 1238, 30, 84, '="대기 " & CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "대기"))', 'gUpMode = "wait"', '=Set(gUpMode, "wait")')
-       + gal('galUp', P, _row, Items=f'=// [PA 전용] 예약 화면 오른쪽 다가오는 방문(확정 · 대기), 누르면 서랍에서 승인 · 거절 · 웹에는 없음\nFirstN(SortByColumns(Filter(SiteReqs, {UPF}), "VisitDate", SortOrder.Ascending, "Slot", SortOrder.Ascending), 50)',
+       + gal('galUp', P, _row, Items=f'=// [PA 전용] 예약 화면 오른쪽 다가오는 방문(확정 · 대기), 누르면 서랍에서 승인 · 거절 · 웹에는 없음\nFirstN(Sort(Filter(SiteReqs, {UPF}), DateKey & Slot), 50)',
              X='=948', Y='=72', Width='=382', Height='=600', TemplateSize='=60', WrapCount='=1', ShowScrollbar='=true',
              OnSelect='=Set(gSel, ThisItem); Set(gAdmDay, ThisItem.DateKey); Set(gAdmMI, Year(ThisItem.VisitDate) * 12 + Month(ThisItem.VisitDate) - 1)')
        + lbl('lblUpEmpty', P, Text='=If(gUpMode = "wait", "대기 중인 신청이 없습니다", "다가오는 확정 방문이 없습니다")', X='=956', Y='=90', Width='=366', Height='=24', Size='=12',
@@ -918,15 +918,16 @@ after(A, 'galAdmCal', _up, '예약: 오른쪽 다가오는 방문')
 log.append('R12 내 신청 투어 색 틀 · 카드 글자 · 신청 정보 칸 · 예약 다가오는 방문')
 
 # R13. 내 신청 '진행 중' 목록은 방문일이 가까운 순(지난 신청은 그대로 최근 신청 순)
+#   VisitRequests 열은 내부 이름이 field_n 이라 SortByColumns("VisitDate") 는 안 됨 → Sort(…, DateKey & Slot) 로 정렬
 _old = 'MyShow = Filter(MyReqs, If(gMyTab = "past", Status in ["완료", "거절", "취소"] || VisitDate < Today(), !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()));'
 _ap = mfiles[yname('App')].decode('utf-8')
 _i = re.search(r'( *)' + re.escape(_old), _ap).group(1)
 edit('App', _old, '// [PA 전용] 진행 중 목록은 방문일이 가까운 순 · 웹에는 진행 중 · 지난 탭이 없음\n' + _i
      + 'MyShow = If(gMyTab = "past", Filter(MyReqs, Status in ["완료", "거절", "취소"] || VisitDate < Today()), '
-       'SortByColumns(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()), "VisitDate", SortOrder.Ascending, "Slot", SortOrder.Ascending));',
+       'Sort(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()), DateKey & Slot));',
      why='내 신청 진행 중: 방문일 가까운 순')
 edit('scrMy', 'If(IsBlank(hit), First(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today())), hit)',
-     'If(IsBlank(hit), First(SortByColumns(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()), "VisitDate", SortOrder.Ascending, "Slot", SortOrder.Ascending)), hit)',
+     'If(IsBlank(hit), First(Sort(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()), DateKey & Slot)), hit)',
      why='내 신청 처음 고른 건: 가장 가까운 방문')
 log.append('R13 내 신청 진행 중: 방문일 가까운 순')
 
