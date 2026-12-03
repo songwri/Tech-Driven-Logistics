@@ -618,7 +618,7 @@ for c_, ct in (('btnClientOld', '기존 고객사'), ('btnClientNew', '신규 �
     pu = '기존 고객사 Lock-in' if ct == '기존 고객사' else '신규 영업'
     set_prop(B, c_, 'OnSelect', f'=Set(gClientType, "{ct}"); If(IsBlank(gPurpose) || gPurpose in ["기존 고객사 Lock-in", "신규 영업"], Set(gPurpose, "{pu}"))'
              '  // [PA 전용] 고객 유형에 맞춰 방문 목적 미리 고름 · 웹에는 없음', f'{c_}: 방문 목적 미리 고름')
-put_prop(B, 'lblPurposeRest', 'Text', '=If(gCategory = "external", "(고객 유형을 고르면 맞는 목적을 미리 골라 둡니다 · 투어 · 교육이 목적이면 바꿔 주세요)", "(가장 가까운 한 가지만 선택)")',
+put_prop(B, 'lblPurposeRest', 'Text', '=If(gCategory = "external", "(가장 가까운 한 가지만 선택)", "(가장 가까운 한 가지만 선택)")',
          '방문 목적 안내')
 geo(B, 'lblPurposeRest', w=880)
 
@@ -647,17 +647,14 @@ set_prop(D, 'lblDoneLinkCap', 'Text', f'=If({_N} = 0, "참석자 이메일을 �
          f'"참석자 " & {_N} & "명에게만 메일을 보냈습니다 · 예상 " & {_H} & "명 중 " & ({_H} - {_N}) & "명은 아직 받지 못했습니다"))'
          '  // [PA 전용] 예상 인원 대비 메일 받은 참석자 수 · 웹에는 없음', '완료: 메일 받은 수 vs 예상 인원')
 put_prop(D, 'lblDoneLinkCap', 'Color', f'=If({ALLM}, cGreen, cPrimary)', '완료: 모자라면 빨강')
-set_prop(D, 'lblDoneHint', 'Text', f'=If({ALLM}, "참석자가 메일의 링크로 직접 정보를 입력하고 동의해야 합니다." & Char(10) & "입력 현황은 [내 신청]에서 볼 수 있습니다.", '
-         f'"방문 전까지 방문객 모두 정보를 입력해야 합니다. 아래 단추로 " & If({_N} = 0, "참석자 모두에게", "나머지 분들께") & " 링크를 보내 주세요." & Char(10) & '
-         '"링크는 접수 메일에도 있고, 입력 현황은 [내 신청]에서 봅니다.")', '완료: 안내')
-geo(D, 'lblDoneHint', y=270, h=78)
-put_prop(D, 'lblDoneHint', 'Wrap', '=true', '완료 안내 여러 줄')
+set_prop(D, 'lblDoneHint', 'Text', f'=If({ALLM}, "입력 현황은 [내 신청]에서 볼 수 있습니다.", "방문 전까지 방문객 모두 정보를 입력해야 합니다.")', '완료: 안내 한 줄')
+geo(D, 'lblDoneHint', y=270, h=22)
 put_prop(D, 'btnCopy', 'Visible', f'=!{ALLM}', '모자라면 전달 단추')
 put_prop(D, 'btnCopy', 'Text', f'=If({_N} = 0, "참석자에게 메일로 전달하기", "나머지 분께 메일로 전달하기")', '전달 단추 글')
-geo(D, 'btnCopy', y=356, w=280, h=36)
+geo(D, 'btnCopy', y=302, w=280, h=36)
 for c_ in ('recDc1', 'recDc1Bar'):
-    put_prop(D, c_, 'Height', f'=If({ALLM}, 150, 210)', '① 카드 높이')
-_y2 = lambda d: f'=If({ALLM}, {364 + d}, {424 + d})'
+    put_prop(D, c_, 'Height', f'=If({ALLM}, 110, 156)', '① 카드 높이')
+_y2 = lambda d: f'=If({ALLM}, {324 + d}, {370 + d})'
 put_prop(D, 'recDc2', 'Y', _y2(0), '② 카드 위치')
 put_prop(D, 'lblDc2H', 'Y', _y2(16), '② 제목 위치')
 put_prop(D, 'lblDc2', 'Y', _y2(44), '② 안내 위치')
@@ -751,8 +748,37 @@ _row = [
 ]
 after(G, 'lblGdLeadHead', gal('galGdRoster', 6, _row, Items='=colRoster', X='=1012', Y='=266', Width='=314', Height='=330', TemplateSize='=30', WrapCount='=1',
                               ShowScrollbar='=true', Visible=_vis), '가이드 배정: 인원 한 목록')
-set_prop(G, 'lblGdOpNote', 'Text', '="인솔 " & CountRows(gGdLeads) & "명 · 운영 " & CountRows(gGdOps) & "명 · 한 사람은 인솔 · 운영 중 하나 · 팀장은 인솔만"', '배정 요약')
-geo(G, 'lblGdOpNote', y=604, h=40)
-put_prop(G, 'lblGdOpNote', 'Wrap', '=true', '배정 요약 두 줄')
+set_prop(G, 'lblGdOpNote', 'Text', '="인솔 " & CountRows(gGdLeads) & "명 · 운영 " & CountRows(gGdOps) & "명"', '배정 요약')
+geo(G, 'lblGdOpNote', y=604, h=22)
 put_prop(G, 'lblGdOpNote', 'Size', '=11', '배정 요약 크기')
+
+# 10) 화면만 봐도 아는 안내 글 지움 · 줄임 (12/3: '보낼 메일을 먼저 보여 줍니다' · '오른쪽이 실제 발송 내용입니다' 같은 글)
+#     경고 · 규칙 · 개인정보 · 메일이 안 나간다는 안내처럼 화면만으로 모르는 것은 남김
+def _gone(scr, c_):
+    _all = ''.join(v.decode('utf-8') for k, v in mfiles.items() if k.endswith('.pa.yaml'))
+    if len(re.findall(r'\b' + c_ + r'\b', _all)) > 1:
+        put_prop(scr, c_, 'Visible', '=false', f'{c_}: 안내 숨김(다른 수식이 참조)')
+    else:
+        delete(scr, c_, f'{c_}: 뻔한 안내 삭제')
+for scr, c_ in (('scrAdmin', 'lblAdmMailHint'), ('scrBook', 'lblHostHint'), ('scrBook', 'lblHeadHint'), ('scrDone', 'lblDoneSub'),
+                ('scrData', 'lblDaEdNone'), ('scrGuest', 'lblGbPreviewNote')):
+    _gone(scr, c_)
+set_prop('scrAdmin', 'lblMailPickCap', 'Text', '="자주 쓰는 문구"', '문구 단추 제목만')
+set_prop('scrAdmin', 'lblMailWarn', 'Text', '=If(gMailMode <> "승인" && IsBlank(Trim(txtMailMsg.Text)), "사유를 입력해야 보낼 수 있습니다.", "")', '메일 창: 사유 없을 때만 알림')
+set_prop('scrAdmin', 'lblEdSub', 'Text', '=If(gEditMode = "new", "", gSel.Title & " · ") & "신청자에게 메일은 가지 않습니다."', '수기 등록 · 수정: 메일 안 감만')
+set_prop('scrAdmin', 'lblCtSub', 'Text', '=gSel.Company', '고객 구분 창: 업체명만')
+for scr, c_ in (('scrAdmin', 'lblBlkHint'), ('scrCalendar', 'lblBlkHintC')):
+    set_prop(scr, c_, 'Text', '="시작일과 끝날을 차례로 누르면 기간으로 막힙니다."', '막기 창 안내 줄임')
+set_prop('scrBook', 'lblPassMiss', 'Text', '=lblBookMissing.Text', '방문증: 빠진 항목만')
+set_prop('scrData', 'lblDaRecAllHint', 'Text', '="제출 인원이 0 이거나 어긋난 신청만 한 번에 맞춥니다. 메일은 나가지 않습니다."', '제출 인원 맞춤 안내 줄임')
+set_prop('scrData', 'lblDlQCap', 'Text', '="연결할 신청 찾기 (신청번호 · 업체명)"', '연결 찾기 제목 줄임')
+set_prop('scrGuest', 'lblGbAvgCount', 'Text', '="공개된 소감 " & CountRows(colGbPublic) & "건"', '방명록: 건수만')
+set_prop('scrGuest', 'lblGbPreviewTitle', 'Text', '="공개 표시"', '방명록 미리보기 제목만')
+set_prop('scrGuestAdmin', 'lblGbAdmSub', 'Text', '="숨긴 글은 방명록 화면에서 빠지고 원본에는 남습니다. 삭제는 되돌릴 수 없습니다."', '방명록 관리 안내 줄임')
+set_prop('scrGuides', 'lblGdHint', 'Text', '="승인 · 완료된 Lab 포함 투어만"', '가이드 배정 안내 줄임')
+set_prop('scrGuides', 'lblGdPanelEmpty', 'Text', '=If(CountRows(Filter(colGdVisits, Year(D) = Year(gGdMonth) && Month(D) = Month(gGdMonth))) = 0, "이 달에는 확정된 방문이 없습니다.", "")',
+         '배정 빈 칸 안내 줄임')
+set_prop('scrGuides', 'lblGdYSub', 'Text', '="사람 × 월"', '연간 부제 줄임')
+set_prop('scrStats', 'lblTrendSub', 'Text', '=StatYear & "년"', '추이 부제 줄임')
+set_prop('scrStats', 'lblHeatSub', 'Text', '="선택 기간 · 거절 · 취소 제외"', '분포 부제 줄임')
 log.append('R9 12/3 의견: 투어 카드 · 참석자 이메일 안내 · 목적 미리 고름 · 기타 언어 · 완료 ① 카드 · 내 신청 미니 달력 · 예약 달력 이번 달 · 서랍 · 가이드 배정 한 목록')
