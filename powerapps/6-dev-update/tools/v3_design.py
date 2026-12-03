@@ -1200,6 +1200,126 @@ geo('scrAdmin', 'lblAdmMailHint', y=480, w=398, h=20)
 geo('scrAdmin', 'btnAdmRefresh', x=760, w=100)
 
 # =====================================================================================================
+# 19. 신청 필수 항목 안내 (12/3, 웹 missingFields 와 같은 동작)
+#   숨은 글자 lblBookMissing 에 비어 있는 필수 항목 이름을 모아 둠 → 아래 줄에 'n개 남음 · 항목' 실시간 표시
+#   [신청하기]는 늘 누를 수 있고, 빠진 게 있으면 gTried 를 켜 빠진 칸을 연한 빨강 + 빨간 테두리, 고르는 항목은 제목을 빨강으로
+#   업종 · 방문 목적 단추가 칸 경계에 걸려 테두리가 잘리던 것: 단추를 칸 안쪽으로 2px 띄우고 폭을 칸 폭 - 8 로
+# =====================================================================================================
+B = 'scrBook'
+MISS = ('Concat(Filter(Table('
+        '{n: "성함", m: Len(Trim(txtHostName.Text)) = 0}, '
+        '{n: "직책", m: Len(Trim(txtHostTitle.Text)) = 0}, '
+        '{n: "담당(실)", m: ddHostDivision.Selected.Value = "선택하세요" || (ddHostDivision.Selected.Value = "기타" && Len(Trim(txtHostDivOther.Text)) = 0)}, '
+        '{n: "조직명", m: Len(Trim(txtHostOrg.Text)) = 0}, '
+        '{n: "연락처", m: Len(Trim(txtHostPhone.Text)) = 0}, '
+        '{n: "이메일", m: Len(Trim(txtHostEmail.Text)) = 0}, '
+        '{n: "고객 유형", m: gCategory = "external" && IsBlank(gClientType)}, '
+        '{n: "업체명", m: gCategory = "external" && Len(Trim(txtCompany.Text)) = 0}, '
+        '{n: "파트너사명", m: gCategory = "external" && gClientType = "파트너사 소개 고객" && Len(Trim(txtPartner.Text)) = 0}, '
+        '{n: "예상 인원", m: !(IsNumeric(txtHeadcount.Text) && Value(txtHeadcount.Text) >= 1 && Value(txtHeadcount.Text) <= 50)}, '
+        '{n: "업종", m: gCategory = "external" && IsBlank(gIndustry)}, '
+        '{n: "방문 목적", m: IsBlank(gPurpose) || (gPurpose = "기타" && Len(Trim(txtPurOther.Text)) = 0)}, '
+        '{n: "통역 언어", m: chkInterp.Value && Len(Trim(txtInterpLang.Text)) = 0}'
+        '), m), n, " · ")')
+after(B, 'ftSummary', lbl('lblBookMissing', 6, Text='=' + MISS, X='=24', Y='=716', Width='=10', Height='=10', Visible='=false'), '빠진 필수 항목 모음(숨김)')
+edit(B, 'Set(gStep, 1); Set(gTour, First(OpenTours));', 'Set(gStep, 1); Set(gTried, false); Set(gTour, First(OpenTours));', why='새 신청 때 필수 표시 끔')
+_d = get_prop(B, 'btnNext', 'DisplayMode')
+_m = re.search(r', 2, (.*), false\), DisplayMode\.Edit', _d, re.S)
+assert _m and _m.group(1).endswith('&& !gSaving'), _d[-200:]
+set_prop(B, 'btnNext', 'DisplayMode', _d.replace(_m.group(1), '!gSaving', 1), '[신청하기] 2단계는 늘 누를 수 있게 (빠진 항목은 눌렀을 때 안내)')
+_t = get_prop(B, 'btnNext', 'OnSelect')
+_m = re.search(r'\n( *)Set\(gStep, 2\),\n', _t)
+_t = _t.replace(_m.group(0), _m.group(0) + _m.group(1) + '!IsBlank(lblBookMissing.Text),\n' + _m.group(1)
+                + 'Set(gTried, true); Notify("필수 항목을 채워 주세요: " & lblBookMissing.Text, NotificationType.Warning),\n', 1)
+set_prop(B, 'btnNext', 'OnSelect', _t, '[신청하기] 빠진 항목이 있으면 표시만 켜고 안내')
+MISSED = 'gTried && "{}" in lblBookMissing.Text'
+for c_, k_ in (('txtHostName', '성함'), ('txtHostTitle', '직책'), ('ddHostDivision', '담당(실)'), ('txtHostDivOther', '담당(실)'), ('txtHostOrg', '조직명'),
+               ('txtHostPhone', '연락처'), ('txtHostEmail', '이메일'), ('txtCompany', '업체명'), ('txtPartner', '파트너사명'), ('txtHeadcount', '예상 인원'),
+               ('txtPurOther', '방문 목적'), ('txtInterpLang', '통역 언어')):
+    put_prop(B, c_, 'Fill', f'=If({MISSED.format(k_)}, cRedBg, cSurface)', f'{c_} 빠지면 연한 빨강')
+    put_prop(B, c_, 'BorderColor', f'=If({MISSED.format(k_)}, cPrimary, cLine)', f'{c_} 빠지면 빨간 테두리')
+for c_, k_ in (('lblClientType', '고객 유형'), ('lblIndustry', '업종'), ('lblPurpose', '방문 목적'), ('lblHeadcount', '예상 인원')):
+    put_prop(B, c_, 'Color', f'=If({MISSED.format(k_)}, cPrimary, cInk2)', f'{c_} 빠지면 빨강')
+    put_prop(B, c_, 'FontWeight', f'=If({MISSED.format(k_)}, FontWeight.Semibold, FontWeight.Normal)', f'{c_} 빠지면 굵게')
+
+
+def before(screen, control, text, why):
+    b = block(screen, control)
+    edit(screen, b, text + b, why=why)
+
+
+before(B, 'galIndustry', rect('recIndMiss', 6, X='=704', Y='=190', Width='=627', Height='=84', Fill='=cRedBg',
+                              Visible=f'=gStep = 2 && gCategory = "external" && {MISSED.format("업종")}'), '업종 빠지면 바탕 연한 빨강')
+before(B, 'galPurpose', rect('recPurMiss', 6, X='=704', Y='=If(gCategory = "external", 370, 190)', Width='=624', Height='=76', Fill='=cRedBg',
+                             Visible=f'=gStep = 2 && {MISSED.format("방문 목적")}'), '방문 목적 빠지면 바탕 연한 빨강')
+geo(B, 'galIndustry', h=80)
+for b_ in ('btnInd', 'btnPur'):
+    geo(B, b_, x=2, y=2, w='=Parent.TemplateWidth - 8', h=30)
+_f = get_prop(B, 'ftSummary', 'Text')
+assert _f.startswith('=')
+set_prop(B, 'ftSummary', 'Text', '=If(gStep = 2 && !IsBlank(lblBookMissing.Text), "필수 " & CountRows(Split(lblBookMissing.Text, " · ")) & "개 남음 · " & lblBookMissing.Text, '
+         + _f[1:] + ')', '아래 줄: 2단계에서 남은 필수 항목')
+put_prop(B, 'ftSummary', 'Color', '=If(gStep = 2 && !IsBlank(lblBookMissing.Text), If(gTried, cPrimary, cInk), cInk2)', '아래 줄 색')
+put_prop(B, 'ftSummary', 'FontWeight', '=If(gStep = 2 && !IsBlank(lblBookMissing.Text) && gTried, FontWeight.Semibold, FontWeight.Normal)', '아래 줄 굵기')
+
+# =====================================================================================================
+# 20. 신청 완료 문구 (12/3, 신청자 입장 검수)
+#   참석자 이메일을 적었으면: 'N명에게 정보 입력 메일(Forms)을 보냈습니다' + 방문 전까지 입력했는지 챙겨 달라는 부탁 + 현황은 내 신청에서
+#   안 적었으면: 아직 참석자에게 요청이 가지 않았다는 사실을 먼저, 그다음 [메일로 전달하기]
+# =====================================================================================================
+D = 'scrDone'
+set_prop(D, 'lblDoneLinkCap', 'Text', '=If(Coalesce(gDoneMailN, 0) > 0, "참석자 " & gDoneMailN & "명에게 정보 입력 메일(Forms)을 보냈습니다", '
+         '"아직 참석자에게 정보 입력 요청이 가지 않았습니다")', '완료: 참석자 메일 발송 여부를 먼저')
+set_prop(D, 'lblDoneHint', 'Text', '=If(Coalesce(gDoneMailN, 0) > 0, "참석자가 메일의 링크로 직접 정보를 입력하고 동의해야 합니다. 방문 전까지 모두 입력했는지 챙겨 주세요." & Char(10) & '
+         '"입력 현황은 [내 신청]에서 볼 수 있고, 같은 링크가 내 메일로도 갑니다.", "버튼을 누르면 링크가 든 메일 작성 창이 열립니다. 참석자가 방문 전까지 입력하도록 챙겨 주세요." & Char(10) & '
+         '"링크는 접수 메일에도 들어 있고, 입력 현황은 [내 신청]에서 볼 수 있습니다.")', '완료: 참석자 입력을 챙겨 달라는 부탁')
+geo(D, 'lblDoneHint', h=44)
+put_prop(D, 'lblDoneHint', 'VerticalAlign', '=VerticalAlign.Top', '완료 안내 위 맞춤')
+
+# =====================================================================================================
+# 21. 승인 · 거절 · 취소 메일 미리보기를 실제 메일 모양으로 (12/3)
+#   흐름 C 메일 틀(v3_mails.py shell)과 같은 순서: 빨간 머리띠 → 상태 칩 → 제목 → 일정 블록 → 사유 상자(+ 다시 신청 단추) → 푸터
+#   보내는 본문은 그대로 txtMailPreview.Text (상자 안 글). 제목 줄도 실제 보내는 제목과 같게
+# =====================================================================================================
+A = 'scrAdmin'
+MM = 'gMailMode'
+geo(A, 'cardMail', h=530)
+geo(A, 'btnMailCancel', y=627); geo(A, 'btnMailSend', y=627)
+set_prop(A, 'lblMailSubject', 'Text', '="제목  [TDL] " & Switch(gMailMode, "승인", "방문 확정", "거절", "방문 거절", "일정 취소") & " · " & gSel.Company & " " & Month(gSel.VisitDate) & "/" & Day(gSel.VisitDate) & "(" & '
+         'Mid("일월화수목금토", Max(1, Weekday(gSel.VisitDate, StartOfWeek.Sunday)), 1) & ") " & Left(gSel.Slot, 5)', '미리보기 제목 = 실제 보내는 제목')
+V = '=gMailMode <> ""'
+OKM = 'gMailMode = "승인"'
+mock = (rect('recMvBg', 6, X='=601', Y='=265', Width='=518', Height='=350', Fill='=ColorValue("#F3F2F1")', Visible=V)
+        + rect('recMvSheet', 6, X='=617', Y='=277', Width='=486', Height='=326', Fill='=cSurface', BorderColor='=ColorValue("#E3E0DE")', BorderThickness='=1', Visible=V)
+        + rect('recMvTop', 6, X='=617', Y='=277', Width='=486', Height='=30', Fill='=cPrimary', Visible=V)
+        + lbl('lblMvBrand', 6, Text='="TDL LAB"', X='=633', Y='=277', Width='=120', Height='=30', Color='=cWhite', FontWeight='=FontWeight.Bold', Size='=10', Visible=V)
+        + lbl('lblMvTag', 6, Text='=Switch(gMailMode, "승인", "방문 확정", "거절", "방문 요청 결과", "일정 취소")', X='=903', Y='=277', Width='=184', Height='=30', Align='=Align.Right',
+              Color='=ColorValue("#F2CFCF")', Size='=10', Visible=V)
+        + lbl('lblMvChip', 6, Text='=Switch(gMailMode, "승인", "방문 확정", "거절", "거절", "일정 취소")', X='=633', Y='=317', Width='=72', Height='=20', Align='=Align.Center',
+              Fill=f'=If({OKM}, cGreenBg, cGrayBg)', Color=f'=If({OKM}, cGreen, cGray)', FontWeight='=FontWeight.Bold', Size='=10', Visible=V)
+        + lbl('lblMvTitle', 6, Text='=Switch(gMailMode, "승인", "방문이 확정되었습니다", "거절", "요청하신 일정으로는 방문이 어렵습니다", "방문 일정이 취소되었습니다")',
+              X='=633', Y='=341', Width='=454', Height='=26', Color='=cInk0', FontWeight='=FontWeight.Bold', Size='=15', Visible=V)
+        + rect('recMvSched', 6, X='=633', Y='=373', Width='=454', Height='=44', Fill='=ColorValue("#FAF9F8")', Visible=V)
+        + rect('recMvSchedBar', 6, X='=633', Y='=373', Width='=4', Height='=44', Fill='=cPrimary', Visible=V)
+        + lbl('lblMvDate', 6, Text='=Month(gSel.VisitDate) & "월 " & Day(gSel.VisitDate) & "일 (" & Mid("일월화수목금토", Max(1, Weekday(gSel.VisitDate, StartOfWeek.Sunday)), 1) & ")  " & gSel.ScheduleText',
+              X='=649', Y='=376', Width='=430', Height='=22', Color='=cInk0', FontWeight='=FontWeight.Bold', Size='=13', Visible=V)
+        + lbl('lblMvTour', 6, Text='=gSel.TourName & " · " & gSel.Company', X='=649', Y='=398', Width='=430', Height='=16', Color='=cInk2', Size='=10', Visible=V)
+        + rect('recMvBody', 6, X='=633', Y='=423', Width='=454', Height=f'=If({OKM}, 152, 120)', Fill=f'=If({OKM}, ColorValue("#FAF9F8"), cRedBg)', Visible=V)
+        + rect('recMvBodyBar', 6, X='=633', Y='=423', Width='=4', Height='=120', Fill='=cPrimary', Visible=f'=gMailMode <> "" && !({OKM})')
+        + lbl('lblMvWhy', 6, Text='=If(gMailMode = "거절", "거절 사유", "취소 사유")', X='=649', Y='=429', Width='=200', Height='=16', Color='=cPrimary', FontWeight='=FontWeight.Bold',
+              Size='=10', Visible=f'=gMailMode <> "" && !({OKM})'))
+after(A, 'lblMailSubject', mock, '메일 미리보기: 실제 메일 틀(머리띠 · 칩 · 제목 · 일정)')
+geo(A, 'txtMailPreview', x=643, y=f'=If({OKM}, 427, 445)', w=440, h=f'=If({OKM}, 144, 96)')
+for k_, v_ in (('Fill', '=Color.Transparent'), ('BorderThickness', '=0'), ('BorderColor', '=Color.Transparent'), ('Size', '=11'), ('Color', '=cInk0'),
+               ('DisabledFill', '=Color.Transparent'), ('DisabledBorderColor', '=Color.Transparent'), ('DisabledColor', '=cInk0'), ('PaddingLeft', '=4')):
+    put_prop(A, 'txtMailPreview', k_, v_, f'미리보기 본문 {k_}')
+after(A, 'txtMailPreview',
+      lbl('lblMvCta', 6, Text='=If(gMailMode = "거절", "다른 날짜로 다시 신청", "새로 신청하기")', X='=633', Y='=551', Width='=170', Height='=28', Align='=Align.Center',
+          Fill='=cPrimary', Color='=cWhite', FontWeight='=FontWeight.Bold', Size='=10', Visible=f'=gMailMode <> "" && !({OKM})')
+      + lbl('lblMvFoot', 6, Text='="신청번호 " & gSel.Title & " · 문의는 센터 담당자에게 직접 연락해 주세요."', X='=633', Y='=583', Width='=454', Height='=16', Color='=cInk2', Size='=9', Visible=V),
+      '메일 미리보기: 다시 신청 단추 · 푸터')
+
+# =====================================================================================================
 # 18. 글자 두 줄 잘림 정리 (12/3, 맨 마지막에 전 화면 한 번에)
 #   한 줄 높이 칸(높이 < 두 줄)인 글자는 Wrap 끔 → 반쪽 두 줄 대신 한 줄로 보임
 #   고정 문구는 웹 실행기 글꼴(Segoe UI + 맑은 고딕, 크기 x 4/3 px) 기준 폭을 어림해
