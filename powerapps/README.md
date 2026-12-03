@@ -532,6 +532,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 내 신청 미니 달력(신청한 날을 상태 색으로, 누르면 그 신청을 위에 보임) | `tools/v3_redesign.py` R9 (`scrMy` galMyCal, 변수 gMyCalM) | 없음 |
 | (개발자 버전) 예약 화면 오른쪽에 늘 '다가오는 방문'(확정 · 대기 전환, 날짜순). 누르면 서랍에서 상세 · 승인 · 거절. 큰 달력은 그 자리만큼 좁힘 | `tools/v3_redesign.py` R12 (`scrAdmin` galUp · btnUpOk · btnUpWait, 변수 gUpMode) | 없음 |
 | (개발자 버전) 내 신청: 고른 신청의 투어 색 틀, 목록 카드 왼쪽 띠 = 투어 색 | `tools/v3_redesign.py` R12 (`scrMy` recMyFrame · recMySel) | 없음 |
+| (개발자 버전) 내 신청 '진행 중' 목록을 방문일이 가까운 순으로(처음 고른 건도 가장 가까운 방문) | `tools/v3_redesign.py` R13 (`App.Formulas` MyShow) | 진행 중 · 지난 탭 없음 |
 | (개발자 버전) 관리자 3개 센터: `TourAdmins` Site = center · lab · mtv (예전 main 은 메가+Lab 함께), 두 센터 이상 투어는 모두 승인해야 확정, `VisitRequests.ApproveLab`, 시화 관리자 권한만 켬 | `tools/v3_design.py` 14절, `tools/v3_mails.py` 끝 (흐름 A · B 알림 받는 사람), `6-dev-update/담당자-변경-가이드.md` | 메가+Lab 한 관리자 키(ADMIN_KEY)와 시화 키 |
 | (개발자 버전) 내 신청 참석자 입력 링크 [링크 복사] | `tools/v3_design.py` 17절 (`scrMy` btnMyLinkCopy) | 웹에는 내 신청 화면이 없음 |
 | (개발자 버전) 방문일이 지나도록 승인 안 된 대기 신청 자동 거절(메일 없음, 내 신청에 사유 표시) · 예약 목록에서 숨김 | `tools/v3_design.py` 23절 (`scrAdmin` OnVisible · galAdm) | 없음 (지난 대기 건이 그대로 남음) |

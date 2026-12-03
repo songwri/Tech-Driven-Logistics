@@ -15,6 +15,7 @@
 #   · (개발자 버전) 참석자 입력 링크 옆 [링크 복사] (btnMyLinkCopy, Copy 함수) · 웹에는 없음
 #   · (개발자 버전) 미니 달력 galMyCal: 신청한 날을 상태 색으로, 누르면 그 신청 (tools/v3_redesign.py R9) · 웹에는 없음
 #   · (개발자 버전) 고른 신청의 투어 색 틀 recMyFrame (R12) · 웹에는 없음
+#   · (개발자 버전) 진행 중 목록은 방문일이 가까운 순 (App.Formulas MyShow, R13) · 웹에는 없음
 Screens:
   scrMy:
     Properties:

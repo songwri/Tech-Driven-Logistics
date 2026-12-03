@@ -916,3 +916,16 @@ _up = (rect('shCardAdmUp', P, X='=936', Y='=19', Width='=406', Height='=668', Fi
              Color='=cInk3', Visible='=CountRows(galUp.AllItems) = 0'))
 after(A, 'galAdmCal', _up, '예약: 오른쪽 다가오는 방문')
 log.append('R12 내 신청 투어 색 틀 · 카드 글자 · 신청 정보 칸 · 예약 다가오는 방문')
+
+# R13. 내 신청 '진행 중' 목록은 방문일이 가까운 순(지난 신청은 그대로 최근 신청 순)
+_old = 'MyShow = Filter(MyReqs, If(gMyTab = "past", Status in ["완료", "거절", "취소"] || VisitDate < Today(), !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()));'
+_ap = mfiles[yname('App')].decode('utf-8')
+_i = re.search(r'( *)' + re.escape(_old), _ap).group(1)
+edit('App', _old, '// [PA 전용] 진행 중 목록은 방문일이 가까운 순 · 웹에는 진행 중 · 지난 탭이 없음\n' + _i
+     + 'MyShow = If(gMyTab = "past", Filter(MyReqs, Status in ["완료", "거절", "취소"] || VisitDate < Today()), '
+       'SortByColumns(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()), "VisitDate", SortOrder.Ascending, "Slot", SortOrder.Ascending));',
+     why='내 신청 진행 중: 방문일 가까운 순')
+edit('scrMy', 'If(IsBlank(hit), First(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today())), hit)',
+     'If(IsBlank(hit), First(SortByColumns(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()), "VisitDate", SortOrder.Ascending, "Slot", SortOrder.Ascending)), hit)',
+     why='내 신청 처음 고른 건: 가장 가까운 방문')
+log.append('R13 내 신청 진행 중: 방문일 가까운 순')
