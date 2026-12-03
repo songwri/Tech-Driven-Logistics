@@ -523,7 +523,9 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 신청 완료 화면 '참석자에게 메일로 전달하기' (링크 주소를 보여 주지 않고 메일 작성창을 엶) | `scrDone` `btnCopy` | 웹에는 없음 |
 | (개발자 버전) 화면 인포그래픽: 달력 칸 예약 수 농도, 통계 이번 달 강조 · 월 평균선 · 상태 비율 띠 · 요일 × 오전/오후 분포, 예약 관리 대기 n일째 · 참석자 제출 막대, 내 신청 D-day · 제출 막대, 방명록 별점 분포 | `tools/v3_design.py` 11절 (`scrCalendar` recDay, `scrStats` · `App.Formulas` TrendHi · TrendAvg · Mix* · HeatRows, `scrAdmin` galAdm, `scrMy` galMy, `scrGuest` galGbDist) | 통계는 기간 × 지표 히트맵 표, 관리자 상세에 D-day. 나머지는 없음 |
 | (개발자 버전) 그림(SVG) 애니메이션: 통계 KPI 12개월 추이선, 신청 완료 체크 그려짐 | `tools/v3_design.py` 12절 (`App.Formulas` Spark0 · Spark1 · Spark3 · DoneCheckSvg, `scrStats` imgSpark*, `scrDone` imgDoneCheck) | 없음 (정지 아이콘) |
-| (개발자 버전) 예약 관리 + 달력 한 화면 (위: 작은 달력 · 그 날 예약 · 목록 · 요약과 승인, 아래 스크롤: 참석자 명단 · 메모), 메뉴 '예약' 하나, 큰 달력은 '큰 달력 ›' 링크 | `tools/v3_design.py` 13절 (`scrAdmin` conBodyAd · galAdmCal · galAdmDay, `App.Formulas` AdmMonthReqs · AdmMonthBlocks · AdmDayReqs) | 예약 관리 · 달력이 탭으로 나뉨 |
+| (개발자 버전) 예약 한 화면: 위 큰 달력(칸마다 시간 · 투어 · 업체 칩 3개 + 더보기 · 공휴일 · 막힘 · 대기 수), 아래 예약 요청 목록(달력 달 · 오늘 이후 · 전체 기간 + 달력에서 고른 날 하나), 상세 · 승인 · 참석자 · 메모는 오른쪽 서랍. 메뉴 '예약' 하나 | `tools/v3_redesign.py` R1 (`scrAdmin` galAdmCal · galAcChip · galAdm · btnSc* · recDrawer) | 관리자 페이지에서 예약 관리 · 달력이 탭으로 나뉨 |
+| (개발자 버전) 승인 · 거절 · 취소 창의 자주 쓰는 문구 단추(누르면 사유 칸에 문장이 들어감) | `tools/v3_redesign.py` R6 (`scrAdmin` galMailPick, 변수 gMailPick) | 없음 |
+| (개발자 버전) 방명록 관리에서 고른 글이 방명록 화면에 어떻게 보이는지 미리보기 | `tools/v3_redesign.py` R8 (`scrGuestAdmin` recGbPv · lblGbPv*) | 없음 |
 | (개발자 버전) 관리자 3개 센터: `TourAdmins` Site = center · lab · mtv (예전 main 은 메가+Lab 함께), 두 센터 이상 투어는 모두 승인해야 확정, `VisitRequests.ApproveLab`, 시화 관리자 권한만 켬 | `tools/v3_design.py` 14절, `tools/v3_mails.py` 끝 (흐름 A · B 알림 받는 사람), `6-dev-update/담당자-변경-가이드.md` | 메가+Lab 한 관리자 키(ADMIN_KEY)와 시화 키 |
 | (개발자 버전) 내 신청 참석자 입력 링크 [링크 복사] | `tools/v3_design.py` 17절 (`scrMy` btnMyLinkCopy) | 웹에는 내 신청 화면이 없음 |
 | (개발자 버전) 방문일이 지나도록 승인 안 된 대기 신청 자동 거절(메일 없음, 내 신청에 사유 표시) · 예약 목록에서 숨김 | `tools/v3_design.py` 23절 (`scrAdmin` OnVisible · galAdm) | 없음 (지난 대기 건이 그대로 남음) |

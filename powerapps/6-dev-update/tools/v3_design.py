@@ -1472,6 +1472,9 @@ for scr_, sf in (('scrAdmin', ''), ('scrCalendar', 'C')):
     mfiles[yname(scr_)] = _s.encode('utf-8')
     log.append(f'{scr_}: 일정 막기 창을 열 때 끝날 비움 ({_n0}곳)')
 
+# 25~. 목업 재설계 (12/3): v3_redesign.py
+exec(compile(open(os.path.join(_TOOLS, 'v3_redesign.py'), encoding='utf-8').read(), 'v3_redesign.py', 'exec'))
+
 # =====================================================================================================
 # 18. 글자 두 줄 잘림 정리 (12/3, 맨 마지막에 전 화면 한 번에)
 #   한 줄 높이 칸(높이 < 두 줄)인 글자는 Wrap 끔 → 반쪽 두 줄 대신 한 줄로 보임
