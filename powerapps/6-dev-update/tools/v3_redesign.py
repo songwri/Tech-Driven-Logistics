@@ -929,3 +929,22 @@ edit('scrMy', 'If(IsBlank(hit), First(Filter(MyReqs, !(Status in ["완료", "거
      'If(IsBlank(hit), First(SortByColumns(Filter(MyReqs, !(Status in ["완료", "거절", "취소"]) && VisitDate >= Today()), "VisitDate", SortOrder.Ascending, "Slot", SortOrder.Ascending)), hit)',
      why='내 신청 처음 고른 건: 가장 가까운 방문')
 log.append('R13 내 신청 진행 중: 방문일 가까운 순')
+
+# R14. 다가오는 방문 '대기' 줄마다 [승인] → 그 건의 승인 메일 미리보기(서랍의 승인과 같은 길: 센터별 승인 · 메일 그대로)
+A = 'scrAdmin'
+_av = get_prop(A, 'btnApprove', 'Visible')
+assert _av.startswith('=(!IsBlank(gSel)) && '), _av[:40]
+_av = '=' + _av[len('=(!IsBlank(gSel)) && '):].replace('gSel.', 'ThisItem.')
+_ao = get_prop(A, 'btnApprove', 'OnSelect')
+assert _ao == '=If(!locWorking, Reset(txtMailMsg); Set(gMailPick, ""); Set(gMailMode, "승인"))', _ao
+after(A, 'lblUpDday',
+      btn('btnUpApprove', P + 6, '="승인"', fill='=cGreen', color='=cWhite', X='=Parent.TemplateWidth - 66', Y='=29', Width='=58', Height='=22', Size='=11',
+          DisplayMode='=If(locWorking, DisplayMode.Disabled, DisplayMode.Edit)', Visible=_av,
+          OnSelect='=If(!locWorking, Set(gSel, ThisItem); Set(gAdmDay, ThisItem.DateKey); Set(gAdmMI, Year(ThisItem.VisitDate) * 12 + Month(ThisItem.VisitDate) - 1); '
+                   'Reset(txtMailMsg); Set(gMailPick, ""); Set(gMailMode, "승인"))  // [PA 전용] 다가오는 방문 대기 건 바로 승인(메일 미리보기) · 웹에는 없음'),
+      '다가오는 방문: 대기 건 바로 승인')
+geo(A, 'lblUpTour', w='=Parent.TemplateWidth - 190')
+# 대기가 있으면 단추를 빨강 글자로 눈에 띄게
+put_prop(A, 'btnUpWait', 'Color', '=If(gUpMode = "wait", cWhite, If(CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "대기")) > 0, cPrimary, cInk))', '대기 있으면 빨강')
+put_prop(A, 'btnUpWait', 'BorderColor', '=If(gUpMode = "wait", cInk, If(CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "대기")) > 0, cPrimary, cLine))', '대기 있으면 빨강 테두리')
+log.append('R14 다가오는 방문 대기 건 바로 승인')
