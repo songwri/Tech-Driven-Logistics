@@ -1369,6 +1369,110 @@ mfiles[_n] = _s.encode('utf-8')
 log.append('scrAdmin: 방문일 지난 대기 신청 자동 거절 · 예약 목록에서 숨김')
 
 # =====================================================================================================
+# 24. 공휴일 20년치 자동 · 일정 막기 기간 지정 (12/3)
+#   공휴일: 웹 src/lib/holidays.ts 규칙(양력 고정일 · 음력 설 · 추석 · 부처님오신날 · 대체공휴일 · 선거일)으로 2026~2045 를 미리 계산해
+#     templates/holidays_kr_2026_2045.json → App.Formulas Holidays(Value 날짜 · Name 이름), HolidayKeys = Holidays. 신청 달력 · 관리자 달력 · 막기 창에서 자동으로 닫힘
+#     임시공휴일 · 새 선거일처럼 규칙으로 알 수 없는 날은 일정 막기(기간)로 막음
+#   일정 막기: 시작일 → 끝날 순서로 눌러 기간 지정(최대 92일). 그 안의 운영일(월 · 수 · 금, 공휴일 · 지난 날 제외)마다 막힘 한 줄씩 저장
+# =====================================================================================================
+_hol = json.load(open(os.path.join(_TOOLS, 'templates', 'holidays_kr_2026_2045.json'), encoding='utf-8'))
+_a = mfiles[yname('App')].decode('utf-8')
+_m = re.search(r'\n( *)HolidayKeys = \[[^\]]*\];', _a)
+assert _m, 'HolidayKeys 못 찾음'
+_i = _m.group(1)
+_rows = (',\n' + _i + '    ').join('{Value: "%s", Name: "%s"}' % (k, n) for k, n in _hol)
+_a = _a.replace(_m.group(0), '\n' + _i + '// 2026~2045 공휴일 (웹 holidays.ts 규칙으로 미리 계산 · tools/templates/holidays_kr_2026_2045.json). 임시공휴일 · 새 선거일은 일정 막기로\n'
+                + _i + 'Holidays = Table(\n' + _i + '    ' + _rows + '\n' + _i + ');\n' + _i + 'HolidayKeys = Holidays;', 1)
+_a = _a.replace('BlockDays = ForAll(', 'BlockDays = ForAll(', 1)
+_old = '{D: D, InMonth: Month(D) = Month(gBlockMonth), Ok: D >= Today() && Weekday(D, StartOfWeek.Monday) in [1, 3, 5]}'
+assert _a.count(_old) == 1
+_a = _a.replace(_old, '{D: D, InMonth: Month(D) = Month(gBlockMonth), Hol: Text(D, "yyyy-mm-dd") in HolidayKeys.Value, '
+                'Ok: D >= Today() && Weekday(D, StartOfWeek.Monday) in [1, 3, 5] && !(Text(D, "yyyy-mm-dd") in HolidayKeys.Value)}', 1)
+mfiles[yname('App')] = _a.encode('utf-8')
+log.append(f'App: 공휴일 {len(_hol)}일(2026~2045) Holidays 표 · 막기 달력에서 공휴일 닫음')
+
+# 예약 화면 작은 달력: 공휴일 칸에 '휴일' 표시 + 마우스 올리면 이름
+_s = mfiles[yname('scrAdmin')].decode('utf-8')
+assert _s.count('{D: D, Key: K, Out:') == 1
+_s = _s.replace('{D: D, Key: K, Out:', '{D: D, Key: K, Hol: LookUp(Holidays, Value = K).Name, Out:', 1)
+mfiles[yname('scrAdmin')] = _s.encode('utf-8')
+set_prop('scrAdmin', 'lblAcBlk', 'Text', '=If(!IsBlank(ThisItem.Hol), "휴일", "막힘")', '작은 달력: 공휴일 표시')
+set_prop('scrAdmin', 'lblAcBlk', 'Visible', '=(ThisItem.Blk > 0 || !IsBlank(ThisItem.Hol)) && !ThisItem.Out', '작은 달력: 공휴일 표시')
+put_prop('scrAdmin', 'lblAcBlk', 'Color', '=If(!IsBlank(ThisItem.Hol), cRed, cGray)', '휴일 글자 빨강')
+put_prop('scrAdmin', 'lblAcBlk', 'Fill', '=If(!IsBlank(ThisItem.Hol), cRedBg, cGrayBg)', '휴일 바탕')
+set_prop('scrAdmin', 'recAc', 'Tooltip', '=If(!IsBlank(ThisItem.Hol), ThisItem.Hol & " (공휴일)", If(ThisItem.N + ThisItem.Blk = 0, "", "예약 " & ThisItem.N & "건 · 대기 " & ThisItem.Wait & "건" & If(ThisItem.Blk > 0, " · 일정 막힘", "")))',
+         '작은 달력: 공휴일 이름')
+
+# 일정 막기: 기간
+RANGE_PICK = '=If(ThisItem.Ok, If(IsBlank(gBlockEnd) && ThisItem.D > gBlockDate, Set(gBlockEnd, ThisItem.D), Set(gBlockDate, ThisItem.D); Set(gBlockEnd, Blank())); Set(gBlockErr, ""))'
+SELD = '(ThisItem.D = gBlockDate || ThisItem.D = gBlockEnd)'
+INR = '(!IsBlank(gBlockEnd) && ThisItem.D > gBlockDate && ThisItem.D < gBlockEnd)'
+DW = 'Mid("일월화수목금토", Max(1, Weekday({d}, StartOfWeek.Sunday)), 1)'
+for scr_, sf in (('scrAdmin', ''), ('scrCalendar', 'C')):
+    set_prop(scr_, 'galBlkCal' + sf, 'OnSelect', RANGE_PICK, '막기 달력: 기간 고르기')
+    set_prop(scr_, 'recBlkCell' + sf, 'Fill', f'=If({SELD}, cPrimary, If({INR}, If(ThisItem.Ok, cRedBg, cSoft), If(ThisItem.Ok, cSurface, Color.Transparent)))', '막기 달력: 기간 칠하기')
+    set_prop(scr_, 'recBlkCell' + sf, 'BorderColor', f'=If({SELD} || {INR}, cPrimary, If(ThisItem.Ok, cLine, Color.Transparent))', '막기 달력: 기간 테두리')
+    set_prop(scr_, 'lblBlkCellDay' + sf, 'Color', f'=If({SELD}, cWhite, If(ThisItem.Hol && ThisItem.InMonth, cRed, If(ThisItem.Ok, cInk, If(ThisItem.InMonth, cInk3, cBarDim))))', '막기 달력: 공휴일 빨강')
+    set_prop(scr_, 'lblBlkCellDay' + sf, 'FontWeight', f'=If({SELD}, FontWeight.Semibold, FontWeight.Normal)', '막기 달력: 고른 날 굵게')
+    set_prop(scr_, 'lblBlkPicked' + sf, 'Text',
+             '=If(IsBlank(gBlockEnd), "선택한 날짜  " & Text(gBlockDate, "mm/dd") & " (" & ' + DW.format(d='gBlockDate') + ' & ")  · 끝날을 누르면 기간", '
+             '"기간  " & Text(gBlockDate, "mm/dd") & " (" & ' + DW.format(d='gBlockDate') + ' & ") ~ " & Text(gBlockEnd, "mm/dd") & " (" & ' + DW.format(d='gBlockEnd') + ' & ")  · 운영일 " & '
+             'CountRows(Filter(ForAll(Sequence(DateDiff(gBlockDate, gBlockEnd, TimeUnit.Days) + 1, 0) As i, {D: DateAdd(gBlockDate, i.Value, TimeUnit.Days)}), D >= Today() && Weekday(D, StartOfWeek.Monday) in [1, 3, 5] && !(Text(D, "yyyy-mm-dd") in HolidayKeys.Value))) & "일")',
+             '막기: 고른 기간 · 운영일 수')
+    set_prop(scr_, 'lblBlkHint' + sf, 'Text', '="휴무 · 행사로 투어를 못 받는 날을 막습니다. 시작일과 끝날을 차례로 누르면 기간으로 막힙니다."', '막기 안내')
+    put_prop(scr_, 'lblBlkRule' + sf, 'Text', '="월 · 수 · 금 운영일만 막힘 · 공휴일은 자동으로 닫혀 있음"', '막기 규칙 안내')
+    # 저장
+    _o = get_prop(scr_, 'btnBlkSave' + sf, 'OnSelect')
+    _ok = re.search(r'IsEmpty\(Errors\(TourBusy\)\),\n(.*?)\n *Notify\("일정을 막았습니다\.", NotificationType\.Success\),', _o, re.S)
+    assert _ok, scr_
+    okl = '; '.join(l.strip().rstrip(';') for l in _ok.group(1).split('\n') if l.strip())
+    rsn = f'txtBlkReason{sf}'
+    new = ('=With(\n'
+           '    {\n'
+           '        days: Filter(ForAll(Sequence(Max(0, DateDiff(gBlockDate, Coalesce(gBlockEnd, gBlockDate), TimeUnit.Days)) + 1, 0) As i, {D: DateAdd(gBlockDate, i.Value, TimeUnit.Days)}), D >= Today() && Weekday(D, StartOfWeek.Monday) in [1, 3, 5] && !(Text(D, "yyyy-mm-dd") in HolidayKeys.Value)),\n'
+           '        span: DateDiff(gBlockDate, Coalesce(gBlockEnd, gBlockDate), TimeUnit.Days),\n'
+           '        f: Switch(gBlockTime, "오전", 0, "오후", 720, 0),\n'
+           '        t: Switch(gBlockTime, "오전", 720, 1440),\n'
+           '        c: gBlockTarget = "메가와이즈" || gBlockTarget = "센터 · Lab",\n'
+           '        l: gBlockTarget = "TDL Lab" || gBlockTarget = "센터 · Lab",\n'
+           '        m: gBlockTarget = "시화MTV"\n'
+           '    },\n'
+           '    If(\n'
+           '        span > 92,\n'
+           '        Set(gBlockErr, "기간은 92일까지 한 번에 막을 수 있습니다."),\n'
+           '        IsEmpty(days),\n'
+           '        Set(gBlockErr, "고른 기간에 막을 운영일(월 · 수 · 금, 공휴일 제외, 오늘 이후)이 없습니다."),\n'
+           '        With(\n'
+           '            {hit: Filter(ForAll(days As x, {k: Text(x.D, "yyyy-mm-dd"), n: CountRows(Filter(Filter(TourBusy, DateKey = Text(x.D, "yyyy-mm-dd"), Kind = "예약"), (c && CFrom < t && f < CTo) || (l && LFrom < t && f < LTo) || (m && MFrom < t && f < MTo)))}), n > 0)},\n'
+           '            If(\n'
+           '                !IsEmpty(hit),\n'
+           '                Set(gBlockErr, "승인된 예약과 겹치는 날이 있습니다: " & Concat(hit, Mid(k, 6, 5), ", ") & ". 예약을 먼저 처리해 주세요."),\n'
+           '                ForAll(\n'
+           '                    days As x,\n'
+           '                    Patch(TourBusy, Defaults(TourBusy), {Title: "BLK-" & Text(Now(), "yymmddhhmmss") & "-" & Text(x.D, "mmdd"), DateKey: Text(x.D, "yyyy-mm-dd"), MonthKey: Text(x.D, "yyyy-mm"), '
+           'CFrom: If(c, f, -1), CTo: If(c, t, -1), LFrom: If(l, f, -1), LTo: If(l, t, -1), MFrom: If(m, f, -1), MTo: If(m, t, -1), Kind: "막힘", '
+           f'Reason: If(IsBlank(Trim({rsn}.Text)), "-", Trim({rsn}.Text))}})\n'
+           '                );\n'
+           '                If(\n'
+           '                    IsEmpty(Errors(TourBusy)),\n'
+           f'                    {okl};\n'
+           '                    Notify(If(CountRows(days) > 1, CountRows(days) & "일을 막았습니다.", "일정을 막았습니다."), NotificationType.Success),\n'
+           '                    Set(gBlockErr, "저장하지 못했습니다. TourBusy 목록 편집 권한을 확인해 주세요.")\n'
+           '                )\n'
+           '            )\n'
+           '        )\n'
+           '    )\n'
+           ')')
+    set_prop(scr_, 'btnBlkSave' + sf, 'OnSelect', new, '막기 저장: 기간 안 운영일마다')
+    # 창을 열 때 끝날 비움
+    _s = mfiles[yname(scr_)].decode('utf-8')
+    _n0 = _s.count('Set(gBlockDate, If(') + _s.count('=Set(gBlockDate, DateValue(gCalDay));')
+    _s = _s.replace('Set(gBlockDate, If(', 'Set(gBlockEnd, Blank()); Set(gBlockDate, If(').replace('=Set(gBlockDate, DateValue(gCalDay));', '=Set(gBlockEnd, Blank()); Set(gBlockDate, DateValue(gCalDay));')
+    assert _n0 >= 1, scr_
+    mfiles[yname(scr_)] = _s.encode('utf-8')
+    log.append(f'{scr_}: 일정 막기 창을 열 때 끝날 비움 ({_n0}곳)')
+
+# =====================================================================================================
 # 18. 글자 두 줄 잘림 정리 (12/3, 맨 마지막에 전 화면 한 번에)
 #   한 줄 높이 칸(높이 < 두 줄)인 글자는 Wrap 끔 → 반쪽 두 줄 대신 한 줄로 보임
 #   고정 문구는 웹 실행기 글꼴(Segoe UI + 맑은 고딕, 크기 x 4/3 px) 기준 폭을 어림해
