@@ -525,7 +525,11 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 그림(SVG) 애니메이션: 통계 KPI 12개월 추이선, 신청 완료 체크 그려짐 | `tools/v3_design.py` 12절 (`App.Formulas` Spark0 · Spark1 · Spark3 · DoneCheckSvg, `scrStats` imgSpark*, `scrDone` imgDoneCheck) | 없음 (정지 아이콘) |
 | (개발자 버전) 예약 한 화면: 위 큰 달력(칸마다 시간 · 투어 · 업체 칩 3개 + 더보기 · 공휴일 · 막힘 · 대기 수), 아래 예약 요청 목록(달력 달 · 오늘 이후 · 전체 기간 + 달력에서 고른 날 하나), 상세 · 승인 · 참석자 · 메모는 오른쪽 서랍. 메뉴 '예약' 하나 | `tools/v3_redesign.py` R1 (`scrAdmin` galAdmCal · galAcChip · galAdm · btnSc* · recDrawer) | 관리자 페이지에서 예약 관리 · 달력이 탭으로 나뉨 |
 | (개발자 버전) 승인 · 거절 · 취소 창의 자주 쓰는 문구 단추(누르면 사유 칸에 문장이 들어감) | `tools/v3_redesign.py` R6 (`scrAdmin` galMailPick, 변수 gMailPick) | 없음 |
-| (개발자 버전) 방명록 관리에서 고른 글이 방명록 화면에 어떻게 보이는지 미리보기 | `tools/v3_redesign.py` R8 (`scrGuestAdmin` recGbPv · lblGbPv*) | 없음 |
+| (개발자 버전) 신청 화면 참석자 이메일 안내(고객 방문은 방문객만 · 신청자 본인 제외, 내부 방문은 본인도 가면 포함) · 완료 화면에서 메일 받은 수가 예상 인원보다 적으면 남은 인원 알림 + [나머지 분께 메일로 전달하기] | `tools/v3_redesign.py` R9 (`scrBook` lblAttMailHint, `scrDone` lblDoneLinkCap · btnCopy) | 웹에는 참석자 이메일 칸이 없음 |
+| (개발자 버전) 고객 유형을 고르면 방문 목적을 미리 고름(기존 → 기존 고객사 Lock-in, 신규 · 파트너 소개 → 신규 영업, 투어 · 교육 · 기타를 고른 뒤엔 그대로) | `tools/v3_redesign.py` R9 (`scrBook` btnClientOld · btnClientNew · btnClientPartner) | 없음 (각각 고름) |
+| (개발자 버전) 투어 언어 '기타' + 언어 이름 칸(일본어 등), 저장은 적은 이름 그대로 | `tools/v3_redesign.py` R9 (`scrBook` btnLangEtc · txtLangEtc) | 한국어 · 영어 · 중국어만 |
+| (개발자 버전) 내 신청 미니 달력(신청한 날을 상태 색으로, 누르면 그 신청을 위에 보임) | `tools/v3_redesign.py` R9 (`scrMy` galMyCal, 변수 gMyCalM) | 없음 |
+| (개발자 버전) 예약 서랍이 열리면 큰 달력을 서랍 왼쪽까지로 좁힘(금 · 토가 가려지지 않게) | `tools/v3_redesign.py` R9 (`scrAdmin` galAdmCal Width) | 없음 |
 | (개발자 버전) 관리자 3개 센터: `TourAdmins` Site = center · lab · mtv (예전 main 은 메가+Lab 함께), 두 센터 이상 투어는 모두 승인해야 확정, `VisitRequests.ApproveLab`, 시화 관리자 권한만 켬 | `tools/v3_design.py` 14절, `tools/v3_mails.py` 끝 (흐름 A · B 알림 받는 사람), `6-dev-update/담당자-변경-가이드.md` | 메가+Lab 한 관리자 키(ADMIN_KEY)와 시화 키 |
 | (개발자 버전) 내 신청 참석자 입력 링크 [링크 복사] | `tools/v3_design.py` 17절 (`scrMy` btnMyLinkCopy) | 웹에는 내 신청 화면이 없음 |
 | (개발자 버전) 방문일이 지나도록 승인 안 된 대기 신청 자동 거절(메일 없음, 내 신청에 사유 표시) · 예약 목록에서 숨김 | `tools/v3_design.py` 23절 (`scrAdmin` OnVisible · galAdm) | 없음 (지난 대기 건이 그대로 남음) |

@@ -11,6 +11,7 @@
 # ── [PA 전용] ──
 #   · conBodyDn: 본문만 스크롤
 #   · (개발자 버전) 접수 체크 표시가 그려지며 나타나는 그림 · 웹은 정지 아이콘
+#   · (개발자 버전) 메일 받은 참석자가 예상 인원보다 적으면 남은 인원 알림 + 나머지 분께 전달 (lblDoneLinkCap · btnCopy, R9) · 웹에는 없음
 Screens:
   scrDone:
     Properties:
