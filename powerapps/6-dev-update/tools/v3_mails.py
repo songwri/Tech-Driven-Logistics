@@ -195,3 +195,25 @@ OLD_B = "@equals(item()?['field_1'], 'main')"
 assert tB2.count(OLD_B) == 1, '흐름 B 관리자 조건을 찾지 못함'
 save(nB2, json.loads(tB2.replace(OLD_B, "@or(equals(item()?['field_1'], 'main'), equals(item()?['field_1'], 'center'), equals(item()?['field_1'], 'lab'))")))
 log.append('흐름 B: 알림 받는 관리자에 center · lab 추가')
+
+# 직무 수집 제거 (12/2): 흐름 B 가 Forms 직무 답을 VisitAttendees.Jobs(field_6) 에 넣던 칸 삭제
+nB3, dB3 = flow('TDLAttendeeCollect')
+_cnt = [0]
+
+
+def _drop_jobs(o):
+    if isinstance(o, dict):
+        if 'item/field_6' in o and 'string(' in str(o['item/field_6']):
+            del o['item/field_6']
+            _cnt[0] += 1
+        for v_ in o.values():
+            _drop_jobs(v_)
+    elif isinstance(o, list):
+        for v_ in o:
+            _drop_jobs(v_)
+
+
+_drop_jobs(dB3)
+assert _cnt[0] == 1, f'흐름 B 직무 칸 {_cnt[0]}곳'
+save(nB3, dB3)
+log.append('흐름 B: 직무(Jobs) 채우기 삭제')

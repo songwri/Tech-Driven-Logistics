@@ -12,6 +12,7 @@
 # ── [PA 전용] ──
 #   · conBodyMy: 본문만 스크롤
 #   · (개발자 버전) 목록에 D-day · 참석자 제출 진행 막대 · 웹에는 없음
+#   · (개발자 버전) 참석자 입력 링크 옆 [링크 복사] (btnMyLinkCopy, Copy 함수) · 웹에는 없음
 Screens:
   scrMy:
     Properties:

@@ -1094,3 +1094,242 @@ set_prop(A, 'ar8V', 'Text', f'=Concat(Filter(Table({{n: "메가와이즈", s: gS
          '{n: "시화MTV", s: gSel.ApproveMtv, on: gSel.ForMtv = "Y"}), on), n & " " & s, " · ")', '센터별 승인 상태')
 for c_ in ('arK9', 'arV9'):
     put_prop(A, c_, 'Y', f'=308 + If({MULTI}, 26, 0)', f'{c_} 위치')
+
+# =====================================================================================================
+# 15. 직무 수집 · 통계 제거 (12/2 웹과 맞춤, 다른 세션 커밋 f4567ce 를 개발자 버전에 반영)
+#   통계 '참석자 직무' 카드 삭제 → 담당(실) · 투어 언어 카드를 넓힘, colStatJobs · JobOptions 삭제. 흐름 B 는 v3_mails.py 끝
+# =====================================================================================================
+T = 'scrStats'
+for c_ in ('cardW3', 'lblW3H', 'lblW3Sub', 'galJob'):
+    delete(T, c_, f'직무 카드 {c_} 삭제')
+_t = mfiles[yname(T)].decode('utf-8')
+_m = re.search(r';\n *ClearCollect\(colStatJobs, [^\n]*\)\n', _t)
+edit(T, _m.group(0), '\n', why='통계 읽기: 참석자 직무 읽기 삭제')
+_a = mfiles[yname('App')].decode('utf-8')
+for pat in (r'\n *JobOptions = [^\n]*;', r'\n *ClearCollect\(colStatJobs, FirstN\(VisitAttendees, 0\)\);'):
+    _m = re.search(pat, _a)
+    edit('App', _m.group(0), '', why='App: 직무 정의 삭제')
+for i, x0 in ((1, 0), (2, 665)):
+    geo(T, f'cardW{i}', x=x0, w=653)
+    geo(T, f'lblW{i}H', x=x0 + 20)
+    geo(T, f'lblW{i}Sub', x=x0 + 20, w=613)
+geo(T, 'lblInterp', x=685, w=613)
+for g_, x0 in (('galDiv', 20), ('galLang', 685)):
+    geo(T, g_, x=x0, w=613)
+    b_ = get_prop(T, f'{g_}Bar', 'Width')
+    set_prop(T, f'{g_}Bar', 'Width', b_.replace('* 181', '* 403'), f'{g_} 막대 길이')
+    geo(T, f'{g_}Val', x=529)
+
+# =====================================================================================================
+# 16. 방문 신청 3단계 → 2단계 (12/3): ① 일정 선택 ② 정보 입력 · 신청. 확인 단계(요약 카드 · Forms 안내 카드) 삭제
+#   요약은 아래 고정 줄(ftSummary)이 계속 보여 줌. 참석자 이메일 칸은 담당자 카드 아래로
+#   담당자 칸 6개를 3열 2줄로 줄여 자리를 만듦
+# =====================================================================================================
+B = 'scrBook'
+for c_ in (['shCardSum', 'cardSum', 'lblSumH', 'lblSumHint', 'shCardForms', 'cardForms', 'lblFormsH', 'lblAttWhy', 'lblAttNote', 'stepNo3', 'stepTx3', 'lineStep2']
+           + [f'sum{k}{s}' for k in ('0', '1', '2', '2b', '3', '4', '5', '6', '7', '8', '9') for s in 'KV'] + [f'lineSum{k}' for k in ('0', '1', '2', '2b', '3', '4', '5', '6', '7', '8', '9')]
+           + [f'numF{i}' for i in (1, 2, 3)] + [f'lblF{i}' for i in (1, 2, 3)]):
+    delete(B, c_, f'신청 확인 단계 {c_} 삭제')
+# 다음 / 신청하기
+_t = get_prop(B, 'btnNext', 'OnSelect')
+_old = re.search(r'If\(\n( *)gStep = 1,\n *Set\(gStep, 2\),\n *gStep = 2,\n( *Set\(gIndustryTxt.*\n *Set\(gPurposeTxt.*\n) *Set\(gStep, 3\),\n', _t)
+assert _old, 'btnNext 단계 분기 못 찾음'
+_new = f'If(\n{_old.group(1)}gStep = 1,\n{_old.group(1)}Set(gStep, 2),\n' + _old.group(2)
+set_prop(B, 'btnNext', 'OnSelect', _t.replace(_old.group(0), _new, 1), '[신청하기] 2단계에서 바로 저장')
+_d = get_prop(B, 'btnNext', 'DisplayMode')
+assert _d.count(', 3, !gSaving, false)') == 1
+set_prop(B, 'btnNext', 'DisplayMode', _d.replace(') && (!chkInterp.Value || Len(Trim(txtInterpLang.Text)) > 0), 3, !gSaving, false)',
+                                                  ') && (!chkInterp.Value || Len(Trim(txtInterpLang.Text)) > 0) && !gSaving, false)'), '[신청하기] 활성 조건 2단계로')
+set_prop(B, 'btnNext', 'Text', '=If(gStep = 2, If(gSaving, "신청 중…", "신청하기"), "다음")', '[다음] 글자')
+set_prop(B, 'lblErr', 'Visible', '=gStep = 2 && (gSaveErr)', '저장 실패 안내 2단계')
+# 단계 표시: 오른쪽 끝에 맞춘 두 칸
+geo(B, 'stepNo1', x=1052); geo(B, 'stepTx1', x=1082, w=96)
+set_prop(B, 'stepTx1', 'Text', '="일정 선택"', '단계 1 이름')
+geo(B, 'lineStep1', x=1184, w=20)
+geo(B, 'stepNo2', x=1214); geo(B, 'stepTx2', x=1244, w=98)
+set_prop(B, 'stepTx2', 'Text', '="정보 입력"', '단계 2 이름')
+geo(B, 'recWarn', w=880); geo(B, 'lblWarn', w=860)
+# 담당자 6칸 → 3열 2줄 (X 44 · 252 · 460, 너비 196)
+for (lab, inp, col, row) in (('lblHostName', 'txtHostName', 0, 0), ('lblHostTitle', 'txtHostTitle', 1, 0), ('lblHostPhone', 'txtHostPhone', 2, 0),
+                             ('lblHostDivision', 'ddHostDivision', 0, 1), ('lblHostOrg', 'txtHostOrg', 1, 1), ('lblHostEmail', 'txtHostEmail', 2, 1)):
+    x_ = 44 + col * 208
+    ox = get_int(B, lab, 'X'); rx = get_int(B, lab + 'Req', 'X')
+    geo(B, lab, x=x_, y=176 + row * 68, w=196)
+    geo(B, lab + 'Req', x=x_ + rx - ox, y=176 + row * 68)
+    geo(B, inp, x=x_, y=196 + row * 68, w=196 if inp != 'ddHostDivision' else '=If(Self.Selected.Value = "기타", 92, 196)')
+geo(B, 'txtHostDivOther', x=140, y=264, w=100)
+geo(B, 'lineHost', y=324); geo(B, 'lblOrgH', y=340)
+for c_ in ('lblCategory', 'lblCategoryReq', 'lblClientType', 'lblClientTypeReq'):
+    geo(B, c_, y=376)
+for c_ in ('btnCatInternal', 'btnCatExternal', 'btnClientOld', 'btnClientNew', 'btnClientPartner'):
+    geo(B, c_, y=398)
+for c_ in ('lblCompany', 'lblCompanyReq', 'lblPartner', 'lblPartnerReq', 'lblPartnerRest'):
+    geo(B, c_, y=450)
+for c_ in ('txtCompany', 'txtPartner'):
+    geo(B, c_, y=470)
+for c_, a_, b_ in (('lblHeadcount', 524, 450), ('lblHeadcountReq', 524, 450), ('txtHeadcount', 544, 470), ('lblHeadHint', 554, 480), ('lblHeadErr', 554, 480)):
+    geo(B, c_, y=f'=If(gCategory = "external", {a_}, {b_})')
+for c_, t_ in (('btnClientOld', '기존'), ('btnClientNew', '신규'), ('btnClientPartner', '파트너 소개')):
+    set_prop(B, c_, 'Text', f'="{t_}"', f'고객 유형 단추 짧게 ({t_}) · 위 제목이 고객 유형')
+# 참석자 이메일: 담당자 카드 맨 아래
+geo(B, 'lineConsent', x=44, y=604, w=612)
+geo(B, 'lblAttMail', x=44, y=614, w=184, h=20)
+geo(B, 'lblAttMailHint', x=236, y=616, w=420, h=18)
+set_prop(B, 'lblAttMailHint', 'Text', '="적으면 참석자에게 입력 링크가 바로 갑니다 · 여러 명은 ; 로 구분"', '참석자 이메일 안내 한 줄')
+geo(B, 'txtAttMail', x=44, y=638, w=612, h=36)
+put_prop(B, 'txtAttMail', 'Mode', '=TextMode.SingleLine', '참석자 이메일 한 줄 입력')
+for c_ in ('lineConsent', 'lblAttMail', 'lblAttMailHint', 'txtAttMail'):
+    set_prop(B, c_, 'Visible', '=gStep = 2', f'{c_} 2단계에 표시')
+
+# =====================================================================================================
+# 17. 내 신청 [링크 복사] · 통계 월 평균 글자 강조 (12/3)
+# =====================================================================================================
+geo('scrMy', 'txtMyLink', w=436)
+clone('scrMy', 'btnMyCopy', 'btnMyLinkCopy', 'txtMyLink',
+      {'Text': '="링크 복사"', 'X': '=1058',
+       'OnSelect': '=Copy(galMy.Selected.FormsLink); Notify("참석자 입력 링크를 복사했습니다. 메일이나 메신저에 붙여 넣어 전달하세요.", NotificationType.Success)  // [PA 전용] 링크 복사 단추 · 웹에는 없음'},
+      '내 신청: [링크 복사] 단추')
+for k_, v_ in (('Fill', '=cSurface'), ('BorderColor', '=cPrimary'), ('BorderThickness', '=1'), ('Color', '=cPrimary'), ('FontWeight', '=FontWeight.Bold'),
+               ('Align', '=Align.Center'), ('Size', '=11'), ('X', '=716'), ('Width', '=124'), ('Height', '=20'), ('PaddingLeft', '=6'), ('PaddingRight', '=6')):
+    put_prop('scrStats', 'lblTrAvg', k_, v_, f'통계 월 평균 글자 {k_}')
+put_prop('scrStats', 'lblTrAvg', 'Y', f'={AVG_Y} - 10', '월 평균 글자를 선 가운데에')
+put_prop('scrStats', 'lineTrAvg', 'Fill', '=cInk', '월 평균선 진하게 (빨간 막대 위에서도 보이게)')
+
+# 예약 화면: 메일 안내를 [고객 구분] 옆이 아니라 단추 줄 아래 한 줄로 · 새로고침 단추 넓힘
+geo('scrAdmin', 'lblAdmMailHint', y=480, w=398, h=20)
+geo('scrAdmin', 'btnAdmRefresh', x=760, w=100)
+
+# =====================================================================================================
+# 18. 글자 두 줄 잘림 정리 (12/3, 맨 마지막에 전 화면 한 번에)
+#   한 줄 높이 칸(높이 < 두 줄)인 글자는 Wrap 끔 → 반쪽 두 줄 대신 한 줄로 보임
+#   고정 문구는 웹 실행기 글꼴(Segoe UI + 맑은 고딕, 크기 x 4/3 px) 기준 폭을 어림해
+#   ① 오른쪽 이웃과 안 겹치면 넓힘 ② 아니면 글자 크기를 1씩 줄임(10까지) ③ 두 줄 칸은 줄 수가 들어가게 크기 · 높이 맞춤
+# =====================================================================================================
+import unicodedata as _ud
+import math
+
+
+def _tw(s, size):
+    px = size * 4 / 3
+    w = 0
+    for ch in s:
+        if '가' <= ch <= '힣' or _ud.east_asian_width(ch) in 'WF':
+            w += px * 0.98
+        elif ch == ' ':
+            w += px * 0.28
+        elif ch in '·.,:;|/()[]-*~':
+            w += px * 0.34
+        elif ch.isupper() or ch.isdigit():
+            w += px * 0.62
+        else:
+            w += px * 0.54
+    return w
+
+
+def _num(p, k, d):
+    v = str(p.get(k, f'={d}')).strip()
+    m = re.fullmatch(r'=\s*(-?\d+(?:\.\d+)?)', v)
+    return float(m.group(1)) if m else None
+
+
+WRAP_N = [0, 0, 0, 0]
+for _scr in [n for n in ALL_SCR]:
+    _y = yaml.safe_load(mfiles[yname(_scr)].decode('utf-8'))['Screens'][_scr]
+
+    def _walk(ch):
+        sib = []
+        for d in ch or []:
+            (n_, v_), = d.items()
+            sib.append((n_, v_))
+        boxes = []
+        for n_, v_ in sib:
+            p = v_.get('Properties', {})
+            k = v_['Control'].split('@')[0].split('/')[-1]
+            x, y, w, h = (_num(p, a, None) for a in ('X', 'Y', 'Width', 'Height'))
+            if None not in (x, y, w, h) and k not in ('Rectangle', 'GroupContainer', 'Gallery', 'Image') and 'false' not in str(p.get('Visible', '')):
+                boxes.append((n_, x, y, w, h))
+        for n_, v_ in sib:
+            p = v_.get('Properties', {})
+            k = v_['Control'].split('@')[0].split('/')[-1]
+            if k == 'Label':
+                _fix(n_, p, boxes)
+            elif k == 'Button':
+                _fixb(n_, p, boxes)
+            _walk(v_.get('Children'))
+
+    def _fix(n_, p, boxes):
+        size = _num(p, 'Size', 13)
+        x, y, w, h = (_num(p, a, None) for a in ('X', 'Y', 'Width', 'Height'))
+        if size is None or h is None:
+            return
+        ph = (_num(p, 'PaddingLeft', 5) or 0) + (_num(p, 'PaddingRight', 5) or 0)
+        pv = (_num(p, 'PaddingTop', 5) or 0) + (_num(p, 'PaddingBottom', 5) or 0)
+        lh = lambda s: s * 4 / 3 * 1.3
+        single = (h - pv) < 2 * lh(size) * 0.95
+        m = re.fullmatch(r'="([^"]*)"', str(p.get('Text', '')).strip())
+        txt = m.group(1) if m else None
+        if 'false' in str(p.get('Wrap', '')):
+            single = True
+        if single:
+            if 'false' not in str(p.get('Wrap', '')):
+                put_prop(_scr, n_, 'Wrap', '=false', f'{n_} 한 줄 고정')
+                WRAP_N[0] += 1
+            if txt and w and x is not None and _tw(txt, size) + ph > w - 1:
+                need = math.ceil(_tw(txt, size) + ph + 4)
+                right = min([bx for (bn, bx, by, bw, bh) in boxes if bn != n_ and bx >= x + 4 and by < y + h and y < by + bh] + [1366])
+                if x + need <= right - 4:
+                    put_prop(_scr, n_, 'Width', f'={need}', f'{n_} 글자 폭만큼 넓힘')
+                    WRAP_N[1] += 1
+                else:
+                    s2 = size
+                    while s2 > 10 and _tw(txt, s2) + ph > min(w, right - 4 - x) - 1:
+                        s2 -= 1
+                    put_prop(_scr, n_, 'Size', f'={int(s2)}', f'{n_} 글자 크기 {int(size)}→{int(s2)}')
+                    if x + _tw(txt, s2) + ph + 4 > x + w and x + _tw(txt, s2) + ph + 4 <= right - 4:
+                        put_prop(_scr, n_, 'Width', f'={math.ceil(_tw(txt, s2) + ph + 4)}', f'{n_} 폭')
+                    WRAP_N[2] += 1
+        elif txt and w:
+            s2 = size
+            while True:
+                lines = math.ceil((_tw(txt, s2) + 1) / max(1, w - ph))
+                if lines * lh(s2) <= h - pv + 2 or s2 <= 10:
+                    break
+                s2 -= 1
+            if s2 != size:
+                put_prop(_scr, n_, 'Size', f'={int(s2)}', f'{n_} 여러 줄 글자 크기 {int(size)}→{int(s2)}')
+                WRAP_N[3] += 1
+            lines = math.ceil((_tw(txt, s2) + 1) / max(1, w - ph))
+            if lines * lh(s2) > h - pv + 2:
+                put_prop(_scr, n_, 'Height', f'={math.ceil(lines * lh(s2) + pv)}', f'{n_} 높이를 줄 수만큼')
+                WRAP_N[3] += 1
+            if s2 != size or lines * lh(s2) > h - pv + 2:
+                put_prop(_scr, n_, 'VerticalAlign', '=VerticalAlign.Top', f'{n_} 위 맞춤')
+
+    def _fixb(n_, p, boxes):
+        size = _num(p, 'Size', 15)
+        x, y, w, h = (_num(p, a, None) for a in ('X', 'Y', 'Width', 'Height'))
+        m = re.fullmatch(r'="([^"]*)"', str(p.get('Text', '')).strip())
+        if size is None or None in (x, w) or not m or not m.group(1):
+            return
+        txt = m.group(1)
+        ph = (_num(p, 'PaddingLeft', 5) or 0) + (_num(p, 'PaddingRight', 5) or 0) + 8
+        if _tw(txt, size) + ph <= w:
+            return
+        need = math.ceil(_tw(txt, size) + ph)
+        right = min([bx for (bn, bx, by, bw, bh) in boxes if bn != n_ and bx >= x + 4 and by < y + h and y < by + bh] + [1366])
+        if x + need <= right - 4:
+            put_prop(_scr, n_, 'Width', f'={need}', f'{n_} 단추 글자 폭만큼 넓힘')
+            WRAP_N[1] += 1
+            return
+        s2 = size
+        while s2 > 11 and _tw(txt, s2) + ph > min(w, right - 4 - x):
+            s2 -= 1
+        put_prop(_scr, n_, 'Size', f'={int(s2)}', f'{n_} 단추 글자 크기 {int(size)}→{int(s2)}')
+        WRAP_N[2] += 1
+
+    _walk(_y['Children'])
+log.append(f'글자 잘림 정리: 한 줄 고정 {WRAP_N[0]} · 넓힘 {WRAP_N[1]} · 크기 줄임 {WRAP_N[2]} · 여러 줄 맞춤 {WRAP_N[3]}')
+for _scr in ALL_SCR:
+    _z = re.search(r'^ *- (hdrAdmZone\w*):$', mfiles[yname(_scr)].decode('utf-8'), re.M)
+    if _z:
+        geo(_scr, _z.group(1), w=556)
