@@ -1320,6 +1320,55 @@ after(A, 'txtMailPreview',
       '메일 미리보기: 다시 신청 단추 · 푸터')
 
 # =====================================================================================================
+# 22. 예약 화면 달력 달 넘김 고침 (12/3)
+#   달을 날짜 변수(gAdmMonth) 대신 숫자(gAdmMI = 연 x 12 + 월 - 1)로 들고, 달 · 날 필터를 이름 붙인 수식(AdmMonthReqs 등)에서 빼서
+#   달력 · 목록 안에 바로 넣음 → ‹ › 와 목록의 다른 달 예약을 누르면 그 달 달력으로 바로 바뀜
+# =====================================================================================================
+A = 'scrAdmin'
+AM = 'Date(RoundDown(gAdmMI / 12, 0), Mod(gAdmMI, 12) + 1, 1)'
+_n = yname(A)
+_s = mfiles[_n].decode('utf-8')
+_s0 = _s
+_s = _s.replace('If(IsBlank(gAdmMonth), Set(gAdmMonth, Date(Year(Today()), Month(Today()), 1));', 'If(IsBlank(gAdmMI), Set(gAdmMI, Year(Today()) * 12 + Month(Today()) - 1);')
+_s = re.sub(r'Set\(gAdmMonth, Date\(Year\(([\w.]+)\), Month\(\1\), 1\)\)', r'Set(gAdmMI, Year(\1) * 12 + Month(\1) - 1)', _s)
+_s = _s.replace('Set(gAdmMonth, DateAdd(gAdmMonth, -1, TimeUnit.Months))', 'Set(gAdmMI, gAdmMI - 1)').replace('Set(gAdmMonth, DateAdd(gAdmMonth, 1, TimeUnit.Months))', 'Set(gAdmMI, gAdmMI + 1)')
+_m = re.search(r'=ForAll\(Sequence\(42\), .*?\)\)\)\)(?=  // \[PA 전용\] 예약 화면 작은 달력)', _s)
+assert _m, '작은 달력 Items 못 찾음'
+_ci = _m.group(0)[1:].replace('gAdmMonth', 'M0').replace('AdmMonthReqs', 'MR').replace('AdmMonthBlocks', 'MB')
+_s = _s.replace(_m.group(0), '=With({M0: ' + AM + ', MR: Filter(SiteReqs, StartsWith(DateKey, Text(' + AM + ', "yyyy-mm")) && !(Status in ["거절", "취소"])), MB: Filter(TourBusy, MonthKey = Text('
+                + AM + ', "yyyy-mm") && Kind = "막힘")}, ' + _ci + ')', 1)
+_s = _s.replace('AdmDayReqs', 'Sort(Filter(SiteReqs, DateKey = gAdmDay && !(Status in ["거절", "취소"])), Slot, SortOrder.Ascending)')
+_s = _s.replace('gAdmMonth', AM)
+assert 'gAdmMonth' not in _s and 'AdmMonthReqs' not in _s and 'AdmMonthBlocks' not in _s
+mfiles[_n] = _s.encode('utf-8')
+log.append('scrAdmin: 작은 달력 달을 숫자(gAdmMI)로, 달 · 날 필터를 달력 · 목록 안에 바로')
+_a = mfiles[yname('App')].decode('utf-8')
+for k_ in ('AdmMonthReqs', 'AdmMonthBlocks', 'AdmDayReqs'):
+    _m = re.search(r'\n *' + k_ + r' = [^\n]*;', _a)
+    _a = _a.replace(_m.group(0), '', 1)
+mfiles[yname('App')] = _a.encode('utf-8')
+log.append('App: AdmMonthReqs · AdmMonthBlocks · AdmDayReqs 삭제 (화면 안으로 옮김)')
+
+# =====================================================================================================
+# 23. 방문일이 지나도록 승인 안 된 대기 신청 자동 거절 (12/3)
+#   예약 화면을 열 때: Status 대기 · 방문일 < 오늘 → 거절, AdminMemo 에 자동 거절 사유, MailedStatus 도 거절로(흐름 C 거절 메일 안 나감)
+#   그 신청의 대기 자리(TourBusy Kind 대기) 삭제. 예약 목록에서는 자동 거절 건과 지난 대기 건을 아예 숨김
+# =====================================================================================================
+AUTO = '방문일이 지나도록 승인되지 않아 자동으로 마감되었습니다.'
+_s = mfiles[_n].decode('utf-8')
+_k = '        // [PA 전용] 작은 달력: 처음엔 이번 달 오늘'
+assert _s.count(_k) == 1
+_s = _s.replace(_k, '        // [PA 전용] 방문일이 지난 대기 신청 자동 거절(메일 없음) · 웹에는 없음\n'
+                '        ForAll(Filter(VisitRequests, Status = "대기" && VisitDate < Today()) As o, Patch(VisitRequests, o, {Status: "거절", MailedStatus: "거절", AdminMemo: "' + AUTO + '"}); '
+                'RemoveIf(TourBusy, Title = o.Title && Kind = "대기"));\n'
+                '        If(!IsBlank(gSel) && gSel.Status = "대기" && gSel.VisitDate < Today(), Set(gSel, Blank()));\n' + _k, 1)
+_old = '{base: FirstN(SiteReqs, 2000)}'
+assert _s.count(_old) == 1
+_s = _s.replace(_old, '{base: Filter(FirstN(SiteReqs, 2000), AdminMemo <> "' + AUTO + '" && !(Status = "대기" && VisitDate < Today()))}', 1)
+mfiles[_n] = _s.encode('utf-8')
+log.append('scrAdmin: 방문일 지난 대기 신청 자동 거절 · 예약 목록에서 숨김')
+
+# =====================================================================================================
 # 18. 글자 두 줄 잘림 정리 (12/3, 맨 마지막에 전 화면 한 번에)
 #   한 줄 높이 칸(높이 < 두 줄)인 글자는 Wrap 끔 → 반쪽 두 줄 대신 한 줄로 보임
 #   고정 문구는 웹 실행기 글꼴(Segoe UI + 맑은 고딕, 크기 x 4/3 px) 기준 폭을 어림해
