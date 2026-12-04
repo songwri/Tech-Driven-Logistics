@@ -1077,3 +1077,19 @@ after(B, 'lblHostDivisionReq',
       lbl('lblHostDivisionRest', len(_ind) + 6, Text='="(소속 팀의 상위 조직)"', X='=104', Y=_y, Width='=130', Height='=18', Size='=12', Color='=cInk3', Wrap='=false'),
       '담당(실): 무엇을 적는지 안내')
 log.append('R16 담당(실) 직접 입력')
+
+# =====================================================================================================
+# R17. 12/4 의견: 담당(실) 통계는 적은 이름 그대로 센다. 기타 · 미입력은 통계에서 뺌 (웹 statsData.divisionStats 와 같은 규칙)
+#      공백 · 대소문자 차이는 같은 담당으로 묶고 처음 나온 표기로 보임. 건수 큰 순 위 8개
+# =====================================================================================================
+ST = 'scrStats'
+_gi = get_prop(ST, 'galDiv', 'Items')
+assert 'DivisionGroups As o' in _gi, _gi[:80]
+put_prop(ST, 'galDiv', 'Items',
+         '=// [PA 전용] 담당(실)별 건수: 적은 이름 그대로 · 기타 · 미입력 제외 · 공백 · 대소문자 차이는 같은 담당 · 웹은 같은 규칙(웹 통계는 전체 표시, 여기는 위 8개)\n'
+         'With({rows: FirstN(Sort(ForAll(GroupBy(Filter(AddColumns(StatBase, dk, Lower(Substitute(Trim(HostDivision), " ", "")), dv, Trim(HostDivision)), '
+         'Len(dk) > 0 && dv <> "기타"), dk, g), {k: First(g).dv, v: CountRows(g), c: cPrimary}), v, SortOrder.Descending), 8)}, '
+         'AddColumns(rows, mx, Max(1, Max(rows, v)), tot, Max(1, Sum(rows, v))))',
+         '담당(실) 통계: 적은 이름 그대로')
+put_prop(ST, 'lblW1Sub', 'Text', '="적은 이름 그대로 (기타와 미입력은 뺌)"', '담당(실) 설명')
+log.append('R17 담당(실) 통계: 적은 이름 그대로 · 기타 제외')

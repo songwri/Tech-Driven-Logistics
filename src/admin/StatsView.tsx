@@ -14,7 +14,8 @@ import { tourLanguageName, FOREIGN_LANGUAGES,
   headcountOf,
   isConfirmed,
   isCounted,
-  divisionGroup,
+  divisionKey,
+  divisionLabel,
   parseDateKey,
   toDateKey,
   toursForSite,
@@ -239,7 +240,7 @@ export function StatsView({ requests, site }: { requests: VisitRequest[]; site: 
   const partners = partnerStats(scoped)
   const divisions = divisionStats(scoped)
   const divisionCounts: Datum[] = divisions.map((row) =>
-    withList(row.label, scoped.filter((request) => divisionGroup(request.host.division) === row.label)),
+    withList(row.label, scoped.filter((request) => divisionKey(divisionLabel(request.host.division)) === divisionKey(row.label))),
   )
 
   // 월별 추이는 기간 지정이면 끝나는 날의 연도를 보여 주고, 선택 기간과 겹치지 않는 달·연도는 흐리게 표시한다.
@@ -441,7 +442,7 @@ export function StatsView({ requests, site }: { requests: VisitRequest[]; site: 
         </Card>
       )}
 
-      <Card title="담당(실)별 방문 건수" subtitle={`${periodLabel} · 방문 횟수 기준 · 주요 6개 담당 + 기타`}>
+      <Card title="담당(실)별 방문 건수" subtitle={`${periodLabel} · 방문 횟수 기준 · 적은 이름 그대로 · 기타 · 미입력 제외`}>
         <ColumnChart data={byValue(divisionCounts)} height={170} unit="건" onSelect={select('담당(실)')} />
       </Card>
 

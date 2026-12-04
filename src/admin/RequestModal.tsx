@@ -16,8 +16,6 @@ import {
   type VisitRequest,
   type VisitStatus,
   validateVisitDraft,
-  divisionGroup,
-  OTHER_DIVISION,
   needsSiteApproval,
   type AdminSite,
 } from '@/lib/visit'
@@ -280,9 +278,6 @@ export function RequestModal({ site, readOnly, request, requests, onClose, onSet
               </Row>
               <Row label="담당(실)">
                 {request.host.division}
-                {request.host.division && divisionGroup(request.host.division) === OTHER_DIVISION && (
-                  <span className="ml-1.5 text-[12px] text-warm-600">· 통계는 기타</span>
-                )}
               </Row>
               <Row label="조직">{request.host.org}</Row>
               <Row label="연락처">{request.host.phone}</Row>
