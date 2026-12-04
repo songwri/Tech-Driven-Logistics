@@ -1372,3 +1372,28 @@ put_prop(D, 'lblDaEdH', 'Text', _eh.replace('"관리자 명단 · " & gDaM.Title
 _es = get_prop(D, 'lblDaEdSys', 'Text')
 put_prop(D, 'lblDaEdSys', 'Text', '=If(gDaTab = 4 && IsBlank(gDaM.ID), "새 관리자, 저장하면 명단에 추가되고 변경 기록에 남습니다", ' + _es[1:] + ')', '시스템 줄: 추가')
 log.append('R20 관리자 명단: 추가 · 담당 사이트 목록')
+
+# =====================================================================================================
+# R21. 12/4 규칙: 화면에 ... (말줄임)이 보이면 안 됨. 칸에 안 들어가는 글자는 칸 · 글자 크기 · 문구를 고쳐서 다 보이게
+#      (고정 문구는 tools/check_src.py 의 글자 폭 점검이 빌드마다 확인, 글자에 … 를 직접 쓰는 것도 v3_nodots.py 가 지움)
+# =====================================================================================================
+B = 'scrBook'
+# 투어 팝업 색 동그라미: '센터+Lab' 이 56 폭에서 센터+... 로 잘리던 것 → 72 폭, 오른쪽 글자는 그만큼 밀어 줌
+geo(B, 'recTpBadge', w=72)
+geo(B, 'lblTpBadge', w=72)
+for c_ in ('lblTpName', 'lblTpDesc'):
+    geo(B, c_, x=108, w='=Parent.TemplateWidth - 132')
+for c_ in ('recTpChip', 'lblTpHours'):
+    geo(B, c_, x=108)
+put_prop(B, 'lblRule', 'Text', '="월, 수, 금 운영 (공휴일 제외), 당일과 다음 날은 신청 불가"', '운영 규칙: 칸에 맞게 짧게')
+put_prop(B, 'lblHostDivisionRest', 'Text', '="(상위 조직)"', '담당(실) 안내: 칸에 맞게 짧게')
+put_prop(B, 'txtHostDivision', 'HintText', '="CL운영담당 등"', '담당(실) 안내 글: 칸에 맞게 짧게')
+edit('scrData', '"신청번호 또는 BLK-…"', '"신청번호 또는 BLK 번호"', why='안내 글에서 … 뺌')
+edit('scrData', '"투어 코드 (lab/center…)"', '"투어 코드 (lab, center 등)"', why='안내 글에서 … 뺌')
+put_prop('scrAdmin', 'lblBlkRule', 'Text', '="월, 수, 금 운영일만 막힘, 공휴일은 자동 휴무"', '막기 규칙: 짧게')
+put_prop('scrCalendar', 'lblBlkRuleC', 'Text', '="월, 수, 금 운영일만 막힘, 공휴일은 자동 휴무"', '막기 규칙: 짧게')
+put_prop('scrAdmin', 'lblEdStatusNote', 'Text', '="승인과 대기는 달력 시간을 막습니다"', '상태 안내: 한 줄에 다 보이게')
+put_prop('scrData', 'lblDaDelWarn', 'Text', '="삭제 전 값은 [변경 기록]에 남습니다. 되돌리기는 직접 합니다"', '삭제 안내: 한 줄에 다 보이게')
+put_prop('scrData', 'lblDlWarn', 'Text', '="연결하면 응답의 신청번호가 바뀌고 상태가 ""연결됨""이 됩니다. 이전 번호는 변경 기록에 남고 메일은 안 나갑니다."', '연결 안내: 한 줄에 다 보이게')
+put_prop('scrCalendar', 'btnTfComb', 'Size', '=10', '투어 필터 단추 글자가 칸에 들어가게')
+log.append('R21 말줄임 없애기: 투어 팝업 동그라미 · 안내 문구 · 두 줄 문구')
