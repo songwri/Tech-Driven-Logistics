@@ -1052,3 +1052,28 @@ _pop = (rect('scrimTour', 6, X='=0', Y='=0', Width='=1366', Height='=768', Fill=
               Visible='=gShowTourPick && !MtvEnabled'))
 after(B, 'lblVer_scrBook', _pop, '투어 고르기 팝업')
 log.append('R15 투어 팝업 먼저 · ① 날짜부터 · 방문증 문구 · 빠진 필수 칸')
+
+# =====================================================================================================
+# R16. 12/4 의견: 담당(실)은 목록 없이 직접 입력(조직도상 소속 팀의 상위 조직). 웹도 같이 바꿈(목록 힌트 제거)
+#      ddHostDivision(목록) + txtHostDivOther(기타 입력) → txtHostDivision 한 칸. 저장 값(HostDivision) 열은 그대로
+# =====================================================================================================
+B = 'scrBook'
+_old = 'If(ddHostDivision.Selected.Value = "기타", Trim(txtHostDivOther.Text), ddHostDivision.Selected.Value)'
+_n = mfiles[yname(B)].decode('utf-8').count(_old)
+assert _n >= 1, _n
+edit(B, _old, 'Trim(txtHostDivision.Text)', count=_n, why='담당(실): 직접 입력한 값 그대로')
+edit(B, 'm: ddHostDivision.Selected.Value = "선택하세요" || (ddHostDivision.Selected.Value = "기타" && Len(Trim(txtHostDivOther.Text)) = 0)',
+     'm: Len(Trim(txtHostDivision.Text)) = 0', why='담당(실) 빠짐: 빈 칸이면')
+edit(B, 'Reset(ddHostDivision); Reset(txtHostDivOther);', 'Reset(txtHostDivision);', why='새 신청: 담당(실) 칸 비움')
+delete(B, 'ddHostDivision', '담당(실) 목록 삭제')
+edit(B, '- txtHostDivOther:', '- txtHostDivision:', why='기타 입력 칸을 담당(실) 입력 칸으로')
+put_prop(B, 'txtHostDivision', 'Visible', '=true', '담당(실) 칸 항상 보임')
+put_prop(B, 'txtHostDivision', 'HintText', '="상위 조직 (CL운영담당 등)"', '담당(실) 안내 글')
+geo(B, 'txtHostDivision', w=196)
+put_prop(B, 'txtHostDivision', 'MaxLength', '=40', '담당(실) 최대 40자')
+_ind = re.match(r'( *)- ', block(B, 'conBookPage')).group(1)
+_y = get_prop(B, 'lblHostDivisionReq', 'Y')
+after(B, 'lblHostDivisionReq',
+      lbl('lblHostDivisionRest', len(_ind) + 6, Text='="(소속 팀의 상위 조직)"', X='=104', Y=_y, Width='=130', Height='=18', Size='=12', Color='=cInk3', Wrap='=false'),
+      '담당(실): 무엇을 적는지 안내')
+log.append('R16 담당(실) 직접 입력')

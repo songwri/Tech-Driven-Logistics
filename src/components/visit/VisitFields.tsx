@@ -7,7 +7,6 @@ import {
   CLIENT_TYPE_LABEL,
   INDUSTRIES,
   JOBS,
-  MAIN_DIVISIONS,
   MAX_VISITORS,
   OTHER,
   LANGUAGE_CHOICES,
@@ -194,7 +193,7 @@ export function HostFields({
       <Field
         label="담당(실)"
         required
-        hint="목록에서 고르거나 직접 입력"
+        hint="소속 팀의 상위 조직 (조직도 기준)"
         error={bad('division') ? '담당(실)을 입력해 주세요.' : null}
       >
         <Input
@@ -202,15 +201,9 @@ export function HostFields({
           onChange={set('division')}
           required
           maxLength={40}
-          list="tdl-division-options"
           placeholder="예) CL운영담당"
           invalid={bad('division')}
         />
-        <datalist id="tdl-division-options">
-          {MAIN_DIVISIONS.map((division) => (
-            <option key={division} value={division} />
-          ))}
-        </datalist>
       </Field>
       <Field label="조직명(팀)" required error={bad('org') ? '조직명을 입력해 주세요.' : null}>
         <Input
