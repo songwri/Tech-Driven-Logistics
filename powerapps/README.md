@@ -534,6 +534,9 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 내 신청: 고른 신청의 투어 색 틀, 목록 카드 왼쪽 띠 = 투어 색 | `tools/v3_redesign.py` R12 (`scrMy` recMyFrame · recMySel) | 없음 |
 | (개발자 버전) 통계 담당(실)별 건수는 위 8개까지만 보임 (규칙은 웹과 같음: 적은 이름 그대로, 기타 · 미입력 제외) | `tools/v3_redesign.py` R17 (`scrStats` galDiv) | 웹은 전부 표시 |
 | (개발자 버전) 투어 고르기 팝업: 새 신청마다 먼저 떠서 투어를 고른 뒤 ① 날짜부터 입력, 띠의 [투어 바꾸기]로 다시 엶 | `tools/v3_redesign.py` R15 (`scrBook` galTourPick · btnTourChange, 변수 gShowTourPick) | 맨 위 투어 칸에서 고름 |
+| (개발자 버전) 투어 고르기 팝업이 투어 수에 맞춰 크기가 변하고 카드마다 색 동그라미 · 시간 칩 · [선택하기] 표시 | `tools/v3_redesign.py` R18 (`scrBook` galTourPick · 앱 수식 TpRows · TpH · TpY) | 없음 |
+| (개발자 버전) 필수 항목을 모두 채우면 [신청하기] 둘레 테두리가 번져 나가는 효과 | `tools/v3_redesign.py` R18 (`scrBook` imgNextPulse · 앱 수식 PulseSvg) | 웹은 같은 효과를 CSS(hotspot-pulse)로 |
+| (개발자 버전) 내 신청: 카드 첫 줄과 큰 카드에 방문 업체명(날짜와 같은 크기), 투어 이름은 둘째 줄 · 상태 옆 | `tools/v3_redesign.py` R18 (`scrMy` lblMyCo · lblMyTour · lblMyTourName) | 없음 |
 | (개발자 버전) 내 신청 '진행 중' 목록을 방문일이 가까운 순으로(처음 고른 건도 가장 가까운 방문) | `tools/v3_redesign.py` R13 (`App.Formulas` MyShow) | 진행 중 · 지난 탭 없음 |
 | (개발자 버전) 관리자 3개 센터: `TourAdmins` Site = center · lab · mtv (예전 main 은 메가+Lab 함께), 두 센터 이상 투어는 모두 승인해야 확정, `VisitRequests.ApproveLab`, 시화 관리자 권한만 켬 | `tools/v3_design.py` 14절, `tools/v3_mails.py` 끝 (흐름 A · B 알림 받는 사람), `6-dev-update/담당자-변경-가이드.md` | 메가+Lab 한 관리자 키(ADMIN_KEY)와 시화 키 |
 | (개발자 버전) 내 신청 참석자 입력 링크 [링크 복사] | `tools/v3_design.py` 17절 (`scrMy` btnMyLinkCopy) | 웹에는 내 신청 화면이 없음 |

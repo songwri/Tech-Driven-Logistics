@@ -1093,3 +1093,175 @@ put_prop(ST, 'galDiv', 'Items',
          '담당(실) 통계: 적은 이름 그대로')
 put_prop(ST, 'lblW1Sub', 'Text', '="적은 이름 그대로 (기타와 미입력은 뺌)"', '담당(실) 설명')
 log.append('R17 담당(실) 통계: 적은 이름 그대로 · 기타 제외')
+
+# =====================================================================================================
+# R18. 12/4 의견: 담당(실) 칸 자리 고침 · 투어 팝업 다시 디자인(투어 수에 맞춰 크기) · 담당자 / 방문 업체 / 업종 카드를 오른쪽 끝까지 펼침
+#      모두 채우면 [신청하기] 둘레에 번지는 테두리 · 참석자 전달 메일의 링크는 <> 로 감싸 끊기지 않게 · 내 신청 카드 / 큰 카드에 방문 업체명
+# =====================================================================================================
+B = 'scrBook'
+EXT = 'gCategory = "external"'
+
+
+def _ie(a, b):
+    return f'=If({EXT}, {a}, {b})'
+
+
+_S = 'If(gPurpose = "기타", 0, 52)'  # 목적 '기타' 직접 입력 칸은 기타를 골랐을 때만 자리를 차지
+
+
+def _ies(a, b):
+    return f'=If({EXT}, {a}, {b}) - {_S}'
+
+
+def _row(lab, req, req_dx, x, y, w=None, inp=None, extra=()):
+    geo(B, lab, x=x, y=y)
+    geo(B, req, x=x + req_dx, y=y)
+    if inp:
+        geo(B, inp, x=x, y=y + 20, w=w)
+
+
+# --- 담당자 카드 (왼쪽 612 → 오른쪽 끝 946 폭)
+_row('lblHostName', 'lblHostNameReq', 32, 28, 746, 220, 'txtHostName')
+_row('lblHostTitle', 'lblHostTitleReq', 32, 270, 746, 220, 'txtHostTitle')
+_row('lblHostDivision', 'lblHostDivisionReq', 62, 512, 746, 220, 'txtHostDivision')
+geo(B, 'lblHostDivisionRest', x=588, y=746, w=140)
+_row('lblHostOrg', 'lblHostOrgReq', 77, 754, 746, 220, 'txtHostOrg')
+_row('lblHostPhone', 'lblHostPhoneReq', 47, 28, 814, 220, 'txtHostPhone')
+_row('lblHostEmail', 'lblHostEmailReq', 47, 270, 814, 704, 'txtHostEmail')
+geo(B, 'lineHost', x=28, y=894, w=946)
+# --- 방문 업체
+geo(B, 'lblOrgH', y=910)
+_row('lblCategory', 'lblCategoryReq', 67, 28, 946)
+geo(B, 'btnCatInternal', x=28, y=968, w=150)
+geo(B, 'btnCatExternal', x=184, y=968, w=150)
+_row('lblClientType', 'lblClientTypeReq', 67, 370, 946)
+geo(B, 'btnClientOld', x=370, y=968, w=110)
+geo(B, 'btnClientNew', x=486, y=968, w=110)
+geo(B, 'btnClientPartner', x=602, y=968, w=140)
+_hx = _ie(774, 370)
+geo(B, 'lblHeadcount', x=_hx, y=946)
+geo(B, 'lblHeadcountReq', x=_ie(774 + 131, 370 + 131), y=946)
+geo(B, 'txtHeadcount', x=_hx, y=968, w=200)
+geo(B, 'lblHeadErr', x=_ie(674, 270), y=1008, w=300, h=16)
+put_prop(B, 'lblHeadErr', 'Text', '="1~50명 사이 숫자로 입력해 주세요."', '예상 인원 오류 문구 짧게')
+put_prop(B, 'lblHeadErr', 'Align', '=Align.Right', '예상 인원 오류: 칸 오른쪽 끝에 맞춤')
+put_prop(B, 'lblHeadErr', 'Size', '=11', '예상 인원 오류 글자 크기')
+_row('lblCompany', 'lblCompanyReq', 47, 28, 1028)
+geo(B, 'txtCompany', x=28, y=1048, w='=If(gClientType = "파트너사 소개 고객", 456, 946)')
+geo(B, 'lblCompany', w='=If(gClientType = "파트너사 소개 고객", 456, 946)')
+_row('lblPartner', 'lblPartnerReq', 77, 502, 1028, 472, 'txtPartner')
+geo(B, 'lblPartner', w=472)
+geo(B, 'lblPartnerRest', x=593, y=1028, w=200)
+# --- 참석자 이메일(담당자 카드 맨 아래)
+geo(B, 'lineConsent', x=28, y=_ie(1108, 1032), w=946)
+geo(B, 'lblAttMail', y=_ie(1124, 1048))
+geo(B, 'lblAttMailHint', y=_ie(1126, 1050), w=754)
+geo(B, 'txtAttMail', x=28, y=_ie(1148, 1072), w=946)
+for c_ in ('shCardHost', 'cardHost'):
+    geo(B, c_, h=_ie(518, 442))
+# --- 업종 / 목적 / 언어 카드
+for c_, dy in (('shCardBiz', 3), ('cardBiz', 0)):
+    geo(B, c_, y=_ie(1224 + dy, 1148 + dy), h=_ies(486, 446))
+geo(B, 'lblBizH', y=_ie(1240, 1164))
+for c_ in ('lblIndustry', 'lblIndustryReq', 'lblIndustryRest'):
+    geo(B, c_, y=1276)
+geo(B, 'recIndMiss', x=22, y=1294, w=958, h=88)
+geo(B, 'galIndustry', x=28, y=1298, w=946, h=80)
+for c_ in ('lblPurpose', 'lblPurposeReq', 'lblPurposeRest'):
+    geo(B, c_, y=_ie(1396, 1200))
+geo(B, 'recPurMiss', x=22, y=_ie(1392, 1196), w=958, h=68)
+geo(B, 'galPurpose', x=28, y=_ie(1418, 1222), w=946, h=40)
+put_prop(B, 'galPurpose', 'WrapCount', '=5', '방문 목적 가로 5칸')
+geo(B, 'txtPurOther', y=_ie(1464, 1268), w=460)
+for c_ in ('lblLang', 'lblLangReq'):
+    geo(B, c_, y=_ies(1508, 1312))
+for c_ in ('btnLangKo', 'btnLangEn', 'btnLangZh', 'btnLangEtc', 'txtLangEtc', 'txtInterpLang'):
+    geo(B, c_, y=_ies(1530, 1334))
+geo(B, 'chkInterp', y=_ies(1532, 1336))
+geo(B, 'lblComment', y=_ies(1584, 1388), w=500)
+geo(B, 'txtComment', x=28, y=_ies(1606, 1410), w=946, h=_ie(80, 160))
+put_prop(B, 'conBookPage', 'Height', _ies(1734, 1618), '입력 영역 높이')
+geo(B, 'recTourFrame', h=_ies(1674, 1558))
+
+# --- 투어 팝업 다시 디자인: 투어 수에 맞춰 크기가 변함 · 카드마다 색 동그라미(짧은 이름) · 이름 · 설명 · 시간 칩 · '선택 ›'
+_ap = mfiles[yname('App')].decode('utf-8')
+_oi = re.search(r'( *)OpenTours = Filter\(Tours, MtvEnabled \|\| !Mtv\);\n', _ap)
+assert _oi
+edit('App', _oi.group(0), _oi.group(0) + _oi.group(1) + '// [PA 전용] 투어 고르기 팝업 크기(투어 수에 맞춤) · 웹에는 없음\n'
+     + _oi.group(1) + 'TpRows = RoundUp(CountRows(OpenTours) / 2, 0);\n'
+     + _oi.group(1) + 'TpH = 112 + TpRows * 144 + If(MtvEnabled, 0, 40) + 20;\n'
+     + _oi.group(1) + 'TpY = Round((768 - TpH) / 2, 0);\n', why='투어 팝업 크기 수식')
+for c_ in ('cardTourPick', 'lblTpH', 'lblTpSub', 'btnTpClose', 'galTourPick', 'lblTpMtv'):
+    delete(B, c_, f'투어 팝업 다시: {c_}')
+V = '=gShowTourPick'
+_tp = [
+    rect('recTp', 10, X='=0', Y='=0', Width='=Parent.TemplateWidth - 12', Height='=132', Fill='=If(ThisItem.Id = gTour.Id, ColorFade(ThisItem.Color, 0.88), cSurface)',
+         BorderColor='=If(ThisItem.Id = gTour.Id, ThisItem.Color, cLine)', BorderThickness='=If(ThisItem.Id = gTour.Id, 2, 1)', OnSelect='=Select(Parent)'),
+    rect('recTpTop', 10, X='=0', Y='=0', Width='=Parent.TemplateWidth - 12', Height='=6', Fill='=ThisItem.Color', OnSelect='=Select(Parent)'),
+    rect('recTpBadge', 10, X='=20', Y='=28', Width='=56', Height='=56', Fill='=ThisItem.Color', OnSelect='=Select(Parent)'),
+    lbl('lblTpBadge', 10, Text='=ThisItem.Short', X='=20', Y='=28', Width='=56', Height='=56', Size='=11', Color='=cWhite', FontWeight='=FontWeight.Bold', Wrap='=false',
+        Align='=Align.Center', PaddingLeft='=0', PaddingRight='=0', OnSelect='=Select(Parent)'),
+    lbl('lblTpName', 10, Text='=ThisItem.Name', X='=92', Y='=22', Width='=Parent.TemplateWidth - 116', Height='=28', Size='=16', FontWeight='=FontWeight.Bold', Wrap='=false',
+        OnSelect='=Select(Parent)'),
+    lbl('lblTpDesc', 10, Text='=Substitute(ThisItem.Desc, ", " & ThisItem.Hours, "")', X='=92', Y='=52', Width='=Parent.TemplateWidth - 116', Height='=22', Size='=12',
+        Color='=cInk2', Wrap='=false', OnSelect='=Select(Parent)'),
+    rect('recTpChip', 10, X='=92', Y='=88', Width='=100', Height='=26', Fill='=ColorFade(ThisItem.Color, 0.86)', OnSelect='=Select(Parent)'),
+    lbl('lblTpHours', 10, Text='=ThisItem.Hours', X='=92', Y='=88', Width='=100', Height='=26', Size='=12', Color='=ThisItem.Color', FontWeight='=FontWeight.Semibold', Wrap='=false',
+        Align='=Align.Center', PaddingLeft='=0', PaddingRight='=0', OnSelect='=Select(Parent)'),
+    lbl('lblTpGo', 10, Text='=If(ThisItem.Id = gTour.Id, "선택됨", "선택하기 ›")', X='=Parent.TemplateWidth - 132', Y='=88', Width='=108', Height='=26', Size='=13', Color='=ThisItem.Color',
+        FontWeight='=FontWeight.Bold', Wrap='=false', Align='=Align.Right', PaddingRight='=0', OnSelect='=Select(Parent)'),
+]
+_pop = (rect('cardTourPick', 6, X='=283', Y='=TpY', Width='=800', Height='=TpH', Fill='=cSurface', BorderColor='=cLine', BorderThickness='=1', OnSelect='=false', Visible=V)
+        + rect('recTpHead', 6, X='=283', Y='=TpY', Width='=800', Height='=6', Fill='=cPrimary', Visible=V)
+        + lbl('lblTpH', 6, Text='="어떤 투어를 신청하시나요?"', X='=315', Y='=TpY + 28', Width='=600', Height='=34', Size='=20', FontWeight='=FontWeight.Bold', Wrap='=false', Visible=V)
+        + lbl('lblTpSub', 6, Text='="투어를 고르면 그 투어로 갈 수 있는 날짜와 시간이 열립니다."', X='=315', Y='=TpY + 66', Width='=700', Height='=22', Size='=12', Color='=cInk2',
+              Wrap='=false', Visible=V)
+        + btn('btnTpClose', 6, '="✕"', X='=1035', Y='=TpY + 20', Width='=36', Height='=36', Size='=16', Visible='=gShowTourPick && !IsBlank(gTour.Id)',
+              OnSelect='=Set(gShowTourPick, false)')
+        + gal('galTourPick', 6, _tp,
+              Items='=// [PA 전용] 투어 고르기 팝업(새 신청마다 먼저 뜸) · 웹은 맨 위 투어 칸에서 고름\nOpenTours',
+              X='=303', Y='=TpY + 112', Width='=760', Height='=TpRows * 144', TemplateSize='=144', WrapCount='=2', Visible=V,
+              OnSelect='=If(ThisItem.Id <> gTour.Id, Set(gTour, ThisItem); Set(gDate, Blank()); Set(gDateKey, ""); Set(gSlot, NoSlot)); Set(gShowTourPick, false)')
+        + lbl('lblTpMtv', 6, Text='="시화MTV 투어는 준비 중입니다"', X='=315', Y='=TpY + 112 + TpRows * 144 + 6', Width='=600', Height='=22', Size='=12', Color='=cInk3', Wrap='=false',
+              Visible='=gShowTourPick && !MtvEnabled'))
+after(B, 'scrimTour', _pop, '투어 팝업 다시')
+
+# --- [신청하기] 효과: 필수를 모두 채우면 버튼 둘레 테두리가 번져 나감(움직이는 그림)
+edit('App', '// [PA 전용] 투어 고르기 팝업 크기(투어 수에 맞춤) · 웹에는 없음\n',
+     '// [PA 전용] 신청하기 효과 그림(필수 항목을 모두 채우면 버튼 둘레가 번져 나감) · 웹은 같은 효과를 CSS 로\n' + _oi.group(1)
+     + 'PulseSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 280 72\'>'
+     + ''.join(f'<rect x=\'12\' y=\'12\' width=\'256\' height=\'48\' rx=\'2\' fill=\'none\' stroke=\'rgb(167,43,43)\' stroke-width=\'3\'>'
+               f'<animate attributeName=\'x\' values=\'12;1;1\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
+               f'<animate attributeName=\'y\' values=\'12;1;1\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
+               f'<animate attributeName=\'width\' values=\'256;278;278\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
+               f'<animate attributeName=\'height\' values=\'48;70;70\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
+               f'<animate attributeName=\'stroke-opacity\' values=\'0.9;0;0\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/></rect>' for b in ('0', '0.9'))
+     + '</svg>");\n' + _oi.group(1) + '// [PA 전용] 투어 고르기 팝업 크기(투어 수에 맞춤) · 웹에는 없음\n', why='신청하기 효과 그림 수식')
+before(B, 'btnNext', img('imgNextPulse', 6, Image='=PulseSvg', X='=34', Y='=672', Width='=280', Height='=72',
+                        Visible='=IsBlank(lblBookMissing.Text) && !gSaving  // [PA 전용] 필수 항목을 모두 채우면 신청하기 둘레 효과 · 웹은 CSS 효과'),
+       '신청하기 효과')
+
+# --- 참석자 전달 메일: 링크를 <> 로 감싸 메일 프로그램이 줄을 나눠도 한 링크로 이어지게, 링크는 한 줄에 혼자
+_o = get_prop('scrDone', 'btnCopy', 'OnSelect')
+assert 'Char(10) & gDoneLink))' in _o, _o
+put_prop('scrDone', 'btnCopy', 'OnSelect', _o.replace('& Char(10) & gDoneLink))', '& Char(10) & Char(10) & "<" & gDoneLink & ">" & Char(10)))'), '전달 메일 링크: <> 로 감쌈')
+
+# --- 내 신청: 카드는 방문 업체명이 먼저, 큰 카드는 업체명을 날짜 크기로
+M = 'scrMy'
+put_prop(M, 'lblMyCo', 'Text', '=ThisItem.Company', '내 신청 카드: 방문 업체명이 첫 줄')
+put_prop(M, 'lblMyCo', 'Size', '=15', '내 신청 카드: 업체명 크게')
+put_prop(M, 'lblMyCo', 'FontWeight', '=FontWeight.Bold', '내 신청 카드: 업체명 굵게')
+put_prop(M, 'lblMyWhen', 'Text', '=ThisItem.TourName & ", " & Mid("일월화수목금토", Max(1, Weekday(ThisItem.VisitDate, StartOfWeek.Sunday)), 1) & " " & ThisItem.ScheduleText',
+         '내 신청 카드: 둘째 줄 = 투어, 요일, 시간')
+put_prop(M, 'lblMyWhen', 'Size', '=12', '내 신청 카드: 둘째 줄 크기')
+put_prop(M, 'lblMyTour', 'Text', '=galMy.Selected.Company', '큰 카드: 방문 업체명')
+put_prop(M, 'lblMyTour', 'Size', '=28', '큰 카드: 업체명은 날짜와 같은 크기')
+put_prop(M, 'lblMyTour', 'FontWeight', '=FontWeight.Semibold', '큰 카드: 업체명 굵게')
+put_prop(M, 'lblMyTour', 'Color', '=cInk0', '큰 카드: 업체명 색')
+geo(M, 'lblMyTour', 52, 116, 640, 44)
+geo(M, 'lblMyCoBig', 52, 160, 640, 44)
+_ind = len(re.match(r'( *)- ', block(M, 'lblMyTour')).group(1))
+after(M, 'tagMyDetail', lbl('lblMyTourName', _ind, Text='=galMy.Selected.TourName', X='=164', Y='=92', Width='=346', Height='=26', Size='=13',
+                            Color='=Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Color, cInk2)', FontWeight='=FontWeight.Semibold', Wrap='=false'),
+      '큰 카드: 투어 이름은 상태 옆에 작게')
+log.append('R18 담당(실) 칸 · 투어 팝업 · 입력 영역 펼침 · 신청하기 효과 · 메일 링크 · 내 신청 업체명')

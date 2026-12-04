@@ -330,7 +330,11 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
   )
 
   const submitButton = (
-    <Button type="submit" disabled={status === 'sending'} className="whitespace-nowrap">
+    <Button
+      type="submit"
+      disabled={status === 'sending'}
+      className={cn('whitespace-nowrap', openProblems.length === 0 && status !== 'sending' && 'hotspot-pulse')}
+    >
       {status === 'sending' ? '접수 중…' : '예약 신청하기'}
     </Button>
   )
