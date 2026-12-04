@@ -1,4 +1,4 @@
-# 12/4 규칙: 운영 화면 글자에 가운데 점(·) · 점 불릿(●) · 말줄임(…)을 쓰지 않음
+# 12/4 규칙: '고르세요 · 골라 주세요' 는 '선택하세요 · 선택해 주세요' 로 통일. 운영 화면 글자에 가운데 점(·) · 점 불릿(●) · 말줄임(…)을 쓰지 않음
 #   v3_patch.py 가 디자인 · 메일 흐름 뒤에 실행(앞 단계의 edit() 확인이 깨지지 않게 맨 마지막에)
 #   Src/*.pa.yaml 의 Power Fx 글자("...")만 바꿈. // 주석과 YAML # 줄은 그대로
 #   " · " → ", " / 글 맨 앞 "· " → 지움 / 붙은 "·" → "/" / "● " → 지움 (■ 범례 색 칸은 그대로)
@@ -6,10 +6,13 @@
 #   흐름(메일) 본문은 이 규칙 밖
 import re as _re
 
+_WORDS = (('골라 주세요', '선택해 주세요'), ('고르세요', '선택하세요'), ('골라 둡니다', '선택해 둡니다'), ('고르면', '선택하면'), ('고른', '선택한'), ('고르기', '선택하기'), ('골라 ', '선택해 '))
 _SPECIAL = (('TDL · Tech', 'TDL Tech'), ('LAB · GUESTBOOK', 'LAB GUESTBOOK'))
 
 
 def _nodot(t):
+    for a, b in _WORDS:
+        t = t.replace(a, b)
     for a, b in _SPECIAL:
         t = t.replace(a, b)
     t = t.replace('● ', '').replace('●', '').replace('…', '')
@@ -54,7 +57,7 @@ for _nm in ms_order:
     _out, _last, _c = [], 0, 0
     for a, b in _lit_spans(_mask):
         t = _s[a:b]
-        if '·' in t or '●' in t or '…' in t:
+        if '·' in t or '●' in t or '…' in t or '골라' in t or '고르' in t or '고른' in t:
             u = _nodot(t)
             if u != t:
                 _out.append(_s[_last:a] + u)
