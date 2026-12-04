@@ -22,7 +22,7 @@ for _nm in ms_order:
         continue
     _s = mfiles[_nm].decode('utf-8')
     _t = _re.sub(r'(?m)^( *Size: =)(\d+)[ \t]*$', _fs_sub, _s)
-    _t = _t.replace('Size: =If(IsBlank(gDate), 15, 20)')
+    _t = _t.replace('Size: =If(IsBlank(gDate), 17, 24)', 'Size: =If(IsBlank(gDate), 15, 20)')
     if _t != _s:
         mfiles[_nm] = _t.encode('utf-8')
 log.append(f'글자 크기 한 단계 줄임: {_fs_n}곳')
