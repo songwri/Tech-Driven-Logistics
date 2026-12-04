@@ -1230,12 +1230,12 @@ after(B, 'scrimTour', _pop, '투어 팝업 다시')
 edit('App', '// [PA 전용] 투어 고르기 팝업 크기(투어 수에 맞춤) · 웹에는 없음\n',
      '// [PA 전용] 신청하기 효과 그림(필수 항목을 모두 채우면 버튼 둘레가 번져 나감) · 웹은 같은 효과를 CSS 로\n' + _oi.group(1)
      + 'PulseSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 280 72\'>'
-     + ''.join(f'<rect x=\'12\' y=\'12\' width=\'256\' height=\'48\' rx=\'2\' fill=\'none\' stroke=\'rgb(167,43,43)\' stroke-width=\'3\'>'
+     + ''.join(f'<rect x=\'12\' y=\'12\' width=\'256\' height=\'48\' rx=\'2\' fill=\'none\' stroke=\'rgb(255,255,255)\' stroke-width=\'4\'>'
                f'<animate attributeName=\'x\' values=\'12;1;1\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
                f'<animate attributeName=\'y\' values=\'12;1;1\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
                f'<animate attributeName=\'width\' values=\'256;278;278\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
                f'<animate attributeName=\'height\' values=\'48;70;70\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/>'
-               f'<animate attributeName=\'stroke-opacity\' values=\'0.9;0;0\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/></rect>' for b in ('0', '0.9'))
+               f'<animate attributeName=\'stroke-opacity\' values=\'1;0;0\' dur=\'1.8s\' begin=\'{b}s\' repeatCount=\'indefinite\'/></rect>' for b in ('0', '0.9'))
      + '</svg>");\n' + _oi.group(1) + '// [PA 전용] 투어 고르기 팝업 크기(투어 수에 맞춤) · 웹에는 없음\n', why='신청하기 효과 그림 수식')
 before(B, 'btnNext', img('imgNextPulse', 6, Image='=PulseSvg', X='=34', Y='=672', Width='=280', Height='=72',
                         Visible='=IsBlank(lblBookMissing.Text) && !gSaving  // [PA 전용] 필수 항목을 모두 채우면 신청하기 둘레 효과 · 웹은 CSS 효과'),
@@ -1265,3 +1265,29 @@ after(M, 'tagMyDetail', lbl('lblMyTourName', _ind, Text='=galMy.Selected.TourNam
                             Color='=Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Color, cInk2)', FontWeight='=FontWeight.Semibold', Wrap='=false'),
       '큰 카드: 투어 이름은 상태 옆에 작게')
 log.append('R18 담당(실) 칸 · 투어 팝업 · 입력 영역 펼침 · 신청하기 효과 · 메일 링크 · 내 신청 업체명')
+
+# =====================================================================================================
+# R19. 12/4 의견: 신청하기 효과는 흰색(R18 수정) · 비어 있는 필수 칸은 연한 노랑 음영 + 노랑 테두리, 채우면 흰색으로
+#      (신청 담당자 이름처럼 자동으로 들어간 칸은 처음부터 흰색이라 구분됨)
+# =====================================================================================================
+B = 'scrBook'
+_ap = mfiles[yname('App')].decode('utf-8')
+_cr = re.search(r'( *)cRedBg = ColorValue\("#FBF4F4"\);\n', _ap)
+assert _cr
+edit('App', _cr.group(0), _cr.group(0) + _cr.group(1) + '// [PA 전용] 비어 있는 필수 칸 음영 · 웹에는 없음\n' + _cr.group(1) + 'cReqBg = ColorValue("#FFF3D6");\n'
+     + _cr.group(1) + 'cReqLine = ColorValue("#E0A03C");\n', why='필수 칸 음영 색')
+_t = mfiles[yname(B)].decode('utf-8')
+_n1 = len(re.findall(r'If\(gTried && ("[^"]+") in lblBookMissing\.Text, cRedBg, cSurface\)', _t))
+_n2 = len(re.findall(r'If\(gTried && ("[^"]+") in lblBookMissing\.Text, cPrimary, cLine\)', _t))
+assert _n1 >= 10 and _n2 >= 8, (_n1, _n2)
+_t = re.sub(r'If\(gTried && ("[^"]+") in lblBookMissing\.Text, cRedBg, cSurface\)',
+            r'If(\1 in lblBookMissing.Text, If(gTried, cRedBg, cReqBg), cSurface)  // [PA 전용] 비어 있는 필수 칸 음영 · 웹에는 없음', _t)
+_t = re.sub(r'If\(gTried && ("[^"]+") in lblBookMissing\.Text, cPrimary, cLine\)',
+            r'If(\1 in lblBookMissing.Text, If(gTried, cPrimary, cReqLine), cLine)', _t)
+mfiles[yname(B)] = _t.encode('utf-8')
+# 업종 · 방문 목적 고르는 줄: 안 골랐으면 처음부터 음영(눌러 보기 전에도)
+put_prop(B, 'recIndMiss', 'Visible', '=gCategory = "external" && "업종" in lblBookMissing.Text', '업종 안 골랐으면 음영')
+put_prop(B, 'recIndMiss', 'Fill', '=If(gTried, cRedBg, cReqBg)', '업종 음영 색')
+put_prop(B, 'recPurMiss', 'Visible', '="방문 목적" in lblBookMissing.Text', '목적 안 골랐으면 음영')
+put_prop(B, 'recPurMiss', 'Fill', '=If(gTried, cRedBg, cReqBg)', '목적 음영 색')
+log.append('R19 필수 칸 음영 · 신청하기 효과 흰색')
