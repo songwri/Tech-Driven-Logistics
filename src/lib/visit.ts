@@ -554,48 +554,22 @@ export function internalCompanyName(host: Pick<VisitHost, 'division' | 'org'>) {
   return [host.division, host.org].map((part) => part.trim()).filter(Boolean).join(' ') || '내부 방문'
 }
 
-/* ------------------------------------------------------- 담당(실) 분류 */
+/* ------------------------------------------------------- 담당(실) 통계 이름 */
 
-/** 방문 통계의 주요 담당 6개 + 나머지는 '기타' */
-export const MAIN_DIVISIONS = [
-  'CL전자담당',
-  'CL LG/LX담당',
-  'CL영업담당',
-  'CL운영담당',
-  'CL컨설팅담당',
-  'EC사업담당',
-] as const
+/** 담당(실) 통계에서 뺄 이름 (미입력 · 기타) */
 export const OTHER_DIVISION = '기타'
-export const DIVISION_GROUPS = [...MAIN_DIVISIONS, OTHER_DIVISION]
 
-/** 비교용 키: 소문자 · 공백/기호 제거 · 앞의 'CL' 과 뒤의 '담당' 을 뗀다. 'CL LG/LX담당' → 'lglx' */
-function divisionKey(value: string) {
-  return value
+/** 비교용 키: 소문자 · 공백/기호 제거. 'CL 운영담당' 과 'cl운영담당' 은 같은 담당으로 센다 */
+export function divisionKey(value: string | undefined) {
+  return String(value ?? '')
     .toLowerCase()
     .replace(/[\s/·・.,_\-()]/g, '')
-    .replace(/^cl/, '')
-    .replace(/담당$/, '')
 }
 
-const DIVISION_ALIASES: Record<string, (typeof MAIN_DIVISIONS)[number]> = {
-  전자: 'CL전자담당',
-  lglx: 'CL LG/LX담당',
-  lxlg: 'CL LG/LX담당',
-  영업: 'CL영업담당',
-  운영: 'CL운영담당',
-  컨설팅: 'CL컨설팅담당',
-  ec사업: 'EC사업담당',
-  ec: 'EC사업담당',
-}
-
-/**
- * 입력된 담당(실) → 통계용 7개 분류.
- * '전자담당' · 'cl전자담당' → CL전자담당, 'LGLX담당' · 'lg/lx' → CL LG/LX담당.
- * 6개에 해당하지 않거나 비어 있으면 '기타'.
- */
-export function divisionGroup(value: string | undefined): string {
-  const key = divisionKey(String(value ?? ''))
-  return (key && DIVISION_ALIASES[key]) || OTHER_DIVISION
+/** 입력한 담당(실)을 앞뒤 공백 · 겹친 공백만 정리해 그대로 쓴다. 비어 있거나 '기타' 면 통계에서 뺀다(빈 문자열) */
+export function divisionLabel(value: string | undefined): string {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim()
+  return text === OTHER_DIVISION ? '' : text
 }
 
 export const emptyVisitor = (): Visitor => ({ name: '', title: '', org: '', email: '', car: '', jobs: [] })

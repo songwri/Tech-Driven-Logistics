@@ -462,6 +462,8 @@ log.append(f'흐름 B: 동의 안 한 응답 저장 안 함 · 알림 메일 {le
 
 # 흐름 메일 디자인 (12/4): v3_mails.py
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_mails.py'), encoding='utf-8').read(), 'v3_mails.py', 'exec'))
+# 가운데 점 · 점 불릿 없앰 (12/4): v3_nodots.py
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_nodots.py'), encoding='utf-8').read(), 'v3_nodots.py', 'exec'))
 
 # ============================================================ 앱 파일 · 버전 · 묶기
 # 고친 화면 YAML 이 읽히는지 먼저 확인 (깨진 파일이 zip 에 들어가지 않게)

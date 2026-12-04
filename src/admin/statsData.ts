@@ -1,5 +1,4 @@
 import {
-  DIVISION_GROUPS,
   INDUSTRIES,
   JOBS,
   OTHER,
@@ -9,7 +8,8 @@ import {
   TOUR_BY_ID,
   baseOption,
   clientSegment,
-  divisionGroup,
+  divisionKey,
+  divisionLabel,
   formatDateShort,
   headcountOf,
   isConfirmed,
@@ -150,16 +150,20 @@ function periodSheet(name: string, firstHeader: string, rows: PeriodRow[], metri
 }
 
 /**
- * 담당(실)별 방문 건수(방문 횟수, 인원수 아님). 주요 6개 담당 + 기타(그 외 담당 · 실, 미입력) 7개로 묶는다.
- * '전자담당' · 'LGLX담당' 처럼 표기가 달라도 같은 담당으로 센다 (divisionGroup).
+ * 담당(실)별 방문 건수(방문 횟수, 인원수 아님). 신청자가 적은 이름 그대로 센다.
+ * 공백 · 대소문자 차이는 같은 담당으로 보고(처음 나온 표기로 표시), 미입력 · '기타' 는 통계에서 뺀다. 건수 큰 순.
  */
 export function divisionStats(requests: VisitRequest[]) {
-  const map = new Map(DIVISION_GROUPS.map((label) => [label, { label, count: 0 }]))
+  const map = new Map<string, { label: string; count: number }>()
   for (const request of requests) {
-    const row = map.get(divisionGroup(request.host.division))!
-    row.count += 1
+    const label = divisionLabel(request.host.division)
+    if (!label) continue
+    const key = divisionKey(label)
+    const row = map.get(key)
+    if (row) row.count += 1
+    else map.set(key, { label, count: 1 })
   }
-  return [...map.values()]
+  return [...map.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ko'))
 }
 
 /* ---------------------------------------------------------- 파트너사별 실적 */
@@ -303,7 +307,6 @@ function listSheet(name: string, requests: VisitRequest[]): Sheet {
       { header: '방문 목적', width: 22 },
       { header: '담당자', width: 10 },
       { header: '담당(실)', width: 16 },
-      { header: '담당(실) 분류', width: 14 },
       { header: '담당자 조직', width: 22 },
       { header: '방문 인원', width: 10 },
       { header: '주요 인원', width: 22 },
@@ -326,7 +329,6 @@ function listSheet(name: string, requests: VisitRequest[]): Sheet {
       request.purposes.join(', '),
       request.host.name,
       request.host.division,
-      divisionGroup(request.host.division),
       request.host.org,
       headcountOf(request),
       request.keyPersons ?? '',
