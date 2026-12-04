@@ -173,6 +173,14 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
   const [showErrors, setShowErrors] = useState(false)
   // 담당자도 투어에 참석하면 방문자 명단 1번 줄이 담당자 정보와 연동된다.
   const [hostJoins, setHostJoins] = useState(false)
+  // 날짜와 시간을 고른 뒤 아래 입력이 더 있다는 안내(깜빡임). 조금이라도 내려가면 사라진다.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  const showScrollHint = Boolean(draft.date && draft.slot) && !scrolled && status !== 'done'
 
   const patch = (next: Partial<VisitDraft>) => {
     setDraft((current) => {
@@ -443,6 +451,11 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
 
   return (
     <form onSubmit={handleSubmit} noValidate className="grid gap-10 lg:grid-cols-[1fr_260px]">
+      {showScrollHint && (
+        <div className="scroll-hint pointer-events-none fixed inset-x-0 bottom-6 z-30 flex justify-center" aria-hidden="true">
+          <span className="bg-warm-800 px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg">아래로 스크롤해 주세요 ⌄</span>
+        </div>
+      )}
       <div className="min-w-0">
         {sections}
         <div className="mt-6 hidden items-center justify-end gap-4 lg:flex">

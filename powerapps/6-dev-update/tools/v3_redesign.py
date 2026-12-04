@@ -1397,3 +1397,64 @@ put_prop('scrData', 'lblDaDelWarn', 'Text', '="삭제 전 값은 [변경 기록]
 put_prop('scrData', 'lblDlWarn', 'Text', '="연결하면 응답의 신청번호가 바뀌고 상태가 ""연결됨""이 됩니다. 이전 번호는 변경 기록에 남고 메일은 안 나갑니다."', '연결 안내: 한 줄에 다 보이게')
 put_prop('scrCalendar', 'btnTfComb', 'Size', '=10', '투어 필터 단추 글자가 칸에 들어가게')
 log.append('R21 말줄임 없애기: 투어 팝업 동그라미 · 안내 문구 · 두 줄 문구')
+
+# =====================================================================================================
+# R22. 신청 화면: 아래로 내려 달라는 깜빡임 안내 · 투어 언어(가이드 안내 언어 / 고객사 통역) 구분 · 글자 크기 한 단계 작게(v3_fontscale.py)
+# =====================================================================================================
+B = 'scrBook'
+D_ = 74  # 언어 카드가 길어진 만큼 아래 칸을 내림
+
+# --- 투어 언어: 윗줄 = 가이드가 안내할 언어(필수), 아랫줄 = 고객사가 통역을 직접 준비하는지(선택)
+_L = _ies(1508, 1312)[1:]  # '=' 뺀 식
+
+
+def _lo(dy):
+    return f'={_L} + {dy}' if dy else f'={_L}'
+
+
+put_prop(B, 'lblLang', 'Text', '="가이드 안내 언어"', '투어 언어: 윗줄 이름')
+put_prop(B, 'lblLang', 'FontWeight', '=FontWeight.Semibold', '투어 언어: 윗줄 이름 굵게')
+geo(B, 'lblLang', w=130)
+geo(B, 'lblLangReq', x=130)
+_ind_p = len(re.match(r'( *)- ', block(B, 'conBookPage')).group(1)) + 6
+after(B, 'lblLangReq',
+      lbl('lblLangHint', _ind_p, Text='="우리 가이드가 이 언어로 직접 안내합니다"', X='=156', Y=_lo(0), Width='=520', Height='=18', Size='=12', Color='=cInk3', Wrap='=false'), '투어 언어 설명')
+before(B, 'chkInterp',
+       lbl('lblInterpH', _ind_p, Text='="고객사 통역"', X='=28', Y=_lo(64), Width='=100', Height='=18', Size='=12', Color='=cInk2', FontWeight='=FontWeight.Semibold', Wrap='=false')
+       + lbl('lblInterpHint', _ind_p, Text='="선택 항목입니다. 고객사에서 통역할 분이 함께 오면 체크해 주세요"', X='=104', Y=_lo(64), Width='=620', Height='=18', Size='=12', Color='=cInk3', Wrap='=false'),
+       '고객사 통역 줄 머리말')
+put_prop(B, 'chkInterp', 'Text', '="고객사에서 통역을 직접 준비해 옵니다"', '고객사 통역 체크 문구')
+geo(B, 'chkInterp', x=28, y=_lo(88), w=340)
+geo(B, 'txtInterpLang', x=380, y=_lo(86), w=230)
+put_prop(B, 'txtInterpLang', 'HintText', '="방문객 언어 예 베트남어"', '통역 언어 칸 안내')
+after(B, 'txtInterpLang',
+      lbl('lblInterpNote', _ind_p,
+          Text='=If(chkInterp.Value, "가이드는 위에서 선택한 언어로 안내하고, 고객사 통역이 방문객 언어로 전달합니다", "통역이 없으면 위에서 선택한 언어로 우리 가이드가 직접 안내합니다")  // [PA 전용] 가이드 안내 언어와 고객사 통역 구분 안내 · 웹은 같은 뜻을 두 줄로 따로 보여줌',
+          X='=28', Y=_lo(128), Width='=900', Height='=18', Size='=12', Color='=cInk2', Wrap='=false'), '통역 안내 줄')
+geo(B, 'lblComment', y=_ies(1584 + D_, 1388 + D_), w=500)
+geo(B, 'txtComment', x=28, y=_ies(1606 + D_, 1410 + D_), w=946, h=_ie(80, 160))
+put_prop(B, 'conBookPage', 'Height', _ies(1734 + D_, 1618 + D_), '입력 영역 높이')
+geo(B, 'recTourFrame', h=_ies(1674 + D_, 1558 + D_))
+for c_, dy in (('shCardBiz', 3), ('cardBiz', 0)):
+    geo(B, c_, h=_ies(486 + D_, 446 + D_))
+# 방문증 언어 줄: 통역 → 고객사 통역
+put_prop(B, 'lblPassV3', 'Text', get_prop(B, 'lblPassV3', 'Text').replace('" (통역)"', '" (고객사 통역)"'), '방문증: 고객사 통역 표기')
+
+# --- 아래로 내려 달라는 안내(깜빡임): 날짜와 시간을 고른 뒤 아래 입력을 시작하기 전까지 폼 아래 가운데에 보임
+_ap2 = mfiles[yname('App')].decode('utf-8')
+_oi2 = re.search(r'( *)// \[PA 전용\] 투어 고르기 팝업 크기\(투어 수에 맞춤\)', _ap2)
+assert _oi2
+edit('App', _oi2.group(0),
+     _oi2.group(1) + '// [PA 전용] 아래로 스크롤 안내 그림(깜빡임 + 화살표 움직임) · 웹은 같은 안내를 CSS 로\n'
+     + _oi2.group(1) + 'ScrollSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 300 52\'>'
+     + '<g><animate attributeName=\'opacity\' values=\'1;0.25;1\' dur=\'1.4s\' repeatCount=\'indefinite\'/>'
+     + '<rect x=\'4\' y=\'4\' width=\'292\' height=\'44\' rx=\'22\' fill=\'rgb(46,40,38)\'/>'
+     + '<text x=\'138\' y=\'32\' text-anchor=\'middle\' font-family=\'Malgun Gothic,Segoe UI,sans-serif\' font-size=\'16\' font-weight=\'700\' fill=\'white\'>아래로 스크롤해 주세요</text>'
+     + '<path d=\'M262 20 L270 29 L278 20\' fill=\'none\' stroke=\'white\' stroke-width=\'3\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>'
+     + '<animateTransform attributeName=\'transform\' type=\'translate\' values=\'0 -3;0 4;0 -3\' dur=\'1.4s\' repeatCount=\'indefinite\'/></path></g></svg>");\n'
+     + _oi2.group(0), why='스크롤 안내 그림 수식')
+after(B, 'conBookBody',
+      img('imgScrollHint', 6, Image='=ScrollSvg', X='=699', Y='=702', Width='=300', Height='=52',
+          Visible='=!IsBlank(gDate) && !IsBlank(gSlot.Slot) && IsBlank(txtHostName.Text) && !gShowTourPick  // [PA 전용] 날짜와 시간을 고른 뒤 담당자 이름을 적기 전까지 아래로 스크롤 안내 · 웹은 CSS 로'),
+      '스크롤 안내')
+log.append('R22 신청 화면: 스크롤 안내 깜빡임 · 투어 언어 두 줄 구분 · 방문증 고객사 통역')
