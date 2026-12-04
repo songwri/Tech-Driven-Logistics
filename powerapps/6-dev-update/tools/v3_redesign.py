@@ -949,3 +949,106 @@ geo(A, 'lblUpTour', w='=Parent.TemplateWidth - 190')
 put_prop(A, 'btnUpWait', 'Color', '=If(gUpMode = "wait", cWhite, If(CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "대기")) > 0, cPrimary, cInk))', '대기 있으면 빨강')
 put_prop(A, 'btnUpWait', 'BorderColor', '=If(gUpMode = "wait", cInk, If(CountRows(Filter(SiteReqs, VisitDate >= Today() && Status = "대기")) > 0, cPrimary, cLine))', '대기 있으면 빨강 테두리')
 log.append('R14 다가오는 방문 대기 건 바로 승인')
+
+# =====================================================================================================
+# R15. 12/4 의견: 투어는 팝업에서 먼저 고름(새 신청마다 뜸) → 본문은 ① 날짜부터 · 띠의 '아래 ② ~ ⑤' 없앰
+#      방문증 빈 칸 문구를 사람 말로(골라 주세요 · 적어 주세요) · 기관 → 방문 업체 · 언어 → 투어 언어
+#      빠진 필수 목록은 쉼표로 나누고 칸을 키움(글자가 칸 밖으로 내려가지 않게)
+# =====================================================================================================
+B = 'scrBook'
+# 1) 위쪽 '① 투어' 줄 삭제
+for c_ in ('lblTourH', 'lblTourHint', 'galTour'):
+    delete(B, c_, f'투어는 팝업에서: {c_} 삭제')
+# 2) 그 자리만큼 위로(틀 · 띠 · 카드). 주의 문구는 맨 위 한 줄
+UP, TOP = -98, 150
+_pg = block(B, 'conBookPage')
+_ind = re.match(r'( *)- ', _pg).group(1)
+_kids = re.findall(r'^' + _ind + r'      - (\w+):\n', _pg, re.M)
+_ext = re.compile(r'^=If\(gCategory = "external", (\d+), (\d+)\)$')
+for c_ in _kids:
+    _y = get_prop(B, c_, 'Y')
+    if re.fullmatch(r'=-?\d+', _y):
+        if int(_y[1:]) < TOP:
+            continue
+        put_prop(B, c_, 'Y', f'={int(_y[1:]) + UP}', '투어 줄 빠진 만큼 위로')
+    else:
+        m_ = _ext.match(_y)
+        assert m_, (c_, _y)
+        put_prop(B, c_, 'Y', f'=If(gCategory = "external", {int(m_.group(1)) + UP}, {int(m_.group(2)) + UP})', '투어 줄 빠진 만큼 위로')
+_h = int(get_prop(B, 'conBookPage', 'Height')[1:])
+put_prop(B, 'conBookPage', 'Height', f'={_h + UP}', '투어 줄 빠진 만큼 짧게')
+geo(B, 'recWarn', 8, 12, 1002, 32)
+geo(B, 'lblWarn', 20, 12, 980, 32)
+put_prop(B, 'lblWarn', 'Wrap', '=false', '주의 문구 한 줄')
+# 3) 띠: 투어 이름 (시간) + [투어 바꾸기]
+TC = 'Coalesce(gTour.Color, cInk3)'
+put_prop(B, 'lblTourBand', 'Text', '=If(IsBlank(gTour.Id), "투어를 먼저 골라 주세요", gTour.Name & "  (" & gTour.Hours & ")")  // [PA 전용] 고른 투어 색 틀 · 웹에는 없음',
+         '띠: 투어 이름과 시간')
+geo(B, 'lblTourBand', w=840)
+after(B, 'lblTourBand',
+      btn('btnTourChange', len(_ind) + 6, '="투어 바꾸기"', fill='=cWhite', color=f'={TC}', X='=882', Y='=58', Width='=120', Height='=28', Size='=12',
+          HoverFill='=cSoft', OnSelect='=Set(gShowTourPick, true)  // [PA 전용] 투어 고르기 팝업 다시 열기 · 웹은 맨 위 투어 칸에서 바꿈'),
+      '띠: 투어 바꾸기')
+# 4) 제목 번호: ① 날짜 ② 시간 ③ 담당자와 방문 업체 ④ 업종, 방문 목적, 투어 언어
+for c_, t_ in (('lblDateH', '① 날짜'), ('lblTimeH', '② 시간'), ('lblHostH', '③ 담당자와 방문 업체'), ('lblBizH', '④ 업종, 방문 목적, 투어 언어'), ('lblOrgH', '방문 업체')):
+    put_prop(B, c_, 'Text', f'="{t_}"', f'{c_} 제목')
+geo(B, 'lblHostH', w=400)
+geo(B, 'lblBizH', w=400)
+put_prop(B, 'lblLegOff', 'Text', '="흐린 날짜는 휴무"', '범례 문구')
+put_prop(B, 'lblRule', 'Text', '="월, 수, 금 운영 (공휴일 제외). 당일과 다음 날은 신청할 수 없습니다"', '운영 규칙 문구')
+# 5) 방문증 문구
+PH = 'RGBA(255, 138, 128, 1)'
+put_prop(B, 'lblPassTour', 'Text', '=Coalesce(gTour.Name, "투어를 골라 주세요")', '방문증: 투어 빈 칸 문구')
+_pd = get_prop(B, 'lblPassDate', 'Text')
+assert '"날짜 선택 전"' in _pd
+put_prop(B, 'lblPassDate', 'Text', _pd.replace('"날짜 선택 전"', '"날짜를 골라 주세요"'), '방문증: 날짜 빈 칸 문구')
+put_prop(B, 'lblPassDate', 'Size', '=If(IsBlank(gDate), 17, 24)', '빈 칸 문구는 작게')
+put_prop(B, 'lblPassTime', 'Text', '=If(IsBlank(gSlot.Slot), "시간을 골라 주세요", gSlot.Show)', '방문증: 시간 빈 칸 문구')
+for c_, k_ in (('lblPassK0', '방문 업체'), ('lblPassK2', '방문 목적'), ('lblPassK3', '투어 언어')):
+    put_prop(B, c_, 'Text', f'="{k_}"', f'{c_} 이름')
+for c_, a_, b_ in (('lblPassV0', '"입력 전"', '"적어 주세요"'), ('lblPassV1', '"입력 전"', '"적어 주세요"'), ('lblPassV2', '"선택 전"', '"골라 주세요"'),
+                   ('lblPassV4', '"입력 전"', '"적어 주세요"'), ('lblPassV3', '" · 통역"', '" (통역)"')):
+    _v = get_prop(B, c_, 'Text')
+    assert a_ in _v, (c_, _v)
+    put_prop(B, c_, 'Text', _v.replace(a_, b_), f'{c_} 빈 칸 문구')
+# 6) 빠진 필수: 쉼표로 나눔 · 칸 키움
+_m = get_prop(B, 'lblBookMissing', 'Text')
+assert _m.count('"날짜 · 시간"') == 1 and _m.endswith('n, " · ")'), _m[-30:]
+put_prop(B, 'lblBookMissing', 'Text', _m.replace('"날짜 · 시간"', '"방문 일시"')[:-len('n, " · ")')] + 'n, ", ")', '빠진 필수: 쉼표로 나눔')
+_mh = get_prop(B, 'lblPassMissH', 'Text')
+assert 'Split(lblBookMissing.Text, " · ")' in _mh
+put_prop(B, 'lblPassMissH', 'Text', _mh.replace('Split(lblBookMissing.Text, " · ")', 'Split(lblBookMissing.Text, ", ")'), '빠진 필수 개수: 쉼표로 셈')
+geo(B, 'recPassMiss', h=150)
+geo(B, 'lblPassMiss', h=110)
+put_prop(B, 'lblPassMiss', 'Wrap', '=true', '빠진 필수 여러 줄')
+geo(B, 'lblErr', y=600)
+# 7) 투어 고르기 팝업(새 신청마다 먼저 뜸, 투어를 고르기 전에는 닫히지 않음)
+edit(B, 'Set(gTour, First(OpenTours)); Set(gDate, Blank());', 'Set(gTour, Blank()); Set(gShowTourPick, true); Set(gDate, Blank());', why='새 신청: 투어 팝업부터')
+edit('App', 'Set(gTour, First(OpenTours));', 'Set(gTour, Blank()); Set(gShowTourPick, true);', why='앱 시작: 투어 팝업부터')
+V = '=gShowTourPick'
+_tp = [
+    rect('recTp', 10, X='=0', Y='=0', Width='=Parent.TemplateWidth - 12', Height='=104', Fill='=If(ThisItem.Id = gTour.Id, ColorFade(ThisItem.Color, 0.88), cSurface)',
+         BorderColor='=If(ThisItem.Id = gTour.Id, ThisItem.Color, cLine)', BorderThickness='=If(ThisItem.Id = gTour.Id, 2, 1)', OnSelect='=Select(Parent)'),
+    rect('recTpBar', 10, X='=0', Y='=0', Width='=6', Height='=104', Fill='=ThisItem.Color', OnSelect='=Select(Parent)'),
+    lbl('lblTpName', 10, Text='=ThisItem.Name', X='=24', Y='=14', Width='=Parent.TemplateWidth - 56', Height='=28', Size='=16', FontWeight='=FontWeight.Bold', Wrap='=false',
+        OnSelect='=Select(Parent)'),
+    lbl('lblTpDesc', 10, Text='=Substitute(ThisItem.Desc, " · " & ThisItem.Hours, "")', X='=24', Y='=46', Width='=Parent.TemplateWidth - 56', Height='=22', Size='=12',
+        Color='=cInk2', Wrap='=false', OnSelect='=Select(Parent)'),
+    lbl('lblTpHours', 10, Text='=ThisItem.Hours', X='=24', Y='=72', Width='=Parent.TemplateWidth - 56', Height='=20', Size='=12', Color='=ThisItem.Color',
+        FontWeight='=FontWeight.Semibold', Wrap='=false', OnSelect='=Select(Parent)'),
+]
+_pop = (rect('scrimTour', 6, X='=0', Y='=0', Width='=1366', Height='=768', Fill='=cScrim', OnSelect='=false', Visible=V)
+        + rect('cardTourPick', 6, X='=283', Y='=100', Width='=800', Height='=516', Fill='=cSurface', BorderColor='=cLine', BorderThickness='=1', OnSelect='=false', Visible=V)
+        + lbl('lblTpH', 6, Text='="어떤 투어를 신청하시나요?"', X='=315', Y='=124', Width='=600', Height='=34', Size='=20', FontWeight='=FontWeight.Bold', Wrap='=false', Visible=V)
+        + lbl('lblTpSub', 6, Text='="투어를 고르면 그 투어로 갈 수 있는 날짜와 시간이 열립니다."', X='=315', Y='=160', Width='=700', Height='=22', Size='=12', Color='=cInk2',
+              Wrap='=false', Visible=V)
+        + btn('btnTpClose', 6, '="✕"', X='=1035', Y='=112', Width='=36', Height='=36', Size='=16', Visible='=gShowTourPick && !IsBlank(gTour.Id)',
+              OnSelect='=Set(gShowTourPick, false)')
+        + gal('galTourPick', 6, _tp,
+              Items='=// [PA 전용] 투어 고르기 팝업(새 신청마다 먼저 뜸) · 웹은 맨 위 투어 칸에서 고름\nOpenTours',
+              X='=303', Y='=200', Width='=772', Height='=348', TemplateSize='=116', WrapCount='=2', Visible=V,
+              OnSelect='=If(ThisItem.Id <> gTour.Id, Set(gTour, ThisItem); Set(gDate, Blank()); Set(gDateKey, ""); Set(gSlot, NoSlot)); Set(gShowTourPick, false)')
+        + lbl('lblTpMtv', 6, Text='="시화MTV 투어는 준비 중입니다"', X='=315', Y='=568', Width='=600', Height='=22', Size='=12', Color='=cInk3', Wrap='=false',
+              Visible='=gShowTourPick && !MtvEnabled'))
+after(B, 'lblVer_scrBook', _pop, '투어 고르기 팝업')
+log.append('R15 투어 팝업 먼저 · ① 날짜부터 · 방문증 문구 · 빠진 필수 칸')
