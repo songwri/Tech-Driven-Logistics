@@ -1291,3 +1291,84 @@ put_prop(B, 'recIndMiss', 'Fill', '=If(gTried, cRedBg, cReqBg)', '업종 음영 
 put_prop(B, 'recPurMiss', 'Visible', '="방문 목적" in lblBookMissing.Text', '목적 안 골랐으면 음영')
 put_prop(B, 'recPurMiss', 'Fill', '=If(gTried, cRedBg, cReqBg)', '목적 음영 색')
 log.append('R19 필수 칸 음영 · 신청하기 효과 흰색')
+
+# =====================================================================================================
+# R20. 12/4 의견: 데이터 관리 > 관리자 명단 [+ 관리자 추가] · 담당 사이트는 목록에서 고름(코드 대신 권한 이름)
+#      center = 메가와이즈센터 관리자 · lab = TDL Lab 관리자 · main = 메가와이즈센터 + TDL Lab 관리자(이전 방식) · mtv = 시화MTV 관리자 · hq = 통합 관리자(보기 전용) · data = 데이터 관리자
+# =====================================================================================================
+D = 'scrData'
+_ap = mfiles[yname('App')].decode('utf-8')
+_oi = re.search(r'( *)OpenTours = Filter\(Tours, MtvEnabled \|\| !Mtv\);\n', _ap)
+assert _oi
+edit('App', _oi.group(0), _oi.group(0) + _oi.group(1) + '// [PA 전용] 관리자 명단의 담당 사이트 목록(코드 → 권한 이름) · 웹에는 없음\n'
+     + _oi.group(1) + 'AdminSiteChoices = Table(\n'
+     + _oi.group(1) + '    {V: "", Value: "선택하세요"},\n'
+     + _oi.group(1) + '    {V: "center", Value: "메가와이즈센터 관리자"},\n'
+     + _oi.group(1) + '    {V: "lab", Value: "TDL Lab 관리자"},\n'
+     + _oi.group(1) + '    {V: "main", Value: "메가와이즈센터 + TDL Lab 관리자 (이전 방식)"},\n'
+     + _oi.group(1) + '    {V: "mtv", Value: "시화MTV 관리자"},\n'
+     + _oi.group(1) + '    {V: "hq", Value: "통합 관리자 (전체 센터 보기 전용)"},\n'
+     + _oi.group(1) + '    {V: "data", Value: "데이터 관리자 (이 화면 사용)"}\n'
+     + _oi.group(1) + ');\n', why='관리자 담당 사이트 목록 수식')
+
+# 입력 칸 → 목록
+_sc = 'Trim(txtEfMSite.Text)'
+_n = mfiles[yname(D)].decode('utf-8').count(_sc)
+delete(D, 'txtEfMSite', '담당 사이트 직접 입력 칸 삭제')
+_t = mfiles[yname(D)].decode('utf-8')
+_n = _t.count(_sc)
+assert _n >= 3, _n
+_t = _t.replace(_sc, 'ddEfMSite.Selected.V').replace('Reset(txtEfMSite)', 'Reset(ddEfMSite)')
+assert 'txtEfMSite' not in _t.replace('errEfMSite', '').replace('lblEfMSite', ''), 'txtEfMSite 남음'
+mfiles[yname(D)] = _t.encode('utf-8')
+_dd = ctl_yaml('ddEfMSite', 'Classic/DropDown@2.4.0', {
+    'Default': '=Coalesce(LookUp(AdminSiteChoices, V = gDaOM.Site).Value, "선택하세요")',
+    'Items': '=AdminSiteChoices  // [PA 전용] 담당 사이트는 목록에서 고름(권한 이름으로 보임) · 웹에는 없음',
+    'X': '=829', 'Y': '=312', 'Width': '=330', 'Height': '=32',
+    'BorderColor': '=If(Len(errEfMSite.Text) > 0, cRed, cLine)', 'BorderThickness': '=1',
+    'ChevronBackground': '=cSurface', 'ChevronFill': '=cInk2', 'ChevronHoverBackground': '=cSoft', 'ChevronHoverFill': '=cInk',
+    'Color': '=cInk', 'Fill': '=cSurface', 'Font': "=Font.'Segoe UI'", 'HoverColor': '=cInk', 'HoverFill': '=cSoft', 'PressedColor': '=cInk', 'PressedFill': '=cSoft',
+    'SelectionColor': '=cInk', 'SelectionFill': '=cSoft', 'Size': '=13', 'Visible': '=gDaTab = 4 && gDaEdit && gDaPage = 1'}, 6)
+after(D, 'errEfMSite', _dd, '담당 사이트 목록')
+geo(D, 'errEfMSite', x=1087)
+put_prop(D, 'errEfMSite', 'Text', '=If(IsBlank(ddEfMSite.Selected.V), "필수", "")', '담당 사이트 오류: 안 골랐을 때만')
+put_prop(D, 'errEfMTitle', 'Text',
+         '=If(Len(Trim(txtEfMTitle.Text)) = 0, "필수", If(!IsMatch(Trim(txtEfMTitle.Text), Match.Email), "메일 형식", '
+         'If(IsBlank(gDaM.ID) && !IsBlank(LookUp(colDaAdm, Lower(Title) = Lower(Trim(txtEfMTitle.Text)) && Site = ddEfMSite.Selected.V)), "이미 있음", "")))',
+         '메일 주소 오류: 형식, 같은 사이트 중복')
+put_prop(D, 'txtEfMTitle', 'HintText', '="name@회사 메일 주소"', '메일 안내 글')
+# 목록 줄: 코드 대신 권한 이름
+put_prop(D, 'lblDaAdm2', 'Text', '=Coalesce(LookUp(AdminSiteChoices, V = ThisItem.Site).Value, "알 수 없는 값 (" & ThisItem.Site & ")")', '관리자 줄: 권한 이름')
+# 추가 버튼 + 추가 저장
+after(D, 'lblDaListH', btn('btnDaAdmNew', 6, '="+ 관리자 추가"', fill='=cPrimary', color='=cWhite', X='=190', Y='=232', Width='=130', Height='=32', Size='=13',
+                           Visible='=gDaTab = 4 && varIsDataAdmin',
+                           OnSelect='=Reset(chkDaAdv); Set(gDaM, Defaults(TourAdmins)); Set(gDaOM, {Title: "", Site: ""}); Set(gDaEdit, true); Set(gDaPage, 1); Set(gDaMsg, ""); '
+                                    'Reset(txtEfMTitle); Reset(ddEfMSite)  // [PA 전용] 관리자 명단에 새 관리자 직접 추가 · 웹에는 없음'),
+      '관리자 추가 단추')
+geo(D, 'lblDaListH', w=170)
+_so = get_prop(D, 'btnDaSaveM', 'OnSelect')
+_k = 'IsBlank(LookUp(TourAdmins, ID = old.ID)),'
+assert _so.count(_k) == 1
+_add = ('IsBlank(old.ID),\n'
+        'With({res: Patch(TourAdmins, Defaults(TourAdmins), {Title: Lower(Trim(txtEfMTitle.Text)), Site: ddEfMSite.Selected.V})},\n'
+        '    If(IsEmpty(Errors(TourAdmins)),\n'
+        '        IfError(Patch(DataAdminLog, Defaults(DataAdminLog), {Title: Lower(Trim(txtEfMTitle.Text)), ListName: "TourAdmins", Action: "추가", ItemId: res.ID, ActorEmail: Lower(User().Email), '
+        'Changes: "추가: " & Lower(Trim(txtEfMTitle.Text)) & ", " & ddEfMSite.Selected.Value, BeforeJson: "", '
+        'AfterJson: IfError(JSON({ID: res.ID, Title: res.Title, Site: res.Site}, JSONFormat.IgnoreUnsupportedTypes), "")}), '
+        'Notify("변경 기록(DataAdminLog)을 남기지 못했습니다.", NotificationType.Warning));\n'
+        '        Notify("관리자를 추가했습니다. 관리자 명단은 그 사람이 앱을 다시 열면 반영됩니다.", NotificationType.Success);\n'
+        '        Set(gDaWorking, false);\n'
+        '        Set(gDaEdit, false);\n'
+        '        Select(btnDaFind),\n'
+        '        Set(gDaMsg, "추가하지 못했습니다: " & Coalesce(Concat(Errors(TourAdmins), Column & " " & Message, " / "), "SharePoint 권한이나 입력값을 확인해 주세요.")); Notify(gDaMsg, NotificationType.Error);\n'
+        '        Set(gDaWorking, false)\n'
+        '    )\n'
+        '),\n')
+put_prop(D, 'btnDaSaveM', 'OnSelect', _so.replace(_k, _add + _k), '관리자 추가 저장')
+# 머리 글: 추가 상태
+_eh = get_prop(D, 'lblDaEdH', 'Text')
+assert _eh.count('"관리자 명단 · " & gDaM.Title') == 1
+put_prop(D, 'lblDaEdH', 'Text', _eh.replace('"관리자 명단 · " & gDaM.Title', 'If(IsBlank(gDaM.ID), "관리자 추가", "관리자 명단 · " & gDaM.Title)'), '머리 글: 추가')
+_es = get_prop(D, 'lblDaEdSys', 'Text')
+put_prop(D, 'lblDaEdSys', 'Text', '=If(gDaTab = 4 && IsBlank(gDaM.ID), "새 관리자, 저장하면 명단에 추가되고 변경 기록에 남습니다", ' + _es[1:] + ')', '시스템 줄: 추가')
+log.append('R20 관리자 명단: 추가 · 담당 사이트 목록')
