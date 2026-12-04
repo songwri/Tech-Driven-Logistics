@@ -1467,7 +1467,11 @@ after(B, _lc, img('imgScrollHint', _li, Image='=ScrollSvg', X='=481', Y='=654', 
                   Visible='=true  // 첫 화면 아래 가운데 아래로 표시, 내리면 함께 사라짐 · 웹과 같음'),
       '신청 화면 아래로 표시')
 _lc, _li = _last_child('scrAdmin', 'conPageAd')
-after('scrAdmin', _lc, img('imgAdmScrollHint', _li, Image='=ScrollSvg', X='=444', Y='=656', Width='=56', Height='=56', Tooltip='="아래에 예약 요청 목록이 있습니다"',
+after('scrAdmin', _lc, img('imgAdmScrollHint', _li, Image='=ScrollSvg', X='=451', Y='=672', Width='=42', Height='=42', Tooltip='="아래에 예약 요청 목록이 있습니다"',
                            Visible='=true  // 달력 아래 예약 요청 목록이 있다는 아래로 표시, 내리면 함께 사라짐 · 웹과 같음'),
       '예약 화면 아래로 표시')
+# 통계: 한 화면 아래로 이어지는 갤러리(galStatPage) 안 첫 화면 맨 아래에 같은 표시 (내리면 함께 올라가 사라짐)
+_lc, _li = _last_child('scrStats', 'galStatPage')
+after('scrStats', _lc, img('imgStatScrollHint', _li, Image='=ScrollSvg', X='=631', Y='=412', Width='=56', Height='=56', Tooltip='="아래로 내려 더 보세요"',
+                           Visible='=true  // 통계 첫 화면 아래 가운데 아래로 표시, 내리면 함께 사라짐 · 웹과 같음'), '통계 아래로 표시')
 log.append('R22 신청 화면: 스크롤 안내 깜빡임 · 투어 언어 두 줄 구분 · 방문증 고객사 통역')

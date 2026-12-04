@@ -7,13 +7,25 @@ import { useEffect, useState } from 'react'
  */
 export function ScrollDownHint({ label, targetId, show = true }: { label: string; targetId?: string; show?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
+  // 페이지가 한 화면보다 충분히 길 때만 보인다 (탭을 바꿔 길이가 달라져도 다시 확인)
+  const [scrollable, setScrollable] = useState(false)
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 120)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const check = () => {
+      setScrolled(window.scrollY > 120)
+      setScrollable(document.documentElement.scrollHeight - window.innerHeight > 200)
+    }
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    const observer = new ResizeObserver(check)
+    observer.observe(document.body)
+    return () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+      observer.disconnect()
+    }
   }, [])
-  if (!show || scrolled) return null
+  if (!show || scrolled || !scrollable) return null
   const go = () => {
     const el = targetId ? document.getElementById(targetId) : null
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })

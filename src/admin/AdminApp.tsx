@@ -447,6 +447,10 @@ function AdminDashboard({ site }: { site: AdminSite }) {
             </div>
           )}
 
+          <ScrollDownHint
+            label={tab === 'dashboard' ? '아래에 예약 요청 목록이 있습니다' : '아래로 내려 더 볼 수 있습니다'}
+            targetId={tab === 'dashboard' ? 'request-list' : undefined}
+          />
           {tab === 'dashboard' ? (
             <>
               <div className="grid grid-cols-2 border border-warm-300/50 bg-white lg:grid-cols-4">
@@ -498,7 +502,6 @@ function AdminDashboard({ site }: { site: AdminSite }) {
                 onBlock={readOnly ? undefined : (start, end) => setBlockRange({ start, end })}
               />
 
-              <ScrollDownHint label="아래에 예약 요청 목록이 있습니다" targetId="request-list" />
               <section id="request-list" className="scroll-mt-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3">
