@@ -3,6 +3,7 @@ import { Check, CircleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/Button'
 import { SchedulePicker } from './SchedulePicker'
+import { ScrollDownHint } from '../ui/ScrollDownHint'
 import { CompanyFields, HostFields, PrivacyConsent, PurposeFields, SectionTitle, VisitorsFields } from './VisitFields'
 import { submitReservation, isLiveBackend } from '@/lib/labApi'
 import { GUESTBOOK_URL } from '@/lib/routes'
@@ -330,7 +331,11 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
   )
 
   const submitButton = (
-    <Button type="submit" disabled={status === 'sending'} className="whitespace-nowrap">
+    <Button
+      type="submit"
+      disabled={status === 'sending'}
+      className={cn('whitespace-nowrap', openProblems.length === 0 && status !== 'sending' && 'hotspot-pulse')}
+    >
       {status === 'sending' ? '접수 중…' : '예약 신청하기'}
     </Button>
   )
@@ -439,6 +444,7 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
 
   return (
     <form onSubmit={handleSubmit} noValidate className="grid gap-10 lg:grid-cols-[1fr_260px]">
+      <ScrollDownHint label="아래로 내려 더 입력해 주세요" />
       <div className="min-w-0">
         {sections}
         <div className="mt-6 hidden items-center justify-end gap-4 lg:flex">

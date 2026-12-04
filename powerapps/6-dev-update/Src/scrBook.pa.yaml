@@ -23,6 +23,10 @@
 #   · (개발자 버전) 투어 언어 기타 + 언어 이름 칸 (btnLangEtc · txtLangEtc, R9) · 웹은 한국어 · 영어 · 중국어만
 #   · (개발자 버전) 고른 투어 색 틀 recTourFrame · lblTourBand (R11) · 웹에는 없음
 #   · (개발자 버전) 투어 고르기 팝업 galTourPick · 띠의 btnTourChange (R15) · 웹은 맨 위 투어 칸에서 고름
+#   · (개발자 버전) 투어 팝업 크기가 투어 수에 맞춰 변함 (R18) · 웹에는 없음
+#   · (개발자 버전) 필수 항목을 모두 채우면 신청하기 둘레 효과 imgNextPulse (R18) · 웹은 CSS 효과
+#   · (개발자 버전) 가이드 안내 언어 / 고객사 통역 구분 줄 lblInterpNote (R22) · 웹은 두 칸으로 나눠 보여줌
+#   · (개발자 버전) 비어 있는 필수 칸 노랑 음영 (R19) · 웹에는 없음
 Screens:
   scrBook:
     Properties:

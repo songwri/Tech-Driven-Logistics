@@ -398,7 +398,7 @@ function LanguageFields({ draft, onChange }: { draft: VisitDraft; onChange: Patc
   const languageName = tourLanguageName(draft)
   return (
     <div className="border border-warm-300/50 bg-cream/40 p-4">
-      <FieldLabel required>투어 진행 언어</FieldLabel>
+      <FieldLabel required>가이드 안내 언어</FieldLabel>
       <div className="mt-1.5 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="투어 진행 언어">
         {LANGUAGE_CHOICES.map((choice) => (
           <Chip
@@ -413,24 +413,24 @@ function LanguageFields({ draft, onChange }: { draft: VisitDraft; onChange: Patc
         ))}
         <span className="text-[12px] text-warm-600">
           {draft.language === 'foreign'
-            ? `${languageName}로 안내 가능한 인력을 배정합니다.`
-            : '기본은 한국어로 안내합니다.'}
+            ? `우리 가이드가 ${languageName}로 직접 안내합니다. 가이드 배정에 쓰입니다.`
+            : '우리 가이드가 이 언어로 직접 안내합니다. 기본은 한국어입니다.'}
         </span>
       </div>
 
       <div className="mt-4 border-t border-warm-300/40 pt-3">
-        <FieldLabel required>방문 측(고객사) 통역 동반</FieldLabel>
+        <FieldLabel>고객사 통역 (선택)</FieldLabel>
         <div className="mt-1.5 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="통역 동반">
           <Chip multi={false} selected={!draft.interpreter} onClick={() => onChange({ interpreter: false, interpreterLanguage: '' })}>
-            통역 없음
+            통역 없음 (가이드가 직접 안내)
           </Chip>
           <Chip multi={false} selected={draft.interpreter} onClick={() => onChange({ interpreter: true })}>
-            통역 동반
+            고객사에서 통역을 직접 준비해 옴
           </Chip>
           <span className="text-[12px] text-warm-600">
             {draft.interpreter
-              ? `${languageName}로 안내하면 함께 오는 통역이 방문객에게 전달합니다.`
-              : '방문객이 진행 언어로 바로 들을 수 있는 경우'}
+              ? `가이드는 ${languageName}로 안내하고, 함께 오는 고객사 통역이 방문객 언어로 전달합니다.`
+              : '통역 없이 위에서 선택한 언어로 바로 들을 수 있는 경우'}
           </span>
         </div>
         {draft.interpreter && (

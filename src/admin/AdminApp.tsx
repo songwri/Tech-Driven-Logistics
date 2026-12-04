@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ScrollDownHint } from '@/components/ui/ScrollDownHint'
 import { BarChart3, CalendarRange, FileDown, FileInput, LogOut, MessageSquareText, Plus, RefreshCw, RotateCcw, UserCheck, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/ui/Logo'
@@ -446,6 +447,10 @@ function AdminDashboard({ site }: { site: AdminSite }) {
             </div>
           )}
 
+          <ScrollDownHint
+            label={tab === 'dashboard' ? '아래에 예약 요청 목록이 있습니다' : '아래로 내려 더 볼 수 있습니다'}
+            targetId={tab === 'dashboard' ? 'request-list' : undefined}
+          />
           {tab === 'dashboard' ? (
             <>
               <div className="grid grid-cols-2 border border-warm-300/50 bg-white lg:grid-cols-4">
