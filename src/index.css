@@ -29,6 +29,17 @@ html {
     font-size: 14.5px;
   }
 }
+/* 2560 같은 큰 화면에서는 한 단계씩 더 줄여 글자가 커 보이지 않게 */
+@media (min-width: 1920px) {
+  html {
+    font-size: 14px;
+  }
+}
+@media (min-width: 2400px) {
+  html {
+    font-size: 13.5px;
+  }
+}
 
 /* 버튼 · 달력 날짜 · 선택 칩은 글자가 드래그로 잡히면 눌러지지 않는 것처럼 느껴지므로 선택 · 끌기 막음 */
 button,

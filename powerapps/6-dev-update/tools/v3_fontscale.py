@@ -2,7 +2,8 @@
 #   v3_nodots.py 뒤, 맨 마지막에 실행. Src/*.pa.yaml 의 'Size: =숫자' 줄만 바꿈 (If(IsBlank(gDate), 17, 24) 한 곳은 따로)
 import re as _re
 
-_FS = {13: 12, 14: 13, 15: 14, 16: 14, 17: 15, 18: 16, 20: 18, 24: 21, 26: 23, 28: 25, 30: 27, 34: 30, 36: 32, 38: 34}
+# 2560x1600 같은 큰 화면에서는 캔버스가 2배 가까이 확대되므로 제목 · 큰 숫자일수록 더 줄여 본문과 차이(위계)를 좁힘
+_FS = {13: 12, 14: 13, 15: 13, 16: 14, 17: 15, 18: 15, 20: 17, 24: 20, 26: 22, 28: 24, 30: 26, 34: 28, 36: 30, 38: 32}
 _fs_n = 0
 
 
@@ -21,7 +22,7 @@ for _nm in ms_order:
         continue
     _s = mfiles[_nm].decode('utf-8')
     _t = _re.sub(r'(?m)^( *Size: =)(\d+)[ \t]*$', _fs_sub, _s)
-    _t = _t.replace('Size: =If(IsBlank(gDate), 17, 24)', 'Size: =If(IsBlank(gDate), 15, 22)')
+    _t = _t.replace('Size: =If(IsBlank(gDate), 15, 20)')
     if _t != _s:
         mfiles[_nm] = _t.encode('utf-8')
 log.append(f'글자 크기 한 단계 줄임: {_fs_n}곳')
