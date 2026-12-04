@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ScrollDownHint } from '@/components/ui/ScrollDownHint'
 import { BarChart3, CalendarRange, FileDown, FileInput, LogOut, MessageSquareText, Plus, RefreshCw, RotateCcw, UserCheck, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/ui/Logo'
@@ -497,6 +498,7 @@ function AdminDashboard({ site }: { site: AdminSite }) {
                 onBlock={readOnly ? undefined : (start, end) => setBlockRange({ start, end })}
               />
 
+              <ScrollDownHint label="아래에 예약 요청 목록이 있습니다" targetId="request-list" />
               <section id="request-list" className="scroll-mt-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3">

@@ -352,10 +352,27 @@ body.plain-bg {
   }
 }
 
-.scroll-hint > span {
-  animation: scroll-hint-blink 1.4s ease-in-out infinite;
+.scroll-down-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 30;
+  transform: translateX(-50%);
+  cursor: pointer;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.18));
 }
-@keyframes scroll-hint-blink {
-  0%, 100% { opacity: 1; transform: translateY(0); }
-  50% { opacity: 0.3; transform: translateY(4px); }
+.scroll-down-dot {
+  animation: scroll-down-bounce 1.6s ease-in-out infinite;
+}
+.scroll-down-ring {
+  transform-origin: 28px 28px;
+  animation: scroll-down-ring 1.6s ease-out infinite;
+}
+@keyframes scroll-down-bounce {
+  0%, 100% { transform: translateY(-3px); }
+  50% { transform: translateY(3px); }
+}
+@keyframes scroll-down-ring {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(1.5); opacity: 0; }
 }

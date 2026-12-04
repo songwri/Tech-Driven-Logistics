@@ -1440,21 +1440,34 @@ for c_, dy in (('shCardBiz', 3), ('cardBiz', 0)):
 # 방문증 언어 줄: 통역 → 고객사 통역
 put_prop(B, 'lblPassV3', 'Text', get_prop(B, 'lblPassV3', 'Text').replace('" (통역)"', '" (고객사 통역)"'), '방문증: 고객사 통역 표기')
 
-# --- 아래로 내려 달라는 안내(깜빡임): 날짜와 시간을 고른 뒤 아래 입력을 시작하기 전까지 폼 아래 가운데에 보임
+# --- 아래로 내려 보라는 표시(신청 화면 · 예약 화면 같은 모양): 빨간 동그라미 안 아래 세모가 위아래로 움직이고 둘레가 번져 나감
+#     스크롤 영역 안 첫 화면 맨 아래에 두어, 내리면 함께 올라가 사라짐 (Power Apps 는 스크롤 위치를 못 읽음)
 _ap2 = mfiles[yname('App')].decode('utf-8')
 _oi2 = re.search(r'( *)// \[PA 전용\] 투어 고르기 팝업 크기\(투어 수에 맞춤\)', _ap2)
 assert _oi2
+_an = 'dur=\'1.6s\' repeatCount=\'indefinite\''
 edit('App', _oi2.group(0),
-     _oi2.group(1) + '// [PA 전용] 아래로 스크롤 안내 그림(깜빡임 + 화살표 움직임) · 웹은 같은 안내를 CSS 로\n'
-     + _oi2.group(1) + 'ScrollSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 300 52\'>'
-     + '<g><animate attributeName=\'opacity\' values=\'1;0.25;1\' dur=\'1.4s\' repeatCount=\'indefinite\'/>'
-     + '<rect x=\'4\' y=\'4\' width=\'292\' height=\'44\' rx=\'22\' fill=\'rgb(46,40,38)\'/>'
-     + '<text x=\'138\' y=\'32\' text-anchor=\'middle\' font-family=\'Malgun Gothic,Segoe UI,sans-serif\' font-size=\'16\' font-weight=\'700\' fill=\'white\'>아래로 스크롤해 주세요</text>'
-     + '<path d=\'M262 20 L270 29 L278 20\' fill=\'none\' stroke=\'white\' stroke-width=\'3\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>'
-     + '<animateTransform attributeName=\'transform\' type=\'translate\' values=\'0 -3;0 4;0 -3\' dur=\'1.4s\' repeatCount=\'indefinite\'/></path></g></svg>");\n'
-     + _oi2.group(0), why='스크롤 안내 그림 수식')
-after(B, 'conBookBody',
-      img('imgScrollHint', 6, Image='=ScrollSvg', X='=699', Y='=702', Width='=300', Height='=52',
-          Visible='=!IsBlank(gDate) && !IsBlank(gSlot.Slot) && IsBlank(txtHostName.Text) && !gShowTourPick  // [PA 전용] 날짜와 시간을 고른 뒤 담당자 이름을 적기 전까지 아래로 스크롤 안내 · 웹은 CSS 로'),
-      '스크롤 안내')
+     _oi2.group(1) + '// 아래로 내려 보라는 표시(동그라미 안 아래 세모, 움직임) · 웹 ScrollDownHint 와 같은 모양\n'
+     + _oi2.group(1) + 'ScrollSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 56 56\'>'
+     + f'<circle cx=\'28\' cy=\'28\' r=\'18\' fill=\'none\' stroke=\'rgb(167,43,43)\' stroke-width=\'2\'>'
+     + f'<animate attributeName=\'r\' values=\'18;27\' {_an}/><animate attributeName=\'stroke-opacity\' values=\'0.7;0\' {_an}/></circle>'
+     + f'<g><animateTransform attributeName=\'transform\' type=\'translate\' values=\'0 -3;0 3;0 -3\' {_an}/>'
+     + '<circle cx=\'28\' cy=\'28\' r=\'18\' fill=\'rgb(167,43,43)\'/><path d=\'M20 24 L36 24 L28 34 Z\' fill=\'white\'/></g></svg>");\n'
+     + _oi2.group(0), why='아래로 표시 그림 수식')
+
+
+def _last_child(screen, parent):
+    b = block(screen, parent)
+    ind = len(re.match(r'( *)- ', b).group(1)) + 6
+    return re.findall(r'\n {%d}- (\w+):' % ind, b)[-1], ind
+
+
+_lc, _li = _last_child(B, 'conBookPage')
+after(B, _lc, img('imgScrollHint', _li, Image='=ScrollSvg', X='=481', Y='=654', Width='=56', Height='=56', Tooltip='="아래로 내려 더 입력해 주세요"',
+                  Visible='=true  // 첫 화면 아래 가운데 아래로 표시, 내리면 함께 사라짐 · 웹과 같음'),
+      '신청 화면 아래로 표시')
+_lc, _li = _last_child('scrAdmin', 'conPageAd')
+after('scrAdmin', _lc, img('imgAdmScrollHint', _li, Image='=ScrollSvg', X='=444', Y='=656', Width='=56', Height='=56', Tooltip='="아래에 예약 요청 목록이 있습니다"',
+                           Visible='=true  // 달력 아래 예약 요청 목록이 있다는 아래로 표시, 내리면 함께 사라짐 · 웹과 같음'),
+      '예약 화면 아래로 표시')
 log.append('R22 신청 화면: 스크롤 안내 깜빡임 · 투어 언어 두 줄 구분 · 방문증 고객사 통역')
