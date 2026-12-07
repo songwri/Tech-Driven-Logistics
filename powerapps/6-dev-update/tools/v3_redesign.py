@@ -1661,3 +1661,35 @@ _scr = mfiles[yname(D)].decode('utf-8')
 _last = re.findall(r'\n {6}- (\w+):\n', _scr)[-1]
 after(D, _last, _y, '설정 항목 화면')
 log.append('R24 데이터 관리 설정 항목: 업종, 방문 목적, 쉬는 날, 가이드 명단')
+
+# =====================================================================================================
+# R25. 12/7: 아래로 표시를 조용한 글자 알약으로 (흰 바탕 · 얇은 테두리 · 진회색 글자 · 얇은 꺾쇠)
+#      빨강은 [신청하기] 에만. 꺾쇠는 처음에 두 번만 살짝 끄덕이고 멈춤. 스크롤 영역 안이라 내리면 함께 사라짐 (웹 ScrollDownHint 와 같은 모양)
+# =====================================================================================================
+_ap = mfiles[yname('App')].decode('utf-8')
+_m = re.search(r'ScrollSvg = "data:image/svg\+xml;utf8," & EncodeUrl\(".*?"\);\n', _ap)
+assert _m
+edit('App', _m.group(0),
+     'ScrollSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\'>'
+     '<path d=\'M4 6 L8 10 L12 6\' fill=\'none\' stroke=\'rgb(83,74,71)\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>'
+     '<animateTransform attributeName=\'transform\' type=\'translate\' values=\'0 0;0 2.5;0 0\' dur=\'0.9s\' begin=\'0.6s\' repeatCount=\'2\'/></path></svg>");\n',
+     why='아래로 표시: 얇은 꺾쇠, 두 번만 끄덕임')
+
+
+def _pill(screen, parent, old, pre, x, y, w, text, tip):
+    delete(screen, old, f'아래로 표시 바꿈: {old}')
+    lc, li = _last_child(screen, parent)
+    y_ = (btn(f'btn{pre}Hint', li, text, border='=cLine', X=f'={x}', Y=f'={y}', Width=f'={w}', Height='=36', Size='=12', FontWeight='=FontWeight.Normal',
+              Color='=cInk2', HoverColor='=cInk2', HoverFill='=cSurface', PressedFill='=cSurface', PaddingLeft='=16', PaddingRight='=36',
+              RadiusTopLeft='=18', RadiusTopRight='=18', RadiusBottomLeft='=18', RadiusBottomRight='=18', Tooltip=f'="{tip}"',
+              OnSelect='=false  // 첫 화면 아래 가운데 아래로 표시(글자 알약), 내리면 함께 사라짐 · 웹 ScrollDownHint 와 같음')
+          + img(f'img{pre}Hint', li, Image='=ScrollSvg', X=f'={x + w - 32}', Y=f'={y + 10}', Width='=16', Height='=16'))
+    after(screen, lc, y_, f'아래로 표시 글자 알약: {pre}')
+
+
+_pill('scrBook', 'conBookPage', 'imgScrollHint', 'Book', 349, 664, 320,
+      '=If(IsBlank(lblBookMissing.Text), "아래에서 신청하기를 눌러 주세요", "아래에 입력할 항목이 " & CountRows(Split(lblBookMissing.Text, " · ")) & "개 더 있습니다")',
+      '아래로 내려 더 입력해 주세요')
+_pill('scrAdmin', 'conPageAd', 'imgAdmScrollHint', 'Adm', 362, 674, 220, '="아래에 예약 요청 목록"', '아래로 내리면 예약 요청 목록이 있습니다')
+_pill('scrStats', 'galStatPage', 'imgStatScrollHint', 'Stat', 549, 424, 220, '="아래로 더 보기"', '아래로 내려 더 보세요')
+log.append('R25 아래로 표시: 조용한 글자 알약')

@@ -444,7 +444,13 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
 
   return (
     <form onSubmit={handleSubmit} noValidate className="grid gap-10 lg:grid-cols-[1fr_260px]">
-      <ScrollDownHint label="아래로 내려 더 입력해 주세요" />
+      <ScrollDownHint
+        label={
+          doneCount < FORM_SECTIONS.length
+            ? `아래에 입력할 항목이 ${FORM_SECTIONS.length - doneCount}개 더 있습니다`
+            : '아래에서 예약 신청하기를 눌러 주세요'
+        }
+      />
       <div className="min-w-0">
         {sections}
         <div className="mt-6 hidden items-center justify-end gap-4 lg:flex">

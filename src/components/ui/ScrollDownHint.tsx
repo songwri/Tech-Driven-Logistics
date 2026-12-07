@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 /**
- * 아래로 내려 보라는 표시 (신청 화면 · 관리자 예약 화면 같은 모양).
- * 빨간 동그라미 안 아래 세모가 위아래로 움직이고 둘레가 번져 나간다. 조금이라도 내려가면 사라진다.
+ * 아래로 내려 보라는 표시 (신청 화면 · 관리자 화면 같은 모양, Power Apps 와도 같음).
+ * 화면 아래 가운데 조용한 글자 알약: 흰 바탕, 얇은 테두리, 진회색 글자, 얇은 꺾쇠.
+ * 꺾쇠는 처음에 두 번만 살짝 끄덕이고 멈춘다. 조금이라도 내려가면 사라진다.
  * 누르면 targetId 칸(없으면 한 화면 아래)으로 내려간다.
  */
 export function ScrollDownHint({ label, targetId, show = true }: { label: string; targetId?: string; show?: boolean }) {
@@ -32,14 +34,9 @@ export function ScrollDownHint({ label, targetId, show = true }: { label: string
     else window.scrollBy({ top: window.innerHeight * 0.7, behavior: 'smooth' })
   }
   return (
-    <button type="button" onClick={go} aria-label={label} title={label} className="scroll-down-hint">
-      <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
-        <circle className="scroll-down-ring" cx="28" cy="28" r="18" fill="none" stroke="#A72B2B" strokeWidth="2" />
-        <g className="scroll-down-dot">
-          <circle cx="28" cy="28" r="18" fill="#A72B2B" />
-          <path d="M20 24 L36 24 L28 34 Z" fill="#fff" />
-        </g>
-      </svg>
+    <button type="button" onClick={go} title={label} className="scroll-down-hint">
+      <span>{label}</span>
+      <ChevronDown width={16} height={16} strokeWidth={1.5} className="scroll-down-chevron" aria-hidden />
     </button>
   )
 }

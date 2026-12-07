@@ -354,24 +354,33 @@ body.plain-bg {
 
 .scroll-down-hint {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  left: 50%;
+  bottom: 16px;
   z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 16px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(83 74 71 / 0.16);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--color-warm-600);
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
   cursor: pointer;
-  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.18));
+  transition: border-color 150ms ease-out, color 150ms ease-out;
 }
-.scroll-down-dot {
-  animation: scroll-down-bounce 1.6s ease-in-out infinite;
+.scroll-down-hint:hover {
+  border-color: rgb(83 74 71 / 0.32);
+  color: var(--color-warm-800);
 }
-.scroll-down-ring {
-  transform-origin: 28px 28px;
-  animation: scroll-down-ring 1.6s ease-out infinite;
+.scroll-down-chevron {
+  animation: scroll-down-nod 0.9s ease-out 0.6s 2;
 }
-@keyframes scroll-down-bounce {
-  0%, 100% { transform: translateY(-3px); }
-  50% { transform: translateY(3px); }
-}
-@keyframes scroll-down-ring {
-  from { transform: scale(1); opacity: 0.7; }
-  to { transform: scale(1.5); opacity: 0; }
+@keyframes scroll-down-nod {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.5px); }
 }
