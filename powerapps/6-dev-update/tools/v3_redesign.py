@@ -1475,3 +1475,13 @@ _lc, _li = _last_child('scrStats', 'galStatPage')
 after('scrStats', _lc, img('imgStatScrollHint', _li, Image='=ScrollSvg', X='=631', Y='=412', Width='=56', Height='=56', Tooltip='="아래로 내려 더 보세요"',
                            Visible='=true  // 통계 첫 화면 아래 가운데 아래로 표시, 내리면 함께 사라짐 · 웹과 같음'), '통계 아래로 표시')
 log.append('R22 신청 화면: 스크롤 안내 깜빡임 · 투어 언어 두 줄 구분 · 방문증 고객사 통역')
+
+# =====================================================================================================
+# R23. 언슬롭 다듬기(12/7): 영문 대문자 머리말 → 한국어, 방문증 절취선(웹 신청 요약 카드와 같은 모양)
+#      글자 크기는 그대로 둠 (작은 화면에서 만들고 큰 모니터에서 쓰는 앱이라 일부러 작게 맞춘 값)
+# =====================================================================================================
+put_prop('scrBook', 'lblPassCap', 'Text', '="방문증"', '방문증 머리말: 영문 대문자 대신 한국어')
+put_prop('scrBook', 'lblPassCap', 'Size', '=10', '방문증 머리말 크기')
+for k_, v_ in (('Fill', '=Color.Transparent'), ('BorderStyle', '=BorderStyle.Dashed'), ('BorderThickness', '=1'), ('BorderColor', '=RGBA(120, 128, 138, 1)')):
+    put_prop('scrBook', 'recPassL4', k_, v_, f'방문증 절취선 {k_}')
+log.append('R23 언슬롭: 방문증 머리말 한국어 · 절취선')

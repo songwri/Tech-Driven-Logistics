@@ -280,7 +280,7 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
           </Button>
           <a
             href={GUESTBOOK_URL}
-            className="inline-flex flex-1 items-center justify-center rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+            className="inline-flex flex-1 items-center justify-center rounded-[2px] bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
           >
             방명록 보기
           </a>
@@ -346,10 +346,10 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
         <SectionTitle index="1" done={problems.schedule === null}>
           투어 · 일정
         </SectionTitle>
-        <p className="mb-4 flex items-start gap-1.5 text-[13px] leading-snug text-[#c2410c]">
+        <p className="mb-4 flex items-start gap-1.5 text-[13px] leading-snug text-warm-600">
           <CircleAlert width={14} height={14} className="mt-0.5 shrink-0" aria-hidden />
           <span>
-            방문일 미정 상태로 여러 날짜를 동시에 신청하지 마세요. <b>대기 중인 예약이 2건 이상이면 임의 반려될 수 있습니다.</b>
+            방문일이 정해진 뒤 <b className="font-semibold text-warm-800">한 번에 1건만</b> 신청해 주세요.
           </span>
         </p>
         <SchedulePicker
@@ -455,9 +455,14 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
       {/* 데스크톱: 우측 고정 요약 패널 / 모바일: 하단 고정 바 */}
       <aside className="hidden lg:block">
         <div className="sticky top-6 space-y-5 border border-warm-300/50 bg-white p-5">
-          <p className="text-[15px] font-bold text-warm-800">신청 요약</p>
+          {/* 방문증 모양: 위 빨간 띠, 요약과 진행 사이 점선 절취선 (Power Apps 방문증과 같은 모양) */}
+          <div className="-mx-5 -mt-5 h-1 bg-brand" aria-hidden />
+          <div className="flex items-baseline justify-between">
+            <p className="text-[15px] font-bold text-warm-800">신청 요약</p>
+            <p className="font-mono text-[12px] text-warm-600">방문증</p>
+          </div>
           {summaryList}
-          <div className="border-t border-warm-300/40 pt-4">
+          <div className="border-t border-dashed border-warm-300 pt-4">
             <div className="mb-3 flex items-baseline justify-between">
               <p className="text-[13px] font-semibold text-warm-800">입력 진행</p>
               <p className="font-mono text-[13px] tabular-nums text-warm-600">
@@ -466,8 +471,8 @@ export function ReservationForm({ busy, closedDays, scheduleLoading }: Reservati
             </div>
             <div className="mb-3 h-1 overflow-hidden bg-warm-300/30">
               <div
-                className="h-full bg-[#2f9e44] transition-[width] duration-300"
-                style={{ width: `${(doneCount / FORM_SECTIONS.length) * 100}%` }}
+                className="h-full origin-left bg-[#2f9e44] transition-transform duration-300 ease-out"
+                style={{ transform: `scaleX(${doneCount / FORM_SECTIONS.length})` }}
               />
             </div>
             <ProgressSteps problems={problems} vertical flagged={showErrors} />

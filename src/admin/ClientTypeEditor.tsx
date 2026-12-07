@@ -41,7 +41,7 @@ export function ClientTypeEditor({
 
   return (
     <div className="space-y-3 border border-warm-300/60 bg-cream/40 p-3">
-      <p className="font-mono text-[11px] uppercase tracking-wider text-warm-600">고객 구분 변경</p>
+      <p className="text-[12px] font-medium text-warm-600">고객 구분 변경</p>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="고객 구분">
         {CHOICES.map((item) => (
           <button

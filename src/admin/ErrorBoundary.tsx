@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div className="min-h-screen bg-[#f7f6f5] px-4 py-16">
         <div className="mx-auto max-w-xl border border-warm-300/50 bg-white p-8">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-brand">Admin</p>
+          <p className="text-[13px] font-medium text-brand">Admin</p>
           <h1 className="mt-2 text-xl font-bold text-warm-800">화면을 표시하는 중 오류가 났습니다</h1>
           <p className="mt-2 text-sm leading-relaxed text-warm-600">
             저장된 데이터는 그대로입니다. 새로고침하면 다시 불러옵니다. 계속되면 아래 오류 내용을 복사해 알려 주세요.

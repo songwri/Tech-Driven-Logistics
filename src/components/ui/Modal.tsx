@@ -80,7 +80,7 @@ export function Modal({ title, eyebrow, description, onClose, children, classNam
         </button>
 
         {eyebrow && (
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-brand">{eyebrow}</p>
+          <p className="text-[13px] font-medium text-brand">{eyebrow}</p>
         )}
         <h3 id="lab-modal-title" className="mt-2 text-2xl font-bold text-warm-800">
           {title}

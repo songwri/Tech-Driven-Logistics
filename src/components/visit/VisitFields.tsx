@@ -101,7 +101,7 @@ export function Chip({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'inline-flex min-h-9 items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13px] transition',
+        'inline-flex min-h-9 items-center gap-1 rounded-[2px] border px-3.5 py-1.5 text-[13px] transition-colors',
         selected
           ? 'border-brand bg-brand text-white shadow-sm'
           : 'border-warm-300/70 bg-white text-warm-800 hover:border-brand/60 hover:text-brand',

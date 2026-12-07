@@ -72,7 +72,7 @@ export function GuestbookWall({ entries }: { entries: GuestbookEntry[] }) {
   if (entries.length === 0) {
     return (
       <div className="border border-dashed border-warm-300/60 px-6 py-16 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-warm-300">No entries yet</p>
+        <p className="text-[13px] text-warm-600">No entries yet</p>
         <p className="mt-3 text-sm text-warm-600">
           아직 남겨진 방명록이 없습니다. TDL Lab의 첫 방문 기록을 남겨주세요.
         </p>
