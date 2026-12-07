@@ -354,10 +354,9 @@ body.plain-bg {
 
 .scroll-down-hint {
   position: fixed;
-  left: 50%;
-  bottom: 20px;
+  right: 24px;
+  bottom: 24px;
   z-index: 30;
-  transform: translateX(-50%);
   cursor: pointer;
   filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.18));
 }
