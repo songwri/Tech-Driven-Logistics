@@ -1485,3 +1485,179 @@ put_prop('scrBook', 'lblPassCap', 'Size', '=10', '방문증 머리말 크기')
 for k_, v_ in (('Fill', '=Color.Transparent'), ('BorderStyle', '=BorderStyle.Dashed'), ('BorderThickness', '=1'), ('BorderColor', '=RGBA(120, 128, 138, 1)')):
     put_prop('scrBook', 'recPassL4', k_, v_, f'방문증 절취선 {k_}')
 log.append('R23 언슬롭: 방문증 머리말 한국어 · 절취선')
+
+# =====================================================================================================
+# R24. 12/7: 데이터 관리 > [설정 항목] 탭 (데이터 관리자만)
+#      ① 업종 ② 방문 목적: 넣고 빼기 · 순서 · 사용 안 함 (삭제 대신, 지난 통계 보존). '기타' 는 잠금(항상 맨 끝)
+#      ③ 쉬는 날: 앱에 든 2026~2045 공휴일 밖의 임시공휴일 · 선거일 · 회사 휴무 → 모든 투어 막힘 + 영업일 계산에 반영
+#      ④ 가이드 명단: GuideRoster 추가 · 수정 · 삭제
+#      새 SharePoint 목록 없이 기존 목록에 저장 (가져오기만으로 바로 동작):
+#        선택 항목 = TourBusy 행 (MonthKey 'OPT', Kind '선택:업종' 등, Reason = 이름, CFrom = 순서, CTo = 1 사용 / 0 사용 안 함)
+#        쉬는 날   = TourBusy 막힘 행 (Title 'HOL-yyyymmdd', 하루 전체 0~1440, Reason '공휴일 이름')
+# =====================================================================================================
+D = 'scrData'
+V6 = 'gDaTab = 6'
+_ap = mfiles[yname('App')].decode('utf-8')
+_m = re.search(r'\n( *)Industries = \[', _ap)
+assert _m
+_i = _m.group(1)
+edit('App', 'Industries = [', 'IndustriesBase = [', why='업종 기본 목록 이름')
+edit('App', 'Purposes = [', 'PurposesBase = [', why='방문 목적 기본 목록 이름')
+edit('App', '      HolidayKeys = Holidays;\n',
+     _i + '// [PA 전용] 데이터 관리 설정 항목: 선택 항목과 쉬는 날을 TourBusy 에 두고 읽음 · 웹에는 없음\n'
+     + _i + 'OptRows = Filter(TourBusy, MonthKey = "OPT");\n'
+     + _i + 'Industries = With({o: Sort(Filter(OptRows, Kind = "선택:업종" && CTo = 1), CFrom)}, If(IsEmpty(o), IndustriesBase, ForAll(o, {Value: Reason})));\n'
+     + _i + 'Purposes = With({o: Sort(Filter(OptRows, Kind = "선택:방문 목적" && CTo = 1), CFrom)}, If(IsEmpty(o), PurposesBase, ForAll(o, {Value: Reason})));\n'
+     + _i + 'HolidayExtra = Filter(TourBusy, StartsWith(Title, "HOL-"));\n'
+     + _i + 'HolidayKeys = Ungroup(Table({h: ShowColumns(Holidays, Value)}, {h: ForAll(HolidayExtra, {Value: DateKey})}), h);\n',
+     why='선택 항목 · 쉬는 날 수식')
+# 일정 막기 목록에는 선택 항목 행을 안 보임
+_t = mfiles[yname(D)].decode('utf-8')
+_o = 'Filter(TourBusy, StartsWith(Title, gDaQ))'
+assert _t.count(_o) == 1
+edit(D, _o, 'Filter(TourBusy, StartsWith(Title, gDaQ) && MonthKey <> "OPT")', why='일정 막기 목록: 선택 항목 행 뺌')
+
+# --- 탭 6개로: 폭 212, 간격 9
+for n_ in range(1, 6):
+    geo(D, f'btnDaTab{n_}', x=24 + (n_ - 1) * 221, w=212)
+_b5 = block(D, 'btnDaTab5')
+_b6 = (_b5.replace('- btnDaTab5:', '- btnDaTab6:', 1).replace('gDaTab = 5', V6).replace('Set(gDaTab, 5)', 'Set(gDaTab, 6); Set(gSetTab, If(IsBlank(gSetTab), 1, gSetTab))')
+       .replace('="변경 기록 " & CountRows(colDaLog) & "건" & Char(10) & "DataAdminLog"', '="설정 항목" & Char(10) & "선택 항목, 쉬는 날, 가이드"')
+       .replace('X: =1088', 'X: =1129'))
+assert '설정 항목' in _b6 and 'gSetTab' in _b6
+after(D, 'btnDaTab5', _b6, '설정 항목 탭')
+
+LOG = ('IfError(Patch(DataAdminLog, Defaults(DataAdminLog), {Title: $T, ListName: "$L", Action: "$A", ItemId: $I, ActorEmail: Lower(User().Email), Changes: $C, BeforeJson: "", AfterJson: ""}), '
+       'Notify("변경 기록(DataAdminLog)을 남기지 못했습니다.", NotificationType.Warning))')
+
+
+def _log(t, l, a, i, c):
+    return LOG.replace('$T', t).replace('$L', l).replace('$A', a).replace('$I', i).replace('$C', c)
+
+
+def _txt(name, x, y, w, hint, vis, default='=""', extra=None):
+    p = {'Default': default, 'HintText': hint, 'X': f'={x}', 'Y': f'={y}', 'Width': f'={w}', 'Height': '=36', 'BorderColor': '=cLine', 'BorderThickness': '=1',
+         'Color': '=If(IsBlank(Self.Text), cInk3, cInk)', 'Fill': '=cSurface', 'FocusedBorderColor': '=cInk', 'Font': "=Font.'Segoe UI'", 'HoverBorderColor': '=cInk3',
+         'PaddingLeft': '=10', 'PaddingRight': '=10', 'RadiusBottomLeft': '=2', 'RadiusBottomRight': '=2', 'RadiusTopLeft': '=2', 'RadiusTopRight': '=2', 'Size': '=13',
+         'Visible': vis}
+    p.update(extra or {})
+    return ctl_yaml(name, 'Classic/TextInput@2.3.2', p, 6)
+
+
+K = 'If(gSetTab = 1, "선택:업종", "선택:방문 목적")'
+OPT = f'{V6} && gSetTab < 3'
+ERR_TB = 'Notify("저장하지 못했습니다. TourBusy 목록 편집 권한을 확인해 주세요.", NotificationType.Error)'
+
+# --- 바탕 · 작은 탭 · 안내
+_y = ''
+_y += rect('recSetBg', 6, X='=0', Y='=224', Width='=1366', Height='=544', Fill='=cBg', Visible=f'={V6}')
+for n_, (t_, x_) in enumerate((('업종', 40), ('방문 목적', 164), ('쉬는 날', 288), ('가이드 명단', 412)), 1):
+    _y += btn(f'btnSetTab{n_}', 6, f'="{t_}"', fill=f'=If(gSetTab = {n_}, cInk, cSurface)', color=f'=If(gSetTab = {n_}, cWhite, cInk)', border='=cLine',
+              X=f'={x_}', Y='=236', Width='=116', Height='=32', Size='=12', Visible=f'={V6}',
+              OnSelect=f'=Set(gSetTab, {n_}); Set(gSetG, Blank()); Set(gSetDelAsk, false)  // [PA 전용] 설정 항목 작은 탭 · 웹에는 없음')
+_y += lbl('lblSetSub', 6, Text='=Switch(gSetTab, 1, "신청 화면의 업종 목록입니다. 순서대로 보이고, 사용 안 함은 신청 화면에서만 숨습니다.", 2, "신청 화면의 방문 목적 목록입니다. 순서대로 보이고, 사용 안 함은 신청 화면에서만 숨습니다.", 3, "따로 쉬는 날 목록입니다. 넣은 날은 모든 투어가 막힙니다.", "투어 가이드 명단입니다. 가이드 배정 화면이 이 순서로 보여 줍니다.")',
+          X='=540', Y='=242', Width='=786', Height='=20', Size='=12', Color='=cInk2', Wrap='=false', Visible=f'={V6}')
+# --- 왼쪽 목록: 선택 항목 · 쉬는 날
+_rows = (rect('recSoLine', 10, X='=0', Y='=43', Width='=620', Height='=1', Fill='=cLine')
+         + lbl('lblSoName', 10, Text='=If(gSetTab = 3, ThisItem.DateKey & "   " & Substitute(ThisItem.Reason, "공휴일 ", ""), ThisItem.Reason)', X='=12', Y='=0', Width='=260', Height='=44', Size='=13',
+               Color='=If(gSetTab < 3 && ThisItem.CTo <> 1, cInk3, cInk)', Wrap='=false')
+         + lbl('lblSoState', 10, Text='=If(gSetTab = 3, Mid("일월화수목금토", Weekday(DateValue(ThisItem.DateKey)), 1) & "요일", If(ThisItem.CTo = 1, "사용 중", "사용 안 함"))',
+               X='=280', Y='=0', Width='=90', Height='=44', Size='=12', Color='=If(gSetTab < 3 && ThisItem.CTo = 1, cGreen, cInk3)', Wrap='=false')
+         + btn('btnSoUp', 10, '="▲"', border='=cLine', X='=380', Y='=8', Width='=36', Height='=28', Size='=11', Visible='=gSetTab < 3 && ThisItem.Reason <> "기타"',
+               OnSelect='=With({m: ThisItem}, With({p: First(Sort(Filter(TourBusy, MonthKey = "OPT" && Kind = m.Kind && Reason <> "기타" && CFrom < m.CFrom), CFrom, SortOrder.Descending))}, '
+                        'If(!IsBlank(p), Patch(TourBusy, p, {CFrom: m.CFrom}); Patch(TourBusy, m, {CFrom: p.CFrom}))))  // [PA 전용] 선택 항목 순서 올림 · 웹에는 없음')
+         + btn('btnSoDn', 10, '="▼"', border='=cLine', X='=420', Y='=8', Width='=36', Height='=28', Size='=11', Visible='=gSetTab < 3 && ThisItem.Reason <> "기타"',
+               OnSelect='=With({m: ThisItem}, With({p: First(Sort(Filter(TourBusy, MonthKey = "OPT" && Kind = m.Kind && Reason <> "기타" && CFrom > m.CFrom), CFrom))}, '
+                        'If(!IsBlank(p), Patch(TourBusy, p, {CFrom: m.CFrom}); Patch(TourBusy, m, {CFrom: p.CFrom}))))  // [PA 전용] 선택 항목 순서 내림 · 웹에는 없음')
+         + btn('btnSoTog', 10, '=If(ThisItem.CTo = 1, "사용 안 함", "다시 사용")', border='=cLine', X='=468', Y='=8', Width='=112', Height='=28', Size='=12',
+               Visible='=gSetTab < 3 && ThisItem.Reason <> "기타"',
+               OnSelect='=With({m: ThisItem}, Patch(TourBusy, m, {CTo: If(m.CTo = 1, 0, 1)}); '
+                        + _log('m.Reason', 'TourBusy', '수정', 'm.ID', 'm.Kind & ": " & m.Reason & If(m.CTo = 1, " 사용 안 함", " 다시 사용")')
+                        + ')  // [PA 전용] 선택 항목 사용 안 함 · 다시 사용 · 웹에는 없음')
+         + lbl('lblSoLock', 10, Text='="항상 맨 끝"', X='=468', Y='=0', Width='=112', Height='=44', Size='=12', Color='=cInk3', Align='=Align.Center', Wrap='=false',
+               Visible='=gSetTab < 3 && ThisItem.Reason = "기타"')
+         + btn('btnSoDel', 10, '="삭제"', border='=cLine', X='=468', Y='=8', Width='=112', Height='=28', Size='=12', Visible='=gSetTab = 3',
+               OnSelect='=With({m: ThisItem}, Remove(TourBusy, m); '
+                        + _log('m.Title', 'TourBusy', '삭제', 'm.ID', '"쉬는 날 삭제: " & m.DateKey & " " & m.Reason')
+                        + ')  // [PA 전용] 쉬는 날 삭제 · 웹에는 없음'))
+_y += gal('galSetOpt', 6, _rows, Items='=If(gSetTab = 3, Sort(HolidayExtra, DateKey), Sort(Filter(OptRows, Kind = ' + K + '), CFrom))',
+          X='=40', Y='=284', Width='=620', Height='=456', TemplateSize='=44', ShowScrollbar='=true', Visible=f'={V6} && gSetTab < 4')
+_y += lbl('lblSetEmpty', 6, Text='=If(gSetTab = 3, "따로 넣은 쉬는 날이 없습니다.", "아직 앱에 들어 있는 기본 목록을 씁니다." & Char(10) & "오른쪽 단추로 이 목록을 불러오면 넣고 뺄 수 있습니다.")',
+          X='=52', Y='=300', Width='=600', Height='=48', Size='=13', Color='=cInk2', Visible=f'={V6} && gSetTab < 4 && IsEmpty(galSetOpt.AllItems)')
+# --- 왼쪽 목록: 가이드 명단
+_grow = (rect('recSgSel', 10, X='=0', Y='=0', Width='=620', Height='=44', Fill='=If(!IsBlank(gSetG) && gSetG.ID = ThisItem.ID, cSel, Color.Transparent)')
+         + rect('recSgLine', 10, X='=0', Y='=43', Width='=620', Height='=1', Fill='=cLine')
+         + lbl('lblSgName', 10, Text='=ThisItem.Title & "  " & ThisItem.RankTitle', X='=12', Y='=0', Width='=260', Height='=44', Size='=13', Color='=cInk', Wrap='=false')
+         + lbl('lblSgOp', 10, Text='=If(ThisItem.CanOperate = "Y", "투어 진행", "보조")', X='=300', Y='=0', Width='=120', Height='=44', Size='=12',
+               Color='=If(ThisItem.CanOperate = "Y", cGreen, cInk3)', Wrap='=false')
+         + lbl('lblSgOrd', 10, Text='="순서 " & ThisItem.SortOrder', X='=440', Y='=0', Width='=120', Height='=44', Size='=12', Color='=cInk3', Wrap='=false'))
+_y += gal('galSetGd', 6, _grow, Items='=Sort(GuideRoster, SortOrder)', X='=40', Y='=284', Width='=620', Height='=456', TemplateSize='=44', ShowScrollbar='=true',
+          Visible=f'={V6} && gSetTab = 4',
+          OnSelect='=Set(gSetG, ThisItem); Set(gSetDelAsk, false); Reset(txtSgName); Reset(txtSgRank); Reset(chkSgOp); Reset(txtSgOrd)  // [PA 전용] 가이드 고르기 · 웹에는 없음')
+# --- 오른쪽 카드
+_y += rect('recSetCard', 6, X='=680', Y='=284', Width='=646', Height='=456', Fill='=cSurface', BorderColor='=cLine', BorderThickness='=1', Visible=f'={V6}')
+_y += lbl('lblSetH', 6, Text='=Switch(gSetTab, 1, "업종 추가", 2, "방문 목적 추가", 3, "쉬는 날 추가", If(IsBlank(gSetG), "가이드 추가", "가이드 수정"))',
+          X='=700', Y='=300', Width='=600', Height='=24', Size='=15', FontWeight='=FontWeight.Semibold', Color='=cInk', Wrap='=false', Visible=f'={V6}')
+_y += lbl('lblSetNote', 6, Text='=Switch(gSetTab, 3, "2026~2045년 공휴일(설, 추석, 대체공휴일 포함)은 앱에 이미 들어 있습니다." & Char(10) & "여기에는 임시공휴일, 선거일, 회사 휴무처럼 따로 쉬는 날만 넣습니다.", '
+          '4, "가이드 배정 화면의 명단입니다." & Char(10) & "사이트별로 나누려면 GuideRoster 목록에 Site 열을 먼저 추가해야 합니다.", '
+          '"이름을 바꾸면 지난 신청 통계와 맞지 않게 됩니다." & Char(10) & "바꾸려면 새로 추가하고 이전 항목은 사용 안 함으로 두세요.")',
+          X='=700', Y='=332', Width='=610', Height='=44', Size='=12', Color='=cInk2', Wrap='=true', Visible=f'={V6}')
+# 선택 항목: 처음 불러오기 / 추가
+_y += btn('btnSetSeed', 6, '="지금 쓰는 목록 불러오기"', fill='=cPrimary', color='=cWhite', X='=700', Y='=396', Width='=260', Height='=36', Size='=13',
+          Visible=f'={OPT} && IsEmpty(galSetOpt.AllItems)',
+          OnSelect='=With({k: ' + K + ', b: If(gSetTab = 1, IndustriesBase, PurposesBase)}, '
+                   'ForAll(Sequence(CountRows(b)) As i, With({v: Index(b, i.Value).Value}, Patch(TourBusy, Defaults(TourBusy), {Title: "OPT-" & Text(Now(), "yymmddhhmmss") & "-" & i.Value, '
+                   'DateKey: "OPT", MonthKey: "OPT", CFrom: If(v = "기타", 999, i.Value), CTo: 1, LFrom: -1, LTo: -1, MFrom: -1, MTo: -1, Kind: k, Reason: v}))); '
+                   'If(IsEmpty(Errors(TourBusy)), ' + _log('k', 'TourBusy', '추가', '0', '"기본 목록 불러옴: " & k') + '; Notify("불러왔습니다. 이제 넣고 뺄 수 있습니다.", NotificationType.Success), '
+                   + ERR_TB + '))  // [PA 전용] 앱 기본 목록을 TourBusy 로 옮김 · 웹에는 없음')
+_y += _txt('txtSetVal', 700, 396, 440, '=If(gSetTab = 1, "새 업종 이름", "새 방문 목적 이름")', f'={OPT} && !IsEmpty(galSetOpt.AllItems)', extra={'MaxLength': '=30'})
+_y += btn('btnSetAdd', 6, '="추가"', fill='=cPrimary', color='=cWhite', X='=1150', Y='=396', Width='=150', Height='=36', Size='=13',
+          Visible=f'={OPT} && !IsEmpty(galSetOpt.AllItems)',
+          OnSelect='=With({k: ' + K + ', v: Trim(txtSetVal.Text)}, If(Len(v) = 0, Notify("이름을 적어 주세요.", NotificationType.Error), '
+                   '!IsBlank(LookUp(OptRows, Kind = k && Reason = v)), Notify("이미 있는 항목입니다.", NotificationType.Error), '
+                   'With({res: Patch(TourBusy, Defaults(TourBusy), {Title: "OPT-" & Text(Now(), "yymmddhhmmss"), DateKey: "OPT", MonthKey: "OPT", '
+                   'CFrom: Coalesce(Max(Filter(OptRows, Kind = k && Reason <> "기타"), CFrom), 0) + 1, CTo: 1, LFrom: -1, LTo: -1, MFrom: -1, MTo: -1, Kind: k, Reason: v})}, '
+                   'If(IsEmpty(Errors(TourBusy)), ' + _log('v', 'TourBusy', '추가', 'res.ID', 'k & " 추가: " & v') + '; Reset(txtSetVal); '
+                   'Notify("추가했습니다. 신청 화면에 바로 나옵니다.", NotificationType.Success), ' + ERR_TB + ')))) // [PA 전용] 선택 항목 추가 · 웹에는 없음')
+# 쉬는 날 추가
+_y += ctl_yaml('dpSetHol', 'Classic/DatePicker@2.6.0', {'X': '=700', 'Y': '=396', 'Width': '=200', 'Height': '=36', 'BorderColor': '=cLine', 'Color': '=cInk',
+                                                       'DefaultDate': '=Today()', 'EndYear': '=2045', 'Fill': '=cSurface', 'Font': "=Font.'Segoe UI'", 'Size': '=13',
+                                                       'StartYear': '=2026', 'Visible': f'={V6} && gSetTab = 3'}, 6)
+_y += _txt('txtSetHolName', 910, 396, 230, '="이름 예 임시공휴일"', f'={V6} && gSetTab = 3', extra={'MaxLength': '=30'})
+_y += btn('btnSetHolAdd', 6, '="추가"', fill='=cPrimary', color='=cWhite', X='=1150', Y='=396', Width='=150', Height='=36', Size='=13', Visible=f'={V6} && gSetTab = 3',
+          OnSelect='=With({d: dpSetHol.SelectedDate, n: Trim(txtSetHolName.Text)}, With({k: Text(d, "yyyy-mm-dd")}, '
+                   'If(IsBlank(d), Notify("날짜를 선택해 주세요.", NotificationType.Error), Len(n) = 0, Notify("이름을 적어 주세요.", NotificationType.Error), '
+                   'k in HolidayKeys.Value, Notify("이미 쉬는 날로 들어 있습니다.", NotificationType.Error), '
+                   '!IsBlank(LookUp(VisitRequests, DateKey = k && Status = "승인")), Notify("이날 승인된 예약이 있습니다. 예약을 먼저 처리해 주세요.", NotificationType.Error), '
+                   'With({res: Patch(TourBusy, Defaults(TourBusy), {Title: "HOL-" & Text(d, "yyyymmdd"), DateKey: k, MonthKey: Text(d, "yyyy-mm"), CFrom: 0, CTo: 1440, LFrom: 0, LTo: 1440, '
+                   'MFrom: 0, MTo: 1440, Kind: "막힘", Reason: "공휴일 " & n})}, If(IsEmpty(Errors(TourBusy)), '
+                   + _log('res.Title', 'TourBusy', '추가', 'res.ID', '"쉬는 날 추가: " & k & " " & n') + '; Reset(txtSetHolName); '
+                   'Notify("쉬는 날로 넣었습니다. 이날은 모든 투어가 막힙니다.", NotificationType.Success), ' + ERR_TB + ')))))  // [PA 전용] 쉬는 날 추가 · 웹은 공휴일을 해마다 계산')
+# 가이드 명단 편집
+G4 = f'{V6} && gSetTab = 4'
+_y += _txt('txtSgName', 700, 396, 300, '="이름"', f'={G4}', default='=If(IsBlank(gSetG), "", gSetG.Title)', extra={'MaxLength': '=20'})
+_y += _txt('txtSgRank', 1010, 396, 160, '="직책"', f'={G4}', default='=If(IsBlank(gSetG), "", gSetG.RankTitle)', extra={'MaxLength': '=20'})
+_y += ctl_yaml('chkSgOp', 'Classic/CheckBox@2.1.0', {'Text': '="투어 진행 가능"', 'Default': '=If(IsBlank(gSetG), true, gSetG.CanOperate = "Y")', 'X': '=700', 'Y': '=446',
+                                                    'Width': '=240', 'Height': '=32', 'CheckboxBackgroundFill': '=If(Self.Value, cPrimary, cWhite)', 'CheckboxBorderColor': '=cInk3',
+                                                    'CheckmarkFill': '=cWhite', 'Color': '=cInk', 'Font': "=Font.'Segoe UI'", 'Size': '=13', 'Visible': f'={G4}'}, 6)
+_y += _txt('txtSgOrd', 1010, 444, 160, '="순서 숫자"', f'={G4}', default='=If(IsBlank(gSetG), "", Text(gSetG.SortOrder))', extra={'Format': '=TextFormat.Number'})
+_y += btn('btnSgNew', 6, '="새 가이드"', border='=cLine', X='=700', Y='=500', Width='=130', Height='=36', Size='=13', Visible=f'={G4}',
+          OnSelect='=Set(gSetG, Blank()); Set(gSetDelAsk, false); Reset(txtSgName); Reset(txtSgRank); Reset(chkSgOp); Reset(txtSgOrd)  // [PA 전용] 새 가이드 칸 비움 · 웹에는 없음')
+_GV = '{Title: n, RankTitle: r, CanOperate: If(chkSgOp.Value, "Y", "N"), SortOrder: '
+_y += btn('btnSgSave', 6, '="저장"', fill='=cPrimary', color='=cWhite', X='=840', Y='=500', Width='=130', Height='=36', Size='=13', Visible=f'={G4}',
+          OnSelect='=With({n: Trim(txtSgName.Text), r: Trim(txtSgRank.Text), o: Value(txtSgOrd.Text)}, If(Len(n) = 0, Notify("이름을 적어 주세요.", NotificationType.Error), '
+                   'With({res: If(IsBlank(gSetG), Patch(GuideRoster, Defaults(GuideRoster), ' + _GV + 'Coalesce(o, CountRows(GuideRoster) + 1)}), '
+                   'Patch(GuideRoster, LookUp(GuideRoster, ID = gSetG.ID), ' + _GV + 'Coalesce(o, gSetG.SortOrder)}))}, '
+                   'If(IsEmpty(Errors(GuideRoster)), ' + _log('n', 'GuideRoster', 'If(IsBlank(gSetG), "추가", "수정")', 'res.ID', '"가이드 " & n & " " & r & If(chkSgOp.Value, " 진행", " 보조")')
+                   .replace('Action: "If(IsBlank(gSetG), "추가", "수정")"', 'Action: If(IsBlank(gSetG), "추가", "수정")')
+                   + '; Set(gSetG, res); Notify("저장했습니다. 가이드 배정 화면을 다시 열면 반영됩니다.", NotificationType.Success), '
+                   'Notify("저장하지 못했습니다. GuideRoster 목록 편집 권한을 확인해 주세요.", NotificationType.Error)))))  // [PA 전용] 가이드 명단 저장 · 웹은 가이드 명단 파일')
+_y += btn('btnSgDel', 6, '=If(gSetDelAsk, "정말 삭제", "삭제")', fill='=If(gSetDelAsk, cRed, cSurface)', color='=If(gSetDelAsk, cWhite, cRed)', border='=cLine',
+          X='=980', Y='=500', Width='=130', Height='=36', Size='=13', Visible=f'={G4} && !IsBlank(gSetG)',
+          OnSelect='=If(!gSetDelAsk, Set(gSetDelAsk, true), With({m: gSetG}, Remove(GuideRoster, LookUp(GuideRoster, ID = m.ID)); '
+                   + _log('m.Title', 'GuideRoster', '삭제', 'm.ID', '"가이드 삭제: " & m.Title')
+                   + '; Set(gSetG, Blank()); Set(gSetDelAsk, false); Reset(txtSgName); Reset(txtSgRank); Reset(chkSgOp); Reset(txtSgOrd)))  // [PA 전용] 가이드 삭제(두 번 눌러 확인) · 웹에는 없음')
+_scr = mfiles[yname(D)].decode('utf-8')
+_last = re.findall(r'\n {6}- (\w+):\n', _scr)[-1]
+after(D, _last, _y, '설정 항목 화면')
+log.append('R24 데이터 관리 설정 항목: 업종, 방문 목적, 쉬는 날, 가이드 명단')
