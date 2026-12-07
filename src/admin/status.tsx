@@ -56,7 +56,7 @@ export function TourTag({ tour, className }: { tour: TourType; className?: strin
 export function tourTint(tour: TourType): CSSProperties {
   const color = TOUR_BY_ID[tour].color
   // 흰 바탕 위에 투어 색을 얹어, 행의 상태 배경색(초록 · 회색 등)과 섞여 탁해지지 않게 한다.
-  return { backgroundColor: '#fff', backgroundImage: `linear-gradient(${color}26, ${color}26)`, borderLeft: `5px solid ${color}` }
+  return { backgroundColor: '#fff', backgroundImage: `linear-gradient(${color}12, ${color}12)`, borderLeft: `3px solid ${color}` }
 }
 
 const DECISION_TEXT = { pending: '승인 대기', approved: '승인', rejected: '거절' } as const

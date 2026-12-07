@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ScrollDownHint } from '@/components/ui/ScrollDownHint'
 import { BarChart3, CalendarRange, FileDown, FileInput, LogOut, MessageSquareText, Plus, RefreshCw, RotateCcw, UserCheck, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/ui/Logo'
@@ -105,7 +106,7 @@ function LoginPanel({
       }}
       className="mx-auto mt-16 max-w-sm border border-warm-300/50 bg-white p-8"
     >
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-brand">Admin</p>
+      <p className="text-[13px] font-medium text-brand">Admin</p>
       <h2 className="mt-2 text-xl font-bold text-warm-800">{ADMIN_SITE_LABEL[site]} 관리자 로그인</h2>
       {fromMail && (
         <p className="mt-3 border-l-2 border-brand bg-cream px-3 py-2 text-[13px] text-warm-800">
@@ -144,7 +145,7 @@ function NotOpen({ site }: { site: AdminSite }) {
         </div>
       </header>
       <main className="mx-auto mt-16 max-w-md border border-warm-300/50 bg-white p-8 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-brand">Coming soon</p>
+        <p className="text-[13px] font-medium text-brand">Coming soon</p>
         <h2 className="mt-2 text-xl font-bold text-warm-800">준비 중인 페이지입니다</h2>
         <p className="mt-2 text-sm leading-relaxed text-warm-600">
           시화MTV 방문 예약은 아직 열리지 않았습니다. 메가와이즈 · TDL Lab 예약은 기존 관리자 페이지에서 관리합니다.
@@ -446,6 +447,10 @@ function AdminDashboard({ site }: { site: AdminSite }) {
             </div>
           )}
 
+          <ScrollDownHint
+            label={tab === 'dashboard' ? '아래에 예약 요청 목록이 있습니다' : '아래로 내려 더 볼 수 있습니다'}
+            targetId={tab === 'dashboard' ? 'request-list' : undefined}
+          />
           {tab === 'dashboard' ? (
             <>
               <div className="grid grid-cols-2 border border-warm-300/50 bg-white lg:grid-cols-4">

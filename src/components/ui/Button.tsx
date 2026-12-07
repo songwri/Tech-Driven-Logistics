@@ -25,7 +25,7 @@ export function Button({ className, variant = 'primary', size = 'md', ...props }
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-[2px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50',
         variants[variant],
         sizes[size],
         className,

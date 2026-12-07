@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 
 /**
  * 크리스마스 시즌 장식 (웹에만 있는 기능). 관리자 페이지는 이 파일의 부품을, 방명록 · 예약 페이지는 XmasStrip 을 쓴다.
- * - 12월 한 달 동안만 자동으로 나온다. 다른 달에 미리 보려면 주소 뒤에 ?xmas=1, 끄려면 ?xmas=0.
+ * - 12월 1일부터 31일까지만 자동으로 나오고 1월 1일에 저절로 꺼진다. 다른 달에 미리 보려면 주소 뒤에 ?xmas=1, 끄려면 ?xmas=0.
  * - 축전 카드는 닫으면 그 해에는 다시 나오지 않는다(브라우저에만 기록).
  */
 
@@ -109,7 +109,7 @@ export function ChristmasGreeting() {
  */
 export function XmasStrip({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
   if (!isChristmasSeason()) return null
-  const text = lang === 'en' ? 'Merry Christmas & Happy New Year' : '메리 크리스마스! 따뜻하고 행복한 연말 보내세요'
+  const text = lang === 'en' ? 'Merry Christmas & Happy New Year' : '메리 크리스마스, 따뜻하고 행복한 연말 보내세요'
   return (
     <div className="xmas-strip" role="note">
       <SnowOverlay />

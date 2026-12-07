@@ -1,5 +1,5 @@
 # 화면 소스(Src/*.pa.yaml) 점검: 개발자 zip 없이 돌아감 (GitHub 자동 점검용)
-#   python3 check_src.py <Src 폴더>
+#   python3 check_src.py <Src 폴더> [--text]   (--text: 빌드한 zip 안 Src 의 글자 잘림 · 말줄임 점검)
 # 점검: YAML 읽기 · 쓸 수 있는 컨트롤 종류 · 이름 중복 · 수식 괄호 · 없는 컨트롤 참조 · 없는 화면 이동
 import collections, glob, os, re, sys
 import yaml
@@ -56,6 +56,49 @@ for s, body in screens.items():
             for nav in re.findall(r'Navigate\(\s*(\w+)', c):
                 if nav not in screens:
                     problems.append(f'없는 화면: {s}.{k}.{p} → {nav}')
+
+# ---- 글자 잘림 점검 (12/4 규칙: 화면에 ... 말줄임이 보이면 안 됨) ----
+#   ① 글자에 ... · … 를 직접 쓰지 않음  ② 고정 문구(="...")가 한 줄 칸(Wrap 끔 · 단추)보다 길면 말줄임으로 잘리므로 실패
+import unicodedata
+
+
+def _tw(t, size):
+    px = size * 4 / 3
+    w = 0
+    for ch in t:
+        if '가' <= ch <= '힣' or unicodedata.east_asian_width(ch) in 'WF':
+            w += px * 0.98
+        elif ch == ' ':
+            w += px * 0.28
+        elif ch in '·.,:;|/()[]-*~':
+            w += px * 0.34
+        elif ch.isupper() or ch.isdigit():
+            w += px * 0.62
+        else:
+            w += px * 0.54
+    return w
+
+
+def _n(p, k, d):
+    m = re.fullmatch(r'=\s*(-?\d+(?:\.\d+)?)', str(p.get(k, f'={d}')).strip())
+    return float(m.group(1)) if m else None
+
+
+for s_, body_ in (screens.items() if '--text' in sys.argv else []):  # 빌드가 끝난 Src 에만(--text). 개발자 원본 Src 는 건너뜀
+    for k_, v_ in walk(body_.get('Children')):
+        kind = v_['Control'].split('@')[0].split('/')[-1]
+        pr = v_.get('Properties', {})
+        for p_, val_ in pr.items():
+            if p_ in ('Text', 'HintText', 'Tooltip', 'Default') and '…' in re.sub(r'//.*', '', str(val_)) or '...' in re.sub(r'//.*', '', str(val_)):
+                problems.append(f'말줄임 글자: {s_}.{k_}.{p_}')
+        m_ = re.fullmatch(r'="((?:[^"]|"")*)"(\s*//.*)?', str(pr.get('Text', '')).strip())
+        if m_ and kind in ('Label', 'Button') and 'false' not in str(pr.get('Visible', '')):
+            t_ = m_.group(1).replace('""', '"')
+            size, W = _n(pr, 'Size', 13), _n(pr, 'Width', None)
+            one = kind == 'Button' or 'false' in str(pr.get('Wrap', ''))
+            pad = (_n(pr, 'PaddingLeft', 5 if kind == 'Label' else 4) or 0) + (_n(pr, 'PaddingRight', 5 if kind == 'Label' else 4) or 0)
+            if one and t_ and size and W and W > 4 and _tw(t_, size) + pad > W + 1:
+                problems.append(f'글자가 칸보다 김(말줄임으로 보임): {s_}.{k_} "{t_[:24]}" 필요 {round(_tw(t_, size) + pad)} 칸 {int(W)}')
 print(f'화면 {len(screens)}개 · 컨트롤 {sum(names.values())}개 · 문제 {len(problems)}건')
 for x in problems[:60]:
     print('  ', x)

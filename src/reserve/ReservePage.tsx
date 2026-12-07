@@ -63,8 +63,7 @@ export default function ReservePage() {
       <main className="mx-auto max-w-6xl px-4 pb-6 pt-8 md:px-6 md:pt-12">
         <div className="mb-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-brand">Center · TDL Lab · Visit Reservation</p>
-            <h1 className="mt-2 text-3xl font-bold text-warm-800 md:text-4xl">센터 · TDL Lab 방문 예약</h1>
+            <h1 className="text-3xl font-bold text-warm-800 md:text-4xl">센터 · TDL Lab 방문 예약</h1>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-warm-600">
               <span className="block">
                 {MTV_ENABLED ? '메가와이즈 · 시화MTV 물류센터' : '메가와이즈 물류센터'}와 TDL Lab에서 검증된 물류 기술을 직접
@@ -80,27 +79,25 @@ export default function ReservePage() {
               <li key={step.title} className="border border-warm-300/50 bg-white p-3">
                 <step.icon width={18} height={18} className="text-brand" strokeWidth={1.75} />
                 <p className="mt-2 text-[13px] font-bold text-warm-800">
-                  <span className="mr-1 font-mono text-[11px] text-brand">{index + 1}</span>
+                  <span className="mr-1 font-mono text-[12px] text-brand">{index + 1}</span>
                   {step.title}
                 </p>
-                <p className="mt-0.5 hidden text-[11px] leading-snug text-warm-600 sm:block">{step.text}</p>
+                <p className="mt-1 hidden text-[12px] leading-snug text-warm-600 sm:block">{step.text}</p>
               </li>
             ))}
           </ol>
         </div>
 
         {/* 방문일이 정해지지 않은 채 여러 날짜를 동시에 걸어 두는 신청이 들어와 상단에 경고한다. */}
-        <div className="mb-8 flex gap-3 border border-[#f59f00]/60 bg-[#fff4e6] px-4 py-3.5 md:px-5" role="note">
-          <TriangleAlert width={20} height={20} className="mt-0.5 shrink-0 text-[#c2410c]" strokeWidth={2} aria-hidden />
+        <div className="mb-8 flex gap-3 border border-[#f59f00]/40 bg-[#fff8ef] px-4 py-4 md:px-5" role="note">
+          <TriangleAlert width={18} height={18} className="mt-0.5 shrink-0 text-[#c2410c]" strokeWidth={1.75} aria-hidden />
           <div className="text-[14px] leading-relaxed text-warm-800">
-            <p className="font-bold text-[#c2410c]">방문일을 확정하기 전에 여러 날짜를 동시에 신청하지 말아 주세요</p>
+            <p className="font-semibold text-[#b4400a]">방문일을 확정하기 전에 여러 날짜를 동시에 신청하지 말아 주세요</p>
             <p className="mt-1">
               방문일이 정해지지 않은 상태에서 여러 날짜를 걸어 두면 다른 방문객의 일정이 막힙니다. 방문 희망일을 정해{' '}
               <b>한 번에 1건만</b> 신청해 주시고, 일정 조정이 필요하면 담당자에게 문의해 주세요.
             </p>
-            <p className="mt-1">
-              <b className="text-[#c2410c]">승인 대기 중인 예약이 2건 이상 확인되면 담당자 판단으로 임의 반려될 수 있습니다.</b>
-            </p>
+            <p className="mt-1 text-warm-600">승인 대기 중인 예약이 2건 이상 확인되면 담당자 판단으로 임의 반려될 수 있습니다.</p>
           </div>
         </div>
 
@@ -113,7 +110,7 @@ export default function ReservePage() {
         </div>
       </main>
 
-      <footer className="py-8 text-center font-mono text-[11px] text-warm-300">
+      <footer className="py-8 text-center font-mono text-[12px] text-warm-600">
         Tech Driven Logistics · Tech Innovation Team
       </footer>
     </div>
