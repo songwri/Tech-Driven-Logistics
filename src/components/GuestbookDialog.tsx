@@ -6,7 +6,7 @@ import { Field, Input, Label, Textarea } from './ui/Field'
 import { StarRating } from './ui/StarRating'
 import { maskCompany, maskName } from '@/lib/mask'
 import { formatRating, ratingLabel } from '@/lib/rating'
-import { GUESTBOOK_TOURS, TOUR_BY_ID, type GuestbookTour, type Resource } from '@/lib/visit'
+import { PLACE_COLOR, GUESTBOOK_TOURS, TOUR_BY_ID, type GuestbookTour, type Resource } from '@/lib/visit'
 import { cn } from '@/lib/utils'
 import { submitGuestbook, type GuestbookEntry } from '@/lib/labApi'
 import { RobotScene } from '@/guestbook/RobotScene'
@@ -46,11 +46,6 @@ function validate(values: { tour: GuestbookTour | ''; rating: number; message: s
 /** 화면에 보여 줄 순서: 종합 투어 → TDL Lab 투어 → 메가와이즈 센터 투어 → (열려 있다면) 시화MTV가 들어간 투어 */
 const TOUR_ORDER: GuestbookTour[] = ['combined', 'lab', 'center', 'center_mtv', 'mtv', 'all3']
 
-const PLACE_COLOR: Record<Resource, string> = {
-  lab: TOUR_BY_ID.lab.color,
-  center: TOUR_BY_ID.center.color,
-  mtv: TOUR_BY_ID.mtv.color,
-}
 
 /** 투어마다 이름과 '어디를 둘러봤는지'를 한눈에: 이름 · 다녀온 곳 배지 · 한 줄 설명 */
 function tourCard(id: GuestbookTour, lang: GuestbookLang) {

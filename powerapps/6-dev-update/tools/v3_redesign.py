@@ -1910,12 +1910,12 @@ log.append('R26 시작 화면 · 투어 3열 · ④ 카드 위계 · 신청 요�
 # =====================================================================================================
 # R27. 12/8: 투어 색 = 장소(센터) 색. 여러 센터를 도는 투어는 새 색 없이 그 센터 색을 나란히(2 · 3칸)
 #   빨강은 투어 색에서 빼고 브랜드(신청하기 · 선택 · 오류)에만. 작은 글자는 진한 색(Ink)으로 대비 4.5:1 이상
-#   웹은 작업 범위 밖 (웹은 투어마다 색 하나, src/lib/visit.ts)
+#   웹도 같은 규칙 (src/lib/visit.ts PLACE_COLOR · tourPaint · tourEdge, 12/8)
 # =====================================================================================================
 _ap = mfiles[yname('App')].decode('utf-8')
 _m = re.search(r'\n( *)// ---------- 3\. 투어 ----------\n', _ap)
 _ind = _m.group(1)
-_SITE = ['// [PA 전용] 장소(센터) 색: 투어 색은 가는 센터 색으로 정함, 여러 센터 투어는 센터 색을 나란히 · 웹은 투어마다 색 하나(src/lib/visit.ts)',
+_SITE = ['// 장소(센터) 색: 투어 색은 가는 센터 색으로 정함, 여러 센터 투어는 센터 색을 나란히 · 웹 src/lib/visit.ts PLACE_COLOR 와 같음',
          '// 새 센터가 생기면 예비 색을 씀: 갈색 9C6644 (글자 85522F), 올리브 6E7B1F (글자 56601A). 빨강은 브랜드 전용이라 쓰지 않음',
          'cSiteC = ColorValue("#1A8FA0");      // 메가와이즈 센터 (청록)',
          'cSiteCInk = ColorValue("#126F7C");   // 메가와이즈 작은 글자용 (옅은 바탕 위 대비 5.1)',
@@ -1960,7 +1960,7 @@ def _split(scr, c, rec, axis, why):
         else:
             p_['Y'] = f'=({Y}) + ({H}) * {i - 1} / {N}'
             p_['Height'] = f'=({H}) / {N}'
-        p_['Fill'] = f'={rec}.Color{i}  // [PA 전용] 여러 센터 투어는 센터 색을 나눠 표시 · 웹은 투어 색 하나'
+        p_['Fill'] = f'={rec}.Color{i}  // 여러 센터 투어는 센터 색을 나눠 표시 · 웹 tourPaint 와 같음'
         p_['Visible'] = f'=({vis}) && {N} >= {i}'
         if sel:
             p_['OnSelect'] = f'={sel}'
@@ -1993,14 +1993,14 @@ _split('scrGuestAdmin', 'rctGbAdmTourDot', 'ThisItem', 'h', '방명록 관리 �
 # 신청 화면: 고른 투어 틀 · 띠 (여러 센터는 중립 바탕 + 띠 아래 센터 색 줄)
 B = 'scrBook'
 put_prop(B, 'recTourFrame', 'BorderColor', '=If(gTour.N > 1, cInk3, Coalesce(gTour.Color, cInk3))', '여러 센터 투어 틀 중립')
-put_prop(B, 'recTourFrame', 'Fill', '=If(gTour.N > 1, cSoft, ColorFade(Coalesce(gTour.Color, cInk3), 0.9))  // [PA 전용] 여러 센터 투어는 중립 바탕 · 웹에는 없음',
+put_prop(B, 'recTourFrame', 'Fill', '=If(gTour.N > 1, cSoft, ColorFade(Coalesce(gTour.Color, cInk3), 0.9))  // 여러 센터 투어는 중립 바탕 · 웹 tourTint 와 같음',
          '여러 센터 투어 틀 바탕')
 put_prop(B, 'recTourBand', 'Fill', '=Coalesce(gTour.Ink, cInk3)', '띠는 진한 색 (흰 글자 대비)')
 _ib = len(re.match(r'( *)- ', block(B, 'recTourBand')).group(1))
 _st = ''
 for i in (1, 2, 3):
     _st += rect(f'recTourStripe{i}', _ib, X=f'=1018 * {i - 1} / Coalesce(gTour.N, 1)', Y='=89', Width='=1018 / Coalesce(gTour.N, 1)', Height='=3',
-                Fill=f'=gTour.Color{"" if i == 1 else i}  // [PA 전용] 투어가 가는 센터 색 줄 · 웹에는 없음', Visible=f'=!IsBlank(gTour.Id) && Coalesce(gTour.N, 1) >= {i}')
+                Fill=f'=gTour.Color{"" if i == 1 else i}  // 투어가 가는 센터 색 줄 · 웹 tourPaint 와 같음', Visible=f'=!IsBlank(gTour.Id) && Coalesce(gTour.N, 1) >= {i}')
 after(B, 'recTourBand', _st, '띠 아래 센터 색 줄')
 for k in ('Color', 'HoverColor', 'PressedColor'):
     put_prop(B, 'btnTourChange', k, '=Coalesce(gTour.Ink, cInk3)', f'투어 바꾸기 글자 {k}')

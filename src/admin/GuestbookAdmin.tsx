@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { downloadWorkbook } from '@/lib/xlsx'
 import { GUESTBOOK_URL } from '@/lib/routes'
 import { formatRating } from '@/lib/rating'
-import { GUESTBOOK_TOURS, TOUR_BY_ID, toDateKey, type GuestbookTour } from '@/lib/visit'
+import { tourPaint, GUESTBOOK_TOURS, TOUR_BY_ID, toDateKey, type GuestbookTour } from '@/lib/visit'
 import type { AdminGuestbookEntry } from './guestbookData'
 import { useAdminGuestbook } from './useAdminGuestbook'
 
@@ -160,7 +160,7 @@ export function GuestbookAdmin({ adminKey }: { adminKey: string }) {
 
   const tourFilters: { id: TourFilter; label: string; count: number; color?: string }[] = [
     { id: 'all', label: '전체', count: tourCounts.all },
-    ...GUESTBOOK_TOURS.map((id) => ({ id, label: TOUR_BY_ID[id].label, count: tourCounts[id], color: TOUR_BY_ID[id].color })),
+    ...GUESTBOOK_TOURS.map((id) => ({ id, label: TOUR_BY_ID[id].label, count: tourCounts[id], color: tourPaint(id) })),
     ...(tourCounts.none > 0 ? [{ id: 'none' as const, label: '미분류', count: tourCounts.none }] : []),
   ]
 
@@ -374,7 +374,7 @@ export function GuestbookAdmin({ adminKey }: { adminKey: string }) {
                       <td className="px-2 py-3">
                         {entry.tour ? (
                           <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold text-warm-800">
-                            <span className="h-2 w-2 rounded-sm" style={{ background: TOUR_BY_ID[entry.tour].color }} aria-hidden />
+                            <span className="h-2 w-2 rounded-sm" style={{ background: tourPaint(entry.tour) }} aria-hidden />
                             {TOUR_BY_ID[entry.tour].label}
                           </span>
                         ) : (

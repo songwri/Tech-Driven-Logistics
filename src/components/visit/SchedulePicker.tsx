@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { isHoliday } from '@/lib/holidays'
 import { Calendar } from '../ui/Calendar'
 import { FieldLabel, GroupError } from './VisitFields'
-import {
+import { tourEdge,
   MIN_LEAD_DAYS,
   MTV_LEAD_BUSINESS_DAYS,
   earliestDateFor,
@@ -270,7 +270,7 @@ export function SchedulePicker({
                                 'min-w-0 flex-1 border-l-[3px] bg-cream/70 px-2 py-1',
                                 legTaken && 'opacity-60',
                               )}
-                              style={{ borderLeftColor: TOUR_BY_ID[leg.tour].color }}
+                              style={tourEdge(leg.tour, 3)}
                             >
                               <span className="block font-mono text-[12px] tabular-nums text-warm-600">
                                 {halfLabel(leg.slot)} {formatSlot(leg.slot)}

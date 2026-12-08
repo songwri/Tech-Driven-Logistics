@@ -1756,9 +1756,12 @@ function textOrNone_(value) {
   return value ? escapeHtml_(value) : '<span style="color:#aca8a7;">없음</span>';
 }
 
-/** 투어 색 (src/lib/visit.ts 의 TOURS color 와 같다) */
+/**
+ * 메일 투어 배지 색 (흰 글자를 얹으므로 src/lib/visit.ts 의 PLACE_INK 진한 색).
+ * 한 센터 투어는 그 센터 색, 여러 센터 투어는 중립 색 (메일 프로그램은 나눠 칠한 띠를 제대로 못 그린다).
+ */
 var TOUR_MAIL_COLOR = {
-  lab: '#7c5cc4', center: '#1a8fa0', mtv: '#3d5a80', combined: '#dc2626', center_mtv: '#9c6644', all3: '#343a40',
+  lab: '#6447ae', center: '#126f7c', mtv: '#3d5a80', combined: '#534a47', center_mtv: '#534a47', all3: '#534a47',
   other: '#8a8f98',
 };
 

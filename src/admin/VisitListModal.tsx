@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Modal } from '@/components/ui/Modal'
-import { STATUS_LABEL, TOUR_BY_ID, formatDateShort, formatSlot, headcountLabel, headcountOf, isConfirmed, type VisitRequest } from '@/lib/visit'
+import { tourPaint, STATUS_LABEL, TOUR_BY_ID, formatDateShort, formatSlot, headcountLabel, headcountOf, isConfirmed, type VisitRequest } from '@/lib/visit'
 import { StatusBadge, TourTag } from './status'
 
 const MAX_ROWS = 200
@@ -48,7 +48,7 @@ export function VisitListModal({
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-warm-600">
         {byTour.map(({ tour, count }) => (
           <span key={tour.id} className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm" style={{ background: tour.color }} aria-hidden />
+            <span className="h-2 w-2 rounded-sm" style={{ background: tourPaint(tour.id) }} aria-hidden />
             {tour.short} {count}
           </span>
         ))}
