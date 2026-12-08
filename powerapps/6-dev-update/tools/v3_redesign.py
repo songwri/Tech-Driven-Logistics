@@ -1907,6 +1907,129 @@ put_prop('scrCalendar', 'btnTfCenter', 'Text', '="메가와이즈 센터"', '큰
 edit('App', '// 아래로 내려 보라는 표시(동그라미 안 아래 세모, 움직임)', '// 아래로 내려 보라는 표시(얇은 꺾쇠가 두 번 끄덕이고 멈춤)', why='주석 정리')
 log.append('R26 시작 화면 · 투어 3열 · ④ 카드 위계 · 신청 요약 머리 · 내 신청 달력')
 
+# =====================================================================================================
+# R27. 12/8: 투어 색 = 장소(센터) 색. 여러 센터를 도는 투어는 새 색 없이 그 센터 색을 나란히(2 · 3칸)
+#   빨강은 투어 색에서 빼고 브랜드(신청하기 · 선택 · 오류)에만. 작은 글자는 진한 색(Ink)으로 대비 4.5:1 이상
+#   웹은 작업 범위 밖 (웹은 투어마다 색 하나, src/lib/visit.ts)
+# =====================================================================================================
+_ap = mfiles[yname('App')].decode('utf-8')
+_m = re.search(r'\n( *)// ---------- 3\. 투어 ----------\n', _ap)
+_ind = _m.group(1)
+_SITE = ['// [PA 전용] 장소(센터) 색: 투어 색은 가는 센터 색으로 정함, 여러 센터 투어는 센터 색을 나란히 · 웹은 투어마다 색 하나(src/lib/visit.ts)',
+         '// 새 센터가 생기면 예비 색을 씀: 갈색 9C6644 (글자 85522F), 올리브 6E7B1F (글자 56601A). 빨강은 브랜드 전용이라 쓰지 않음',
+         'cSiteC = ColorValue("#1A8FA0");      // 메가와이즈 센터 (청록)',
+         'cSiteCInk = ColorValue("#126F7C");   // 메가와이즈 작은 글자용 (옅은 바탕 위 대비 5.1)',
+         'cSiteL = ColorValue("#7C5CC4");      // TDL Lab (보라)',
+         'cSiteLInk = ColorValue("#6447AE");   // TDL Lab 작은 글자용',
+         'cSiteM = ColorValue("#3D5A80");      // 시화MTV (남색)',
+         'cSiteMInk = ColorValue("#3D5A80");   // 시화MTV 작은 글자용']
+edit('App', _m.group(0), _m.group(0) + ''.join(_ind + l + '\n' for l in _SITE), why='장소 색 토큰')
+# Color = 첫 센터 색, Color2 · Color3 = 둘째 · 셋째 센터 색(한 곳이면 같은 색), N = 센터 수, Ink = 글자 색
+_TC = {'lab': ('cSiteL', 'cSiteL', 'cSiteL', 1, 'cSiteLInk'), 'center': ('cSiteC', 'cSiteC', 'cSiteC', 1, 'cSiteCInk'),
+       'mtv': ('cSiteM', 'cSiteM', 'cSiteM', 1, 'cSiteMInk'), 'combined': ('cSiteC', 'cSiteL', 'cSiteL', 2, 'cInk'),
+       'center_mtv': ('cSiteC', 'cSiteM', 'cSiteM', 2, 'cInk'), 'all3': ('cSiteC', 'cSiteL', 'cSiteM', 3, 'cInk')}
+for _id, (c1, c2, c3, n, ink) in _TC.items():
+    _ap = mfiles[yname('App')].decode('utf-8')
+    _r = re.search(r'\{Id: "' + _id + r'", Name: [^\n]*?Color: ColorValue\("#[0-9A-Fa-f]{6}"\)\}', _ap)
+    assert _r, _id
+    edit('App', _r.group(0), re.sub(r'Color: ColorValue\("#[0-9A-Fa-f]{6}"\)\}$', f'Color: {c1}, Color2: {c2}, Color3: {c3}, N: {n}, Ink: {ink}}}', _r.group(0)),
+         why=f'투어 색 {_id}')
+
+
+def _raw(scr, c, k, d=None):
+    try:
+        v = get_prop(scr, c, k)
+    except AssertionError:
+        return d
+    return re.sub(r'\s*//.*$', '', v.lstrip('='), flags=re.M).strip()
+
+
+def _split(scr, c, rec, axis, why):
+    """색 막대 · 점 c 위에 둘째 · 셋째 센터 색 칸을 얹음 (axis 'h' = 가로로 나눔, 'v' = 세로로 나눔)"""
+    X, Y, W, H = (_raw(scr, c, k) for k in ('X', 'Y', 'Width', 'Height'))
+    vis = _raw(scr, c, 'Visible', 'true')
+    sel = _raw(scr, c, 'OnSelect')
+    N = f'Coalesce({rec}.N, 1)'
+    ind = len(re.match(r'( *)- ', block(scr, c)).group(1))
+    out = ''
+    for i in (2, 3):
+        p_ = dict(X=f'={X}', Y=f'={Y}', Width=f'={W}', Height=f'={H}')
+        if axis == 'h':
+            p_['X'] = f'=({X}) + ({W}) * {i - 1} / {N}'
+            p_['Width'] = f'=({W}) / {N}'
+        else:
+            p_['Y'] = f'=({Y}) + ({H}) * {i - 1} / {N}'
+            p_['Height'] = f'=({H}) / {N}'
+        p_['Fill'] = f'={rec}.Color{i}  // [PA 전용] 여러 센터 투어는 센터 색을 나눠 표시 · 웹은 투어 색 하나'
+        p_['Visible'] = f'=({vis}) && {N} >= {i}'
+        if sel:
+            p_['OnSelect'] = f'={sel}'
+        out += rect(f'{c}S{i}', ind, **p_)
+    after(scr, c, out, f'{why}: 센터 색 나눔')
+
+
+_LT = 'LookUp(Tours, Id = ThisItem.Tour)'
+_split('scrAdmin', 'recAcChipBar', _LT, 'v', '예약 작은 달력 칩 띠')
+_split('scrAdmin', 'recUpBar', _LT, 'v', '예약 목록 띠')
+_split('scrCalendar', 'recChipBar', _LT, 'v', '큰 달력 칩 띠')
+_split('scrCalendar', 'recDayBar', _LT, 'v', '큰 달력 그날 목록 띠')
+_split('scrMy', 'recMySel', _LT, 'v', '내 신청 목록 띠')
+_split('scrBook', 'recTpTop', 'ThisItem', 'h', '투어 칸 위 띠')
+_split('scrBook', 'recTpBadge', 'ThisItem', 'h', '투어 칸 배지')
+# 가이드 배정: colGdVisits 에 둘째 · 셋째 색과 센터 수
+edit('scrGuides', 'Color: Coalesce(LookUp(Tours, Id = r.Tour, Color), cInk3)',
+     'Color: Coalesce(LookUp(Tours, Id = r.Tour, Color), cInk3), Color2: Coalesce(LookUp(Tours, Id = r.Tour, Color2), cInk3), '
+     'Color3: Coalesce(LookUp(Tours, Id = r.Tour, Color3), cInk3), N: Coalesce(LookUp(Tours, Id = r.Tour, N), 1)', why='가이드 배정 방문에 센터 색')
+_split('scrGuides', 'rctGdChipBar', 'ThisItem', 'v', '가이드 배정 달력 칩 띠')
+_split('scrGuides', 'rctGdWeekBar', 'ThisItem', 'v', '가이드 배정 주간 띠')
+_split('scrGuides', 'rctGdSelBar', 'gGdSel', 'v', '가이드 배정 고른 방문 띠')
+# 방명록 관리 투어 점
+edit('scrGuestAdmin', 'Table({Id: "all", Name: "전체", Color: cInk3})', 'Table({Id: "all", Name: "전체", Color: cInk3, Color2: cInk3, Color3: cInk3, N: 1})', why='방명록 관리 점 열 맞춤')
+edit('scrGuestAdmin', 'Table({Id: "none", Name: "미분류", Color: cInk3})', 'Table({Id: "none", Name: "미분류", Color: cInk3, Color2: cInk3, Color3: cInk3, N: 1})', why='방명록 관리 점 열 맞춤')
+edit('scrGuestAdmin', 'Color: LookUp(Tours, Id = t.Id, Color)})', 'Color: LookUp(Tours, Id = t.Id, Color), Color2: LookUp(Tours, Id = t.Id, Color2), Color3: LookUp(Tours, Id = t.Id, Color3), N: LookUp(Tours, Id = t.Id, N)})',
+     why='방명록 관리 점 센터 색')
+_split('scrGuestAdmin', 'rctGbAdmTourDot', 'ThisItem', 'h', '방명록 관리 투어 점')
+
+# 신청 화면: 고른 투어 틀 · 띠 (여러 센터는 중립 바탕 + 띠 아래 센터 색 줄)
+B = 'scrBook'
+put_prop(B, 'recTourFrame', 'BorderColor', '=If(gTour.N > 1, cInk3, Coalesce(gTour.Color, cInk3))', '여러 센터 투어 틀 중립')
+put_prop(B, 'recTourFrame', 'Fill', '=If(gTour.N > 1, cSoft, ColorFade(Coalesce(gTour.Color, cInk3), 0.9))  // [PA 전용] 여러 센터 투어는 중립 바탕 · 웹에는 없음',
+         '여러 센터 투어 틀 바탕')
+put_prop(B, 'recTourBand', 'Fill', '=Coalesce(gTour.Ink, cInk3)', '띠는 진한 색 (흰 글자 대비)')
+_ib = len(re.match(r'( *)- ', block(B, 'recTourBand')).group(1))
+_st = ''
+for i in (1, 2, 3):
+    _st += rect(f'recTourStripe{i}', _ib, X=f'=1018 * {i - 1} / Coalesce(gTour.N, 1)', Y='=89', Width='=1018 / Coalesce(gTour.N, 1)', Height='=3',
+                Fill=f'=gTour.Color{"" if i == 1 else i}  // [PA 전용] 투어가 가는 센터 색 줄 · 웹에는 없음', Visible=f'=!IsBlank(gTour.Id) && Coalesce(gTour.N, 1) >= {i}')
+after(B, 'recTourBand', _st, '띠 아래 센터 색 줄')
+for k in ('Color', 'HoverColor', 'PressedColor'):
+    put_prop(B, 'btnTourChange', k, '=Coalesce(gTour.Ink, cInk3)', f'투어 바꾸기 글자 {k}')
+# 투어 고르기 칸
+put_prop(B, 'recTp', 'BorderColor', '=If(ThisItem.Id = gTour.Id, ThisItem.Ink, cLine)', '고른 칸 테두리 진한 색')
+put_prop(B, 'recTp', 'Fill', '=If(ThisItem.Id = gTour.Id, If(ThisItem.N > 1, cSoft, ColorFade(ThisItem.Color, 0.9)), cSurface)', '고른 칸 바탕')
+put_prop(B, 'recTpChip', 'Fill', '=If(ThisItem.N > 1, cSoft, ColorFade(ThisItem.Color, 0.88))', '시간 칩 바탕')
+put_prop(B, 'lblTpHours', 'Color', '=ThisItem.Ink', '시간 칩 글자 진한 색')
+put_prop(B, 'lblTpGo', 'Color', '=ThisItem.Ink', '선택하기 글자 진한 색')
+
+# 내 신청: 고른 신청 틀 · 투어 이름 글자
+M = 'scrMy'
+put_prop(M, 'recMyFrame', 'BorderColor', '=With({t: LookUp(Tours, Id = galMy.Selected.Tour)}, If(t.N > 1, cInk3, Coalesce(t.Color, cInk3)))', '여러 센터 투어 틀 중립')
+put_prop(M, 'recMyFrame', 'Fill', '=With({t: LookUp(Tours, Id = galMy.Selected.Tour)}, If(t.N > 1, cSoft, ColorFade(Coalesce(t.Color, cInk3), 0.9)))', '여러 센터 투어 틀 바탕')
+_t = mfiles[yname(M)].decode('utf-8')
+assert _t.count('Color: =Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Color, cInk2)') == 1
+edit(M, 'Color: =Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Color, cInk2)', 'Color: =Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Ink, cInk2)', why='내 신청 투어 글자 진한 색')
+
+# 큰 달력 투어 거르기 버튼 · 통계
+put_prop('scrCalendar', 'btnTfLab', 'BorderColor', '=cSiteL', '거르기 버튼 장소 색')
+put_prop('scrCalendar', 'btnTfCenter', 'BorderColor', '=cSiteC', '거르기 버튼 장소 색')
+put_prop('scrCalendar', 'btnTfComb', 'BorderColor', '=cInk2', '여러 센터 투어 거르기 버튼 중립')
+_t = mfiles[yname('scrStats')].decode('utf-8')
+for h, tok in (('#1A8FA0', 'cSiteC'), ('#7C5CC4', 'cSiteL'), ('#3D5A80', 'cSiteM')):
+    edit('scrStats', f'ColorValue("{h}")', tok, count=_t.count(f'ColorValue("{h}")'), why=f'통계 장소 색 {tok}')
+edit('scrStats', '{k: t.Name, v: CountIf(StatBase, Tour = t.Id), c: t.Color}', '{k: t.Name, v: CountIf(StatBase, Tour = t.Id), c: If(t.N > 1, cInk2, t.Color)}',
+     why='통계 투어 막대: 여러 센터 투어는 중립')
+log.append('R27 투어 색 = 장소 색, 여러 센터 투어는 센터 색 나란히')
+
 # (개발용) V3_DUMP=<폴더> 로 실행하면 이 시점(R 단계 끝, 글자 정리 전)의 화면 YAML 을 그 폴더에 씀
 if os.environ.get('V3_DUMP'):
     os.makedirs(os.environ['V3_DUMP'], exist_ok=True)

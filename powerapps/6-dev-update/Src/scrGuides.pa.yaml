@@ -11,6 +11,7 @@
 #   · 저장: VisitRequests.Guides (여러 줄 텍스트, 웹 시트 가이드 열과 같은 형식) · 명단: SharePoint GuideRoster 목록
 # ── [PA 전용] ──
 #   · 가이드 명단을 GuideRoster 목록에서 읽음 (웹은 코드에 고정) · btnGdLoad 그 해 방문을 한 번에 읽음 · btnGdSave 연속 클릭 잠금 · conGdBody: 본문만 스크롤
+#   · (개발자 버전) 투어 색 = 장소(센터) 색, 여러 센터 투어는 센터 색을 나란히 (R27) · 웹은 투어마다 색 하나
 Screens:
   scrGuides:
     Properties:

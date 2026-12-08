@@ -519,6 +519,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | 수기 등록 참석자: 이메일을 넣으면 참석자에게 Forms 링크 발송(참석자가 직접 동의 · 입력) · 방명록 메일은 수기 건마다 보냄/보내지 않음 선택(`FeedbackMailOn`) | `6-dev-update` scrAdmin `conEdit` `txtEdAttMail` · `galEdMail`, 흐름 TDLVisitSubmitted · TDLVisitDecision | 수기 등록 창에서 방문자 명단 직접 입력 + 체크 |
 | 방명록 엑셀은 SharePoint 목록 내보내기로 | `scrGuestAdmin` btnGbAdmExcel, `App.Formulas` `GuestbookListUrl` | 화면에서 바로 엑셀 파일 |
 | 시작 화면 (로고 + 준비 막대 약 2초 뒤 신청 화면, 누르면 바로) | `6-dev-update/Src/scrIntro.pa.yaml`, `App.Formulas` `IntroSvg`, `App.StartScreen` | 없음 (바로 신청 페이지) |
+| 투어 색을 장소(센터) 색으로: 여러 센터 투어는 새 색 없이 센터 색을 나란히, 빨강은 브랜드 전용, 작은 글자는 진한 색 | `App.Formulas` `cSite*` · `Tours`(Color2 · Color3 · N · Ink), 색 띠 · 배지 · 점 옆 `*S2` · `*S3` (예약 · 큰 달력 · 내 신청 · 신청 · 가이드 배정 · 방명록 관리 · 통계) | 투어마다 색 하나 (`src/lib/visit.ts`), 종합 투어는 빨강 |
 | 공휴일 목록이 끝난 해 뒤 날짜 닫기 · 관리자 알림 | `App.Formulas` `HolidayLastYear`, `scrBook` galCal, `scrAdmin` OnVisible (개발자 버전: `App.Formulas` `CalDays` 와 `HolidayLastYear`, `scrAdmin` OnVisible) | 공휴일 자동 계산 |
 | (개발자 버전) 내 신청 진행 중 / 지난 신청 탭 · 4단계 진행 표시 · 거절 시 다시 신청 | `scrMy`, `App.Formulas` `MyShow` | 웹에는 내 신청 화면이 없음 |
 | (개발자 버전) 신청 완료 화면 '참석자에게 메일로 전달하기' (링크 주소를 보여 주지 않고 메일 작성창을 엶) | `scrDone` `btnCopy` | 웹에는 없음 |
