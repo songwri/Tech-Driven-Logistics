@@ -1,0 +1,95 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# scrIntro — 시작 화면 (12/8 새로 만듦, tools/v3_redesign.py R26 이 이 파일을 그대로 앱에 넣음)
+# 앱을 켜면 짙은 바탕에 로고가 떠오르고 준비 막대가 한 번 차는 동안(약 2초) 신청 화면 자료를 미리 불러온 뒤
+# 신청 화면(투어 고르기 팝업)으로 페이드 이동. 아무 곳이나 누르면 바로 넘어감.
+# 관리자 메일의 예약 링크(?requestNo=)로 열면 이 화면 없이 바로 예약 화면 (App.StartScreen)
+# 타이머 부품(Timer 2.1.0) 정의는 tools/templates/timer_2.1.0.json (Microsoft PowerApps-Language-Tooling 시험 앱, MIT)
+# ── [PA 전용] ──
+#   · 시작 화면 전체 (로고 + 준비 막대 + 자동 이동) · 웹에는 없음 (웹은 바로 신청 페이지)
+Screens:
+  scrIntro:
+    Properties:
+      Fill: =cHeader
+      OnVisible: |-
+        =// [PA 전용] 시작 화면: 준비 막대가 차는 동안 신청 화면이 쓰는 자료를 미리 읽음 · 웹에는 없음
+        Set(gIntroN, CountRows(OptRows) + CountRows(HolidayExtra))
+    Children:
+      - recIntroHit:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            X: =0
+            Y: =0
+            Width: =Max(App.Width, 1366)
+            Height: =Max(App.Height, 768)
+            Fill: =Color.Transparent
+            OnSelect: =Navigate(scrBook, ScreenTransition.Fade)  // [PA 전용] 누르면 바로 신청 화면 · 웹에는 없음
+      - imgIntro:
+          Control: Image@2.2.3
+          Properties:
+            BorderThickness: =0
+            ImagePosition: =ImagePosition.Fit
+            Image: =IntroSvg  // [PA 전용] 로고가 떠오르고 준비 막대가 한 번 참 · 웹에는 없음
+            X: =(Max(App.Width, 1366) - 480) / 2
+            Y: =(Max(App.Height, 768) - 200) / 2 - 40
+            Width: =480
+            Height: =200
+            OnSelect: =Select(recIntroHit)
+      - lblIntroTitle:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="메가와이즈 센터와 TDL Lab 방문 예약"
+            X: =(Max(App.Width, 1366) - 600) / 2
+            Y: =(Max(App.Height, 768) - 200) / 2 + 172
+            Width: =600
+            Height: =32
+            Size: =20
+            Align: =Align.Center
+            Color: =RGBA(255, 255, 255, 1)
+            Wrap: =false
+            OnSelect: =Select(recIntroHit)
+      - lblIntroSub:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="신청 화면을 준비하고 있습니다"
+            X: =(Max(App.Width, 1366) - 600) / 2
+            Y: =(Max(App.Height, 768) - 200) / 2 + 208
+            Width: =600
+            Height: =24
+            Size: =13
+            Align: =Align.Center
+            Color: =RGBA(172, 179, 188, 1)
+            Wrap: =false
+            OnSelect: =Select(recIntroHit)
+      - tmrIntro:
+          Control: Timer@2.1.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+            Duration: =2000
+            AutoStart: =true
+            Repeat: =false
+            Visible: =false
+            OnTimerEnd: =Navigate(scrBook, ScreenTransition.Fade)  // [PA 전용] 약 2초 뒤 신청 화면으로 · 웹에는 없음

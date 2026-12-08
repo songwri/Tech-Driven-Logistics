@@ -1550,7 +1550,7 @@ for _scr in [n for n in ALL_SCR]:
             if 'false' not in str(p.get('Wrap', '')):
                 put_prop(_scr, n_, 'Wrap', '=false', f'{n_} 한 줄 고정')
                 WRAP_N[0] += 1
-            if txt and w and x is not None and _tw(txt, size) + ph > w - 1:
+            if txt and w and x is not None and y is not None and _tw(txt, size) + ph > w - 1:
                 need = math.ceil(_tw(txt, size) + ph + 4)
                 right = min([bx for (bn, bx, by, bw, bh) in boxes if bn != n_ and bx >= x + 4 and by < y + h and y < by + bh] + [1366])
                 if x + need <= right - 4:
