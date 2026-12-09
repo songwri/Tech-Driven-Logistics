@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { motion } from 'framer-motion'
 import type { GuestbookEntry } from '@/lib/labApi'
 import { cn } from '@/lib/utils'
-import { TOUR_BY_ID } from '@/lib/visit'
+import { tourPaint, TOUR_BY_ID } from '@/lib/visit'
 import { StarRating } from './StarRating'
 
 function formatDate(iso: string) {
@@ -18,7 +18,7 @@ export function GuestbookCard({ entry, className }: { entry: GuestbookEntry; cla
         <StarRating value={entry.rating} size={14} />
         {entry.tour && (
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-warm-600">
-            <span className="h-2 w-2 rounded-sm" style={{ background: TOUR_BY_ID[entry.tour].color }} aria-hidden />
+            <span className="h-2 w-2 rounded-sm" style={{ background: tourPaint(entry.tour) }} aria-hidden />
             {TOUR_BY_ID[entry.tour].label}
           </span>
         )}

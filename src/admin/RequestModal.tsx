@@ -3,7 +3,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Field'
 import { HostFields, SectionTitle, VisitInfoFields, VisitorsFields } from '@/components/visit/VisitFields'
-import {
+import { tourEdge,
   TOUR_BY_ID,
   awaitingPartner,
   busyFromRequests,
@@ -240,7 +240,7 @@ export function RequestModal({ site, readOnly, request, requests, onClose, onSet
     >
       <div
         className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-l-4 border-warm-300/50 bg-cream/60 px-4 py-3"
-        style={{ borderLeftColor: tour.color }}
+        style={tourEdge(tour.id, 4)}
       >
         <div>
           <p className="font-mono text-[11px] text-warm-600">방문 일정</p>

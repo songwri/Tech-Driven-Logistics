@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Globe, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { holidayName } from '@/lib/holidays'
-import {
+import { tourEdge, tourInk, tourPaint,
   blockTargetLabel,
   languageSummary,
   hasLanguageNote,
@@ -176,11 +176,11 @@ export function AdminCalendar({
                   active ? 'font-bold text-white' : 'border-warm-300/60 hover:border-warm-800 hover:text-warm-800',
                   tourFilter && !active && 'opacity-50',
                 )}
-                style={active ? { background: tour.color, borderColor: tour.color } : undefined}
+                style={active ? { background: tourPaint(tour.id, 'to right', true), borderColor: tourInk(tour.id) } : undefined}
               >
                 <span
                   className="h-2.5 w-2.5 rounded-sm"
-                  style={{ background: tour.color, outline: active ? '1px solid #fff' : undefined }}
+                  style={{ background: tourPaint(tour.id), outline: active ? '1px solid #fff' : undefined }}
                   aria-hidden
                 />
                 {tour.label}
@@ -290,7 +290,7 @@ export function AdminCalendar({
                           !isCounted(request.status) && 'opacity-30',
                           request.status === 'pending' && 'ring-2 ring-[#f59f00] ring-offset-1',
                         )}
-                        style={{ background: TOUR_BY_ID[request.tour].color }}
+                        style={{ background: tourPaint(request.tour) }}
                       />
                     ))}
                   </div>
@@ -329,12 +329,12 @@ export function AdminCalendar({
                         'flex w-full items-center gap-1 overflow-hidden border-2 border-l-[5px] px-1 py-0.5 text-left text-[11px] leading-tight transition hover:brightness-95',
                         STATUS_TONE[request.status].chip,
                       )}
-                      style={{ borderColor: TOUR_BY_ID[request.tour].color }}
+                      style={tourEdge(request.tour, 5, true)}
                     >
                       <span className="shrink-0 font-mono text-[10px] opacity-80">{request.slot ? request.slot.slice(0, 5) : '미정'}</span>
                       <span
                         className="shrink-0 rounded-sm px-1 text-[9px] font-bold leading-[14px] text-white"
-                        style={{ background: TOUR_BY_ID[request.tour].color }}
+                        style={{ background: tourPaint(request.tour) }}
                       >
                         {TOUR_BY_ID[request.tour].short}
                       </span>

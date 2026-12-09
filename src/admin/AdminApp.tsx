@@ -448,7 +448,7 @@ function AdminDashboard({ site }: { site: AdminSite }) {
           )}
 
           <ScrollDownHint
-            label={tab === 'dashboard' ? '아래에 예약 요청 목록이 있습니다' : '아래로 내려 더 볼 수 있습니다'}
+            label={tab === 'dashboard' ? '아래에 예약 요청 목록' : '아래로 더 보기'}
             targetId={tab === 'dashboard' ? 'request-list' : undefined}
           />
           {tab === 'dashboard' ? (

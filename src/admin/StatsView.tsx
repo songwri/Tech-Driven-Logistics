@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Download } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { downloadWorkbook } from '@/lib/xlsx'
-import { tourLanguageName, FOREIGN_LANGUAGES,
+import { PLACE_COLOR, tourChartColor, tourLanguageName, FOREIGN_LANGUAGES,
   INDUSTRIES,
   JOBS,
   OTHER,
@@ -32,9 +32,9 @@ import { PartnerPerformance } from './PartnerPerformance'
 
 /** 통합 관제의 센터별 방문: 복합 투어는 들르는 센터마다 한 번씩 센다. */
 const PLACES: { id: Resource; label: string; color: string }[] = [
-  { id: 'center', label: '메가와이즈 센터', color: TOUR_BY_ID.center.color },
-  { id: 'lab', label: 'TDL Lab', color: TOUR_BY_ID.lab.color },
-  { id: 'mtv', label: SITES.mtv.label, color: TOUR_BY_ID.mtv.color },
+  { id: 'center', label: '메가와이즈 센터', color: PLACE_COLOR.center },
+  { id: 'lab', label: 'TDL Lab', color: PLACE_COLOR.lab },
+  { id: 'mtv', label: SITES.mtv.label, color: PLACE_COLOR.mtv },
 ]
 
 /** 방문 유형 색: 차트와 같은 슬레이트 계열 + 신규 고객만 브랜드 색으로 강조 */
@@ -208,7 +208,7 @@ export function StatsView({ requests, site }: { requests: VisitRequest[]; site: 
     withList(place.label, scoped.filter((request) => TOUR_BY_ID[request.tour].places.includes(place.id)), { color: place.color }),
   )
   const tours: Datum[] = toursForSite(site).map((tour) =>
-    withList(tour.label, scoped.filter((request) => request.tour === tour.id), { color: tour.color }),
+    withList(tour.label, scoped.filter((request) => request.tour === tour.id), { color: tourChartColor(tour.id) }),
   )
   const external = scoped.filter((request) => request.category === 'external')
   // 10개 분류를 모두 보여 준다 (0건 포함). 큰 순서 정렬은 그리는 곳(byValue)에서 한다.

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Sun, Sunset } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { holidayName } from '@/lib/holidays'
-import { TOUR_BY_ID, parseDateKey, toDateKey, type VisitRequest } from '@/lib/visit'
+import { tourEdge, TOUR_BY_ID, parseDateKey, toDateKey, type VisitRequest } from '@/lib/visit'
 import {
   GUIDE_ROSTER,
   HOURS_PER_DAY,
@@ -72,7 +72,7 @@ function VisitBlock({ request, active, onSelect }: { request: VisitRequest; acti
         'block w-full border border-l-[5px] bg-white px-2 py-1.5 text-left transition hover:bg-cream/60',
         active && 'ring-2 ring-warm-800 ring-offset-1',
       )}
-      style={{ borderColor: tour.color }}
+      style={tourEdge(tour.id, 5, true)}
     >
       <span className="flex items-baseline gap-1.5 text-[11px] leading-tight text-warm-600">
         <span className="shrink-0 font-mono">{slot ? slot.slice(0, 5) : '미정'}</span>

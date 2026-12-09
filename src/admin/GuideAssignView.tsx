@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Check, ChevronLeft, ChevronRight, UserRound, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { holidayName } from '@/lib/holidays'
-import {
+import { tourEdge, tourPaint,
   TOUR_BY_ID,
   formatDateShort,
   formatScheduleShort,
@@ -107,7 +107,7 @@ function AssignPanel({
   const tour = TOUR_BY_ID[request.tour]
   return (
     <div className="space-y-4 p-4">
-      <div className="border-l-[5px] bg-cream/50 px-3 py-2" style={{ borderColor: tour.color }}>
+      <div className="border-l-[5px] bg-cream/50 px-3 py-2" style={tourEdge(tour.id, 5)}>
         <p className="text-[12px] text-warm-600">
           {formatDateShort(request.date)} · {formatScheduleShort(request.tour, request.slot)}
         </p>
@@ -407,7 +407,7 @@ export function GuideAssignView({
                           <span
                             key={request.id}
                             className={cn('h-2 w-2 rounded-full', parseGuides(request.guides).leads.length === 0 && 'ring-2 ring-brand ring-offset-1')}
-                            style={{ background: TOUR_BY_ID[request.tour].color }}
+                            style={{ background: tourPaint(request.tour) }}
                           />
                         ))}
                       </div>
@@ -432,7 +432,7 @@ export function GuideAssignView({
                               active ? 'bg-warm-800 text-white' : 'bg-white text-warm-800 hover:bg-cream/70',
                               assignment.leads.length === 0 && !active && 'bg-brand/5',
                             )}
-                            style={{ borderColor: tour.color }}
+                            style={tourEdge(tour.id, 4, true)}
                           >
                             <span className="flex items-center gap-1">
                               <span className="shrink-0 font-mono text-[10px] opacity-80">{request.slot ? request.slot.slice(0, 5) : '미정'}</span>
@@ -475,7 +475,7 @@ export function GuideAssignView({
                         'flex w-full items-center gap-2.5 border-b border-l-[5px] border-warm-300/30 px-3 py-2.5 text-left transition',
                         active ? 'bg-warm-800 text-white' : 'bg-white text-warm-800 active:bg-cream/70',
                       )}
-                      style={{ borderLeftColor: tour.color }}
+                      style={tourEdge(tour.id, 5)}
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-semibold">{request.company}</span>

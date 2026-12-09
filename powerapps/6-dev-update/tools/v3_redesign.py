@@ -1661,3 +1661,378 @@ _scr = mfiles[yname(D)].decode('utf-8')
 _last = re.findall(r'\n {6}- (\w+):\n', _scr)[-1]
 after(D, _last, _y, '설정 항목 화면')
 log.append('R24 데이터 관리 설정 항목: 업종, 방문 목적, 쉬는 날, 가이드 명단')
+
+# =====================================================================================================
+# R25. 12/7: 아래로 표시를 조용한 글자 알약으로 (흰 바탕 · 얇은 테두리 · 진회색 글자 · 얇은 꺾쇠)
+#      빨강은 [신청하기] 에만. 꺾쇠는 처음에 두 번만 살짝 끄덕이고 멈춤. 스크롤 영역 안이라 내리면 함께 사라짐 (웹 ScrollDownHint 와 같은 모양)
+# =====================================================================================================
+_ap = mfiles[yname('App')].decode('utf-8')
+_m = re.search(r'ScrollSvg = "data:image/svg\+xml;utf8," & EncodeUrl\(".*?"\);\n', _ap)
+assert _m
+edit('App', _m.group(0),
+     'ScrollSvg = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\'>'
+     '<path d=\'M4 6 L8 10 L12 6\' fill=\'none\' stroke=\'rgb(83,74,71)\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>'
+     '<animateTransform attributeName=\'transform\' type=\'translate\' values=\'0 0;0 2.5;0 0\' dur=\'0.9s\' begin=\'0.6s\' repeatCount=\'2\'/></path></svg>");\n',
+     why='아래로 표시: 얇은 꺾쇠, 두 번만 끄덕임')
+
+
+def _pill(screen, parent, old, pre, x, y, w, text, tip):
+    delete(screen, old, f'아래로 표시 바꿈: {old}')
+    lc, li = _last_child(screen, parent)
+    y_ = (btn(f'btn{pre}Hint', li, text, border='=cLine', X=f'={x}', Y=f'={y}', Width=f'={w}', Height='=36', Size='=12', FontWeight='=FontWeight.Normal',
+              Color='=cInk2', HoverColor='=cInk2', HoverFill='=cSurface', PressedFill='=cSurface', PaddingLeft='=16', PaddingRight='=36',
+              RadiusTopLeft='=18', RadiusTopRight='=18', RadiusBottomLeft='=18', RadiusBottomRight='=18', Tooltip=f'="{tip}"',
+              OnSelect='=false  // 첫 화면 아래 가운데 아래로 표시(글자 알약), 내리면 함께 사라짐 · 웹 ScrollDownHint 와 같음')
+          + img(f'img{pre}Hint', li, Image='=ScrollSvg', X=f'={x + w - 32}', Y=f'={y + 10}', Width='=16', Height='=16'))
+    after(screen, lc, y_, f'아래로 표시 글자 알약: {pre}')
+
+
+_pill('scrBook', 'conBookPage', 'imgScrollHint', 'Book', 349, 664, 320,
+      '=If(IsBlank(lblBookMissing.Text), "아래에서 신청하기를 눌러 주세요", "아래에 입력할 항목이 " & CountRows(Split(lblBookMissing.Text, " · ")) & "개 더 있습니다")',
+      '아래로 내려 더 입력해 주세요')
+_pill('scrAdmin', 'conPageAd', 'imgAdmScrollHint', 'Adm', 362, 674, 220, '="아래에 예약 요청 목록"', '아래로 내리면 예약 요청 목록이 있습니다')
+_pill('scrStats', 'galStatPage', 'imgStatScrollHint', 'Stat', 549, 424, 220, '="아래로 더 보기"', '아래로 내려 더 보세요')
+log.append('R25 아래로 표시: 조용한 글자 알약')
+
+# =====================================================================================================
+# R26. 12/8: 시작 화면 · 투어 고르기 1x3 · ④ 카드 소제목 위계와 간격 · 왼쪽 신청 요약 카드(방문증 모양) · 내 신청 달력 색 오류
+# =====================================================================================================
+import base64 as _b64r
+_logo_l = _b64r.b64encode(open(os.path.join(_TOOLS, '..', '..', '..', 'public', 'tdl-logo-light.png'), 'rb').read()).decode()
+
+
+def _svg_uri(svg):
+    return 'data:image/svg+xml;base64,' + _b64r.b64encode(svg.encode('utf-8')).decode()
+
+
+# ---------- 1) 시작 화면 scrIntro (Src/scrIntro.pa.yaml 을 그대로 넣음) ----------
+_intro = ("<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 480 200'>"
+          "<g opacity='0'><animate attributeName='opacity' from='0' to='1' dur='0.6s' fill='freeze'/>"
+          "<animateTransform attributeName='transform' type='translate' from='0 8' to='0 0' dur='0.6s' fill='freeze'/>"
+          f"<image x='165' y='30' width='150' height='60' href='data:image/png;base64,{_logo_l}' xlink:href='data:image/png;base64,{_logo_l}'/></g>"
+          "<line x1='150' y1='132' x2='330' y2='132' stroke='rgb(255,255,255)' stroke-opacity='0.14' stroke-width='2' stroke-linecap='round'/>"
+          "<line x1='150' y1='132' x2='330' y2='132' stroke='rgb(255,138,128)' stroke-width='2' stroke-linecap='round' stroke-dasharray='180' stroke-dashoffset='180'>"
+          "<animate attributeName='stroke-dashoffset' from='180' to='0' begin='0.3s' dur='1.5s' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1' fill='freeze'/></line>"
+          "</svg>")
+_bandA = ("<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 300 64'>"
+          "<rect x='126' y='10' width='48' height='8' rx='4' fill='rgb(247,246,245)'/>"
+          f"<image x='22' y='26' width='70' height='28' href='data:image/png;base64,{_logo_l}' xlink:href='data:image/png;base64,{_logo_l}'/>"
+          "<rect x='22' y='62' width='256' height='2' fill='rgb(167,43,43)'/></svg>")
+_ap = mfiles[yname('App')].decode('utf-8')
+_m = re.search(r'\n( *)TpRows = [^\n]*\n', _ap)
+_ind = _m.group(1)
+edit('App', _m.group(0), '\n' + _ind + '// [PA 전용] 시작 화면 그림(로고가 떠오르고 준비 막대가 한 번 참) · 웹에는 없음\n'
+     + _ind + f'IntroSvg = "{_svg_uri(_intro)}";\n'
+     + _ind + '// 왼쪽 신청 요약 카드 머리(목걸이 구멍 + 흰 로고 + 빨간 줄, 방문증 모양) · 웹 신청 요약 카드는 위 빨간 띠\n'
+     + _ind + f'PassBand = "{_svg_uri(_bandA)}";\n'
+     + _ind + 'TpRows = RoundUp(CountRows(OpenTours) / 3, 0);\n', why='시작 화면 · 신청 요약 머리 그림, 투어 팝업 3열')
+edit('App', 'TpH = 112 + TpRows * 144 + If(MtvEnabled, 0, 40) + 20;', 'TpH = 112 + TpRows * 200 + If(MtvEnabled, 0, 40) + 20;', why='투어 팝업 높이 (3열 카드)')
+_t = mfiles[yname('App')].decode('utf-8')
+_sm = re.search(r'StartScreen: \|-\n( *)=(.*), scrBook\)\n', _t)
+assert _sm, 'StartScreen'
+edit('App', _sm.group(0), _sm.group(0).replace(', scrBook)\n', ', scrIntro)  // [PA 전용] 처음엔 시작 화면 · 웹에는 없음\n'), why='시작 화면부터')
+# 화면 파일 추가 + 화면 순서 맨 앞
+_iname = next(n for n in ms_order if n.replace('\\', '/') == 'Src/scrBook.pa.yaml').replace('scrBook', 'scrIntro')
+ms_order.insert(ms_order.index(yname('scrBook')), _iname)
+mfiles[_iname] = open(os.path.join(OUR_SRC, 'scrIntro.pa.yaml'), 'rb').read()
+_en = next(n for n in ms_order if n.replace('\\', '/') == 'Src/_EditorState.pa.yaml')
+_es = mfiles[_en].decode('utf-8')
+assert '    - scrBook\n' in _es
+mfiles[_en] = _es.replace('    - scrBook\n', '    - scrIntro\n    - scrBook\n', 1).encode('utf-8')
+_tj = json.loads(mfiles[tpl_name].decode('utf-8-sig'))
+if not any(t['Name'] == 'timer' for t in _tj['UsedTemplates']):
+    _tj['UsedTemplates'].append(json.load(open(os.path.join(_TOOLS, 'templates', 'timer_2.1.0.json'), encoding='utf-8')))
+    mfiles[tpl_name] = (b'\xef\xbb\xbf' if _bom else b'') + json.dumps(_tj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+log.append('scrIntro 시작 화면 추가 (화면 순서 맨 앞, 타이머 부품 등록)')
+
+# ---------- 2) 투어 고르기 팝업: 2열 → 3열(1x3) ----------
+B = 'scrBook'
+geo(B, 'cardTourPick', x=183, w=1000)
+geo(B, 'recTpHead', x=183, w=1000)
+geo(B, 'lblTpH', x=215)
+geo(B, 'lblTpSub', x=215)
+geo(B, 'btnTpClose', x=1131)
+geo(B, 'galTourPick', x=203, w=960)
+put_prop(B, 'galTourPick', 'Height', '=TpRows * 200', '투어 칸 높이')
+put_prop(B, 'galTourPick', 'TemplateSize', '=200', '투어 칸 높이')
+put_prop(B, 'galTourPick', 'WrapCount', '=3', '투어 3열')
+geo(B, 'lblTpMtv', x=215)
+put_prop(B, 'lblTpMtv', 'Y', '=TpY + 112 + TpRows * 200 + 6', '준비 중 안내 위치')
+_TW = 'Parent.TemplateWidth - 16'
+for c, x, y, w, h in (('recTp', 0, 0, f'{_TW}', 188), ('recTpTop', 0, 0, f'{_TW}', 6), ('recTpBadge', 20, 26, 64, 40), ('lblTpBadge', 20, 26, 64, 40),
+                      ('recTpChip', f'{_TW} - 104', 33, 84, 26), ('lblTpHours', f'{_TW} - 104', 33, 84, 26),
+                      ('lblTpName', 20, 84, f'{_TW} - 40', 28), ('lblTpDesc', 20, 114, f'{_TW} - 40', 22), ('lblTpGo', 20, 150, f'{_TW} - 40', 26)):
+    for k, v in (('X', x), ('Y', y), ('Width', w), ('Height', h)):
+        put_prop(B, c, k, f'={v}', f'투어 칸 세로 배치: {c}')
+put_prop(B, 'lblTpGo', 'Align', '=Align.Left', '선택하기 왼쪽 정렬')
+
+# ---------- 3) ④ 업종 · 방문 목적 · 투어 언어 카드: 소제목 위계 · 설명은 아랫줄 · 묶음 사이 간격과 구분선 ----------
+def _tw26(t, s, bold=True):
+    """글자 폭 추정(px): 한글 1자 ≈ 0.98em = 1.31 × pt (18절과 같은 기준)"""
+    w = 0
+    for ch in t:
+        w += 1.31 if '가' <= ch <= '힣' else (0.37 if ch == ' ' else (0.45 if ch in '()' else 0.72))
+    return int(w * s * (1.04 if bold else 1) + 0.5)
+
+
+EXT = 'gCategory = "external"'
+P = ' - If(gPurpose = "기타", 0, 44)'
+
+
+def _y26(y, after_pur=False, ext_only=False):
+    base = f'={y}' if ext_only else f'=If({EXT}, {y}, {y - 238})'
+    return base + (P if after_pur else '')
+
+
+HS = 14   # 소제목 글자 크기(빌드 뒤 13)
+_hint = dict(Size='=12', Color='=cInk2', Wrap='=false', Height='=18', X='=28', Width='=946', FontWeight='=FontWeight.Normal')
+for nm in ('shCardBiz', 'cardBiz'):
+    put_prop(B, nm, 'Height', f'=If({EXT}, 804, 722){P}', '④ 카드 높이')
+put_prop(B, 'conBookPage', 'Height', f'=If({EXT}, 2052, 1894){P}', '신청 화면 길이')
+
+
+def _head(name, req, text, y, err_key=None):
+    put_prop(B, name, 'Text', f'="{text}"', f'{name} 소제목')
+    put_prop(B, name, 'Y', y, f'{name} 위치')
+    put_prop(B, name, 'X', '=28', f'{name} 위치')
+    put_prop(B, name, 'Height', '=22', f'{name} 높이')
+    put_prop(B, name, 'Size', f'={HS}', f'{name} 소제목 크기')
+    w = _tw26(text, HS - 1)
+    put_prop(B, name, 'Width', f'={w + 4}', f'{name} 폭')
+    if err_key:
+        put_prop(B, name, 'FontWeight', f'=If(gTried && "{err_key}" in lblBookMissing.Text, FontWeight.Bold, FontWeight.Semibold)', f'{name} 굵게')
+        put_prop(B, name, 'Color', f'=If(gTried && "{err_key}" in lblBookMissing.Text, cPrimary, cInk)', f'{name} 색')
+    else:
+        put_prop(B, name, 'FontWeight', '=FontWeight.Semibold', f'{name} 굵게')
+        put_prop(B, name, 'Color', '=cInk', f'{name} 색')
+    if req:
+        for k, v in (('X', f'={28 + w + 4}'), ('Y', y), ('Height', '=22'), ('Size', f'={HS}')):
+            put_prop(B, req, k, v, f'{req} 위치')
+    return 28 + w + 10
+
+
+def _hint_lbl(name, text, y, exists=True, after_ctl=None, vis=None):
+    props = dict(_hint, Text=f'="{text}"', Y=y)
+    if vis:
+        props['Visible'] = vis
+    if exists:
+        for k, v in props.items():
+            put_prop(B, name, k, v, f'{name} 설명 아랫줄')
+    else:
+        after(B, after_ctl, lbl(name, _ind_b, **props), f'{name} 설명 줄')
+
+
+def _opt(name, x, y, after_ctl):
+    after(B, after_ctl, lbl(name, _ind_b, Text='="(선택)"', X=f'={x}', Y=y, Width='=60', Height='=22', Size='=13', Color='=cInk3', Wrap='=false'), f'{name} (선택) 표시')
+
+
+_ind_b = len(re.match(r'( *)- ', block(B, 'lblIndustry')).group(1))
+# 업종 (고객 방문만)
+_head('lblIndustry', 'lblIndustryReq', '업종', _y26(1284, ext_only=True), '업종')
+_hint_lbl('lblIndustryRest', '주 업종 한 가지만 선택해 주세요', _y26(1308, ext_only=True))
+geo(B, 'galIndustry', y=1334)
+geo(B, 'recIndMiss', y=1330)
+# 방문 목적
+_head('lblPurpose', 'lblPurposeReq', '방문 목적', _y26(1446), '방문 목적')
+_hint_lbl('lblPurposeRest', '가장 가까운 한 가지만 선택해 주세요', _y26(1470))
+put_prop(B, 'galPurpose', 'Y', _y26(1496), '방문 목적 칩 위치')
+put_prop(B, 'recPurMiss', 'Y', _y26(1492), '방문 목적 강조는 칩 줄만 (제목을 덮지 않게)')
+put_prop(B, 'recPurMiss', 'Height', '=48', '방문 목적 강조 높이')
+put_prop(B, 'txtPurOther', 'Y', _y26(1544), '기타 목적 칸 위치')
+# 가이드 안내 언어
+_head('lblLang', 'lblLangReq', '가이드 안내 언어', _y26(1620, True))
+_hint_lbl('lblLangHint', '우리 가이드가 이 언어로 직접 안내합니다', _y26(1644, True))
+for c in ('btnLangKo', 'btnLangEn', 'btnLangZh', 'btnLangEtc', 'txtLangEtc'):
+    put_prop(B, c, 'Y', _y26(1670, True), f'{c} 위치')
+# 고객사 통역 (선택)
+_ox = _head('lblInterpH', None, '고객사 통역', _y26(1746, True))
+_opt('lblInterpOpt', _ox - 4, _y26(1746, True), 'lblInterpH')
+_hint_lbl('lblInterpHint', '고객사에서 통역할 분이 함께 오면 체크해 주세요', _y26(1770, True))
+put_prop(B, 'chkInterp', 'Y', _y26(1796, True), '통역 체크 위치')
+put_prop(B, 'txtInterpLang', 'Y', _y26(1794, True), '통역 언어 칸 위치')
+put_prop(B, 'lblInterpNote', 'Y', _y26(1838, True), '통역 안내 위치')
+# 고객사 물성 및 관심 설비 사전 정보 (선택)
+_ox = _head('lblComment', None, '고객사 물성 및 관심 설비 사전 정보', _y26(1896, True))
+_opt('lblCommentOpt', _ox - 4, _y26(1896, True), 'lblComment')
+put_prop(B, 'txtComment', 'Y', _y26(1924, True), '사전 정보 칸 위치 (설명은 칸 안 안내 글자)')
+# 묶음 사이 얇은 구분선 (업종 아래는 고객 방문만)
+_divs = (('lineBiz1', _y26(1426, ext_only=True), f'={EXT}'), ('lineBiz2', _y26(1600, True), None), ('lineBiz3', _y26(1726, True), None), ('lineBiz4', _y26(1876, True), None))
+for nm, y, vis in _divs:
+    p_ = dict(X='=28', Y=y, Width='=946', Height='=1', Fill='=cLine')
+    if vis:
+        p_['Visible'] = vis
+    after(B, 'lblCommentOpt', rect(nm, _ind_b, **p_), f'④ 카드 구분선 {nm}')
+# 참석자 이메일 (선택): 같은 모양으로
+put_prop(B, 'lblAttMail', 'Text', '="참석자 이메일"', '참석자 이메일 소제목')
+put_prop(B, 'lblAttMail', 'Size', f'={HS}', '소제목 크기')
+_w = _tw26('참석자 이메일', HS - 1)
+put_prop(B, 'lblAttMail', 'Width', f'={_w + 4}', '소제목 폭')
+_ia = len(re.match(r'( *)- ', block(B, 'lblAttMail')).group(1))
+after(B, 'lblAttMail', lbl('lblAttMailOpt', _ia, Text='="(선택)"', X=f'={28 + _w + 6}', Y=get_prop(B, 'lblAttMail', 'Y'), Width='=60', Height='=20', Size='=13',
+                           Color='=cInk3', Wrap='=false'), '참석자 이메일 (선택) 표시')
+put_prop(B, 'lblAttMailHint', 'X', f'={28 + _w + 6 + 60}', '참석자 이메일 설명 위치')
+put_prop(B, 'lblAttMailHint', 'Width', f'={946 - _w - 66}', '참석자 이메일 설명 폭')
+
+# ---------- 4) 왼쪽 신청 요약 카드: 방문증 모양 머리(목걸이 구멍 · 흰 로고 · 빨간 줄) + 제목 '신청 요약' ----------
+_ip = len(re.match(r'( *)- ', block(B, 'lblPassCap')).group(1))
+after(B, 'lblPassCap', img('imgPassBand', _ip, Image='=PassBand', X='=24', Y='=72', Width='=300', Height='=64', Tooltip='="TDL Lab 방문 신청 요약"')
+      + lbl('lblPassTitle', _ip, Text='="신청 요약"', X='=150', Y='=96', Width='=152', Height='=26', Size='=15', FontWeight='=FontWeight.Semibold',
+            Color='=RGBA(255, 255, 255, 1)', Align='=Align.Right', Wrap='=false'), '신청 요약 머리')
+delete(B, 'lblPassCap', '방문증 작은 글자 삭제 (머리 제목으로)')
+for c in ('lblPassTour', 'lblPassTourSub', 'lblPassDate', 'lblPassTime') + tuple(f'{a}{i}' for i in range(5) for a in ('lblPassK', 'lblPassV', 'recPassL')):
+    geo(B, c, y=int(get_prop(B, c, 'Y').lstrip('=')) + 42)
+geo(B, 'recPassMiss', y=476, h=118)
+geo(B, 'lblPassMissH', y=486)
+geo(B, 'lblPassMiss', y=508, h=80)
+
+# ---------- 5) 내 신청 미니 달력: 목록과 같은 날짜(VisitDate) · 취소 · 거절은 칠하지 않음 ----------
+M = 'scrMy'
+put_prop(M, 'galMyCal', 'Items',
+         '=// [PA 전용] 내 신청 미니 달력: 신청한 날을 상태 색으로(목록과 같은 VisitDate, 취소 거절은 색 없이 줄 긋기) · 웹에는 없음\n'
+         'With({M0: Coalesce(gMyCalM, Date(Year(Coalesce(galMy.Selected.VisitDate, Today())), Month(Coalesce(galMy.Selected.VisitDate, Today())), 1))}, '
+         'With({MR: Filter(MyReqs, VisitDate >= DateAdd(M0, -7, TimeUnit.Days) && VisitDate < DateAdd(M0, 43, TimeUnit.Days))}, '
+         'ForAll(Sequence(42), With({D: DateAdd(M0, Value - Weekday(M0, StartOfWeek.Sunday), TimeUnit.Days)}, '
+         'With({E: Filter(MR, Text(VisitDate, "yyyy-mm-dd") = Text(D, "yyyy-mm-dd"))}, With({A: Filter(E, !(Status in ["거절", "취소"]))}, '
+         '{D: D, Out: Month(D) <> Month(M0), N: CountRows(E), NA: CountRows(A), R: If(IsEmpty(A), First(E), First(A))}))))))',
+         '미니 달력: 목록과 같은 날짜 기준')
+put_prop(M, 'recMyCal', 'Fill', '=If(ThisItem.NA = 0, Color.Transparent, LookUp(StatusStyle, S = ThisItem.R.Status).Bg)', '취소 거절은 칠하지 않음')
+put_prop(M, 'lblMyCalDay', 'Color', '=If(ThisItem.NA > 0, LookUp(StatusStyle, S = ThisItem.R.Status).Fg, If(ThisItem.Out, cLine, If(ThisItem.N > 0, cInk3, If(ThisItem.D = Today(), cBrand, cInk2))))',
+         '미니 달력 글자 색')
+put_prop(M, 'lblMyCalDay', 'FontWeight', '=If(ThisItem.NA > 0 || ThisItem.D = Today(), FontWeight.Bold, FontWeight.Normal)', '미니 달력 굵기')
+put_prop(M, 'lblMyCalDay', 'Strikethrough', '=ThisItem.N > 0 && ThisItem.NA = 0', '취소 거절만 있는 날 줄 긋기')
+
+# ---------- 6) 전 화면 점검에서 나온 것: 글자가 칸보다 긴 곳 ----------
+put_prop('scrAdmin', 'chkEdMail', 'Text', '="방문 완료 후 방명록 메일 보내기"', '수기 등록 방명록 메일 체크 글자 줄임')
+put_prop('scrCalendar', 'btnTfCenter', 'Text', '="메가와이즈 센터"', '큰 달력 투어 필터 글자 줄임')
+edit('App', '// 아래로 내려 보라는 표시(동그라미 안 아래 세모, 움직임)', '// 아래로 내려 보라는 표시(얇은 꺾쇠가 두 번 끄덕이고 멈춤)', why='주석 정리')
+log.append('R26 시작 화면 · 투어 3열 · ④ 카드 위계 · 신청 요약 머리 · 내 신청 달력')
+
+# =====================================================================================================
+# R27. 12/8: 투어 색 = 장소(센터) 색. 여러 센터를 도는 투어는 새 색 없이 그 센터 색을 나란히(2 · 3칸)
+#   빨강은 투어 색에서 빼고 브랜드(신청하기 · 선택 · 오류)에만. 작은 글자는 진한 색(Ink)으로 대비 4.5:1 이상
+#   웹도 같은 규칙 (src/lib/visit.ts PLACE_COLOR · tourPaint · tourEdge, 12/8)
+# =====================================================================================================
+_ap = mfiles[yname('App')].decode('utf-8')
+_m = re.search(r'\n( *)// ---------- 3\. 투어 ----------\n', _ap)
+_ind = _m.group(1)
+_SITE = ['// 장소(센터) 색: 투어 색은 가는 센터 색으로 정함, 여러 센터 투어는 센터 색을 나란히 · 웹 src/lib/visit.ts PLACE_COLOR 와 같음',
+         '// 새 센터가 생기면 예비 색을 씀: 갈색 9C6644 (글자 85522F), 올리브 6E7B1F (글자 56601A). 빨강은 브랜드 전용이라 쓰지 않음',
+         'cSiteC = ColorValue("#1A8FA0");      // 메가와이즈 센터 (청록)',
+         'cSiteCInk = ColorValue("#126F7C");   // 메가와이즈 작은 글자용 (옅은 바탕 위 대비 5.1)',
+         'cSiteL = ColorValue("#7C5CC4");      // TDL Lab (보라)',
+         'cSiteLInk = ColorValue("#6447AE");   // TDL Lab 작은 글자용',
+         'cSiteM = ColorValue("#3D5A80");      // 시화MTV (남색)',
+         'cSiteMInk = ColorValue("#3D5A80");   // 시화MTV 작은 글자용']
+edit('App', _m.group(0), _m.group(0) + ''.join(_ind + l + '\n' for l in _SITE), why='장소 색 토큰')
+# Color = 첫 센터 색, Color2 · Color3 = 둘째 · 셋째 센터 색(한 곳이면 같은 색), N = 센터 수, Ink = 글자 색
+_TC = {'lab': ('cSiteL', 'cSiteL', 'cSiteL', 1, 'cSiteLInk'), 'center': ('cSiteC', 'cSiteC', 'cSiteC', 1, 'cSiteCInk'),
+       'mtv': ('cSiteM', 'cSiteM', 'cSiteM', 1, 'cSiteMInk'), 'combined': ('cSiteC', 'cSiteL', 'cSiteL', 2, 'cInk'),
+       'center_mtv': ('cSiteC', 'cSiteM', 'cSiteM', 2, 'cInk'), 'all3': ('cSiteC', 'cSiteL', 'cSiteM', 3, 'cInk')}
+for _id, (c1, c2, c3, n, ink) in _TC.items():
+    _ap = mfiles[yname('App')].decode('utf-8')
+    _r = re.search(r'\{Id: "' + _id + r'", Name: [^\n]*?Color: ColorValue\("#[0-9A-Fa-f]{6}"\)\}', _ap)
+    assert _r, _id
+    edit('App', _r.group(0), re.sub(r'Color: ColorValue\("#[0-9A-Fa-f]{6}"\)\}$', f'Color: {c1}, Color2: {c2}, Color3: {c3}, N: {n}, Ink: {ink}}}', _r.group(0)),
+         why=f'투어 색 {_id}')
+
+
+def _raw(scr, c, k, d=None):
+    try:
+        v = get_prop(scr, c, k)
+    except AssertionError:
+        return d
+    return re.sub(r'\s*//.*$', '', v.lstrip('='), flags=re.M).strip()
+
+
+def _split(scr, c, rec, axis, why):
+    """색 막대 · 점 c 위에 둘째 · 셋째 센터 색 칸을 얹음 (axis 'h' = 가로로 나눔, 'v' = 세로로 나눔)"""
+    X, Y, W, H = (_raw(scr, c, k) for k in ('X', 'Y', 'Width', 'Height'))
+    vis = _raw(scr, c, 'Visible', 'true')
+    sel = _raw(scr, c, 'OnSelect')
+    N = f'Coalesce({rec}.N, 1)'
+    ind = len(re.match(r'( *)- ', block(scr, c)).group(1))
+    out = ''
+    for i in (2, 3):
+        p_ = dict(X=f'={X}', Y=f'={Y}', Width=f'={W}', Height=f'={H}')
+        if axis == 'h':
+            p_['X'] = f'=({X}) + ({W}) * {i - 1} / {N}'
+            p_['Width'] = f'=({W}) / {N}'
+        else:
+            p_['Y'] = f'=({Y}) + ({H}) * {i - 1} / {N}'
+            p_['Height'] = f'=({H}) / {N}'
+        p_['Fill'] = f'={rec}.Color{i}  // 여러 센터 투어는 센터 색을 나눠 표시 · 웹 tourPaint 와 같음'
+        p_['Visible'] = f'=({vis}) && {N} >= {i}'
+        if sel:
+            p_['OnSelect'] = f'={sel}'
+        out += rect(f'{c}S{i}', ind, **p_)
+    after(scr, c, out, f'{why}: 센터 색 나눔')
+
+
+_LT = 'LookUp(Tours, Id = ThisItem.Tour)'
+_split('scrAdmin', 'recAcChipBar', _LT, 'v', '예약 작은 달력 칩 띠')
+_split('scrAdmin', 'recUpBar', _LT, 'v', '예약 목록 띠')
+_split('scrCalendar', 'recChipBar', _LT, 'v', '큰 달력 칩 띠')
+_split('scrCalendar', 'recDayBar', _LT, 'v', '큰 달력 그날 목록 띠')
+_split('scrMy', 'recMySel', _LT, 'v', '내 신청 목록 띠')
+_split('scrBook', 'recTpTop', 'ThisItem', 'h', '투어 칸 위 띠')
+_split('scrBook', 'recTpBadge', 'ThisItem', 'h', '투어 칸 배지')
+# 가이드 배정: colGdVisits 에 둘째 · 셋째 색과 센터 수
+edit('scrGuides', 'Color: Coalesce(LookUp(Tours, Id = r.Tour, Color), cInk3)',
+     'Color: Coalesce(LookUp(Tours, Id = r.Tour, Color), cInk3), Color2: Coalesce(LookUp(Tours, Id = r.Tour, Color2), cInk3), '
+     'Color3: Coalesce(LookUp(Tours, Id = r.Tour, Color3), cInk3), N: Coalesce(LookUp(Tours, Id = r.Tour, N), 1)', why='가이드 배정 방문에 센터 색')
+_split('scrGuides', 'rctGdChipBar', 'ThisItem', 'v', '가이드 배정 달력 칩 띠')
+_split('scrGuides', 'rctGdWeekBar', 'ThisItem', 'v', '가이드 배정 주간 띠')
+_split('scrGuides', 'rctGdSelBar', 'gGdSel', 'v', '가이드 배정 고른 방문 띠')
+# 방명록 관리 투어 점
+edit('scrGuestAdmin', 'Table({Id: "all", Name: "전체", Color: cInk3})', 'Table({Id: "all", Name: "전체", Color: cInk3, Color2: cInk3, Color3: cInk3, N: 1})', why='방명록 관리 점 열 맞춤')
+edit('scrGuestAdmin', 'Table({Id: "none", Name: "미분류", Color: cInk3})', 'Table({Id: "none", Name: "미분류", Color: cInk3, Color2: cInk3, Color3: cInk3, N: 1})', why='방명록 관리 점 열 맞춤')
+edit('scrGuestAdmin', 'Color: LookUp(Tours, Id = t.Id, Color)})', 'Color: LookUp(Tours, Id = t.Id, Color), Color2: LookUp(Tours, Id = t.Id, Color2), Color3: LookUp(Tours, Id = t.Id, Color3), N: LookUp(Tours, Id = t.Id, N)})',
+     why='방명록 관리 점 센터 색')
+_split('scrGuestAdmin', 'rctGbAdmTourDot', 'ThisItem', 'h', '방명록 관리 투어 점')
+
+# 신청 화면: 고른 투어 틀 · 띠 (여러 센터는 중립 바탕 + 띠 아래 센터 색 줄)
+B = 'scrBook'
+put_prop(B, 'recTourFrame', 'BorderColor', '=If(gTour.N > 1, cInk3, Coalesce(gTour.Color, cInk3))', '여러 센터 투어 틀 중립')
+put_prop(B, 'recTourFrame', 'Fill', '=If(gTour.N > 1, cSoft, ColorFade(Coalesce(gTour.Color, cInk3), 0.9))  // 여러 센터 투어는 중립 바탕 · 웹 tourTint 와 같음',
+         '여러 센터 투어 틀 바탕')
+put_prop(B, 'recTourBand', 'Fill', '=Coalesce(gTour.Ink, cInk3)', '띠는 진한 색 (흰 글자 대비)')
+_ib = len(re.match(r'( *)- ', block(B, 'recTourBand')).group(1))
+_st = ''
+for i in (1, 2, 3):
+    _st += rect(f'recTourStripe{i}', _ib, X=f'=1018 * {i - 1} / Coalesce(gTour.N, 1)', Y='=89', Width='=1018 / Coalesce(gTour.N, 1)', Height='=3',
+                Fill=f'=gTour.Color{"" if i == 1 else i}  // 투어가 가는 센터 색 줄 · 웹 tourPaint 와 같음', Visible=f'=!IsBlank(gTour.Id) && Coalesce(gTour.N, 1) >= {i}')
+after(B, 'recTourBand', _st, '띠 아래 센터 색 줄')
+for k in ('Color', 'HoverColor', 'PressedColor'):
+    put_prop(B, 'btnTourChange', k, '=Coalesce(gTour.Ink, cInk3)', f'투어 바꾸기 글자 {k}')
+# 투어 고르기 칸
+put_prop(B, 'recTp', 'BorderColor', '=If(ThisItem.Id = gTour.Id, ThisItem.Ink, cLine)', '고른 칸 테두리 진한 색')
+put_prop(B, 'recTp', 'Fill', '=If(ThisItem.Id = gTour.Id, If(ThisItem.N > 1, cSoft, ColorFade(ThisItem.Color, 0.9)), cSurface)', '고른 칸 바탕')
+put_prop(B, 'recTpChip', 'Fill', '=If(ThisItem.N > 1, cSoft, ColorFade(ThisItem.Color, 0.88))', '시간 칩 바탕')
+put_prop(B, 'lblTpHours', 'Color', '=ThisItem.Ink', '시간 칩 글자 진한 색')
+put_prop(B, 'lblTpGo', 'Color', '=ThisItem.Ink', '선택하기 글자 진한 색')
+
+# 내 신청: 고른 신청 틀 · 투어 이름 글자
+M = 'scrMy'
+put_prop(M, 'recMyFrame', 'BorderColor', '=With({t: LookUp(Tours, Id = galMy.Selected.Tour)}, If(t.N > 1, cInk3, Coalesce(t.Color, cInk3)))', '여러 센터 투어 틀 중립')
+put_prop(M, 'recMyFrame', 'Fill', '=With({t: LookUp(Tours, Id = galMy.Selected.Tour)}, If(t.N > 1, cSoft, ColorFade(Coalesce(t.Color, cInk3), 0.9)))', '여러 센터 투어 틀 바탕')
+_t = mfiles[yname(M)].decode('utf-8')
+assert _t.count('Color: =Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Color, cInk2)') == 1
+edit(M, 'Color: =Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Color, cInk2)', 'Color: =Coalesce(LookUp(Tours, Id = galMy.Selected.Tour).Ink, cInk2)', why='내 신청 투어 글자 진한 색')
+
+# 큰 달력 투어 거르기 버튼 · 통계
+put_prop('scrCalendar', 'btnTfLab', 'BorderColor', '=cSiteL', '거르기 버튼 장소 색')
+put_prop('scrCalendar', 'btnTfCenter', 'BorderColor', '=cSiteC', '거르기 버튼 장소 색')
+put_prop('scrCalendar', 'btnTfComb', 'BorderColor', '=cInk2', '여러 센터 투어 거르기 버튼 중립')
+_t = mfiles[yname('scrStats')].decode('utf-8')
+for h, tok in (('#1A8FA0', 'cSiteC'), ('#7C5CC4', 'cSiteL'), ('#3D5A80', 'cSiteM')):
+    edit('scrStats', f'ColorValue("{h}")', tok, count=_t.count(f'ColorValue("{h}")'), why=f'통계 장소 색 {tok}')
+edit('scrStats', '{k: t.Name, v: CountIf(StatBase, Tour = t.Id), c: t.Color}', '{k: t.Name, v: CountIf(StatBase, Tour = t.Id), c: If(t.N > 1, cInk2, t.Color)}',
+     why='통계 투어 막대: 여러 센터 투어는 중립')
+log.append('R27 투어 색 = 장소 색, 여러 센터 투어는 센터 색 나란히')
+
+# (개발용) V3_DUMP=<폴더> 로 실행하면 이 시점(R 단계 끝, 글자 정리 전)의 화면 YAML 을 그 폴더에 씀
+if os.environ.get('V3_DUMP'):
+    os.makedirs(os.environ['V3_DUMP'], exist_ok=True)
+    for _n in ms_order:
+        if _n.replace('\\', '/').startswith('Src/'):
+            open(os.path.join(os.environ['V3_DUMP'], os.path.basename(_n.replace('\\', '/'))), 'wb').write(mfiles[_n])

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Ban, CheckCheck, CheckCircle2, CircleDashed, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import {
+import { isMultiPlace, tourPaint,
   SITES,
   STATUS_LABEL,
   TOUR_BY_ID,
@@ -42,7 +42,7 @@ export function TourTag({ tour, className }: { tour: TourType; className?: strin
   return (
     <span
       className={cn('inline-flex items-center whitespace-nowrap rounded-sm px-2 py-0.5 text-[12px] font-bold leading-5 text-white', className)}
-      style={{ background: definition.color }}
+      style={{ background: tourPaint(tour, 'to right', true) }}
     >
       {definition.label}
     </span>
@@ -54,8 +54,20 @@ export function TourTag({ tour, className }: { tour: TourType; className?: strin
  * 상태 색(행 배경)과 겹치지 않도록 칸 안에서만 쓴다.
  */
 export function tourTint(tour: TourType): CSSProperties {
-  const color = TOUR_BY_ID[tour].color
   // 흰 바탕 위에 투어 색을 얹어, 행의 상태 배경색(초록 · 회색 등)과 섞여 탁해지지 않게 한다.
+  // 여러 센터 투어는 바탕을 중립으로 두고 왼쪽 띠만 센터 색을 세로로 나눠 그린다.
+  if (isMultiPlace(tour)) {
+    const tint = 'linear-gradient(#534a470a, #534a470a)'
+    return {
+      backgroundColor: '#fff',
+      backgroundImage: `${tourPaint(tour, 'to bottom')}, ${tint}`,
+      backgroundSize: '3px 100%, 100% 100%',
+      backgroundRepeat: 'no-repeat',
+      backgroundOrigin: 'border-box',
+      borderLeft: '3px solid transparent',
+    }
+  }
+  const color = TOUR_BY_ID[tour].color
   return { backgroundColor: '#fff', backgroundImage: `linear-gradient(${color}12, ${color}12)`, borderLeft: `3px solid ${color}` }
 }
 

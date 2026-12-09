@@ -1,4 +1,5 @@
 import { isHoliday } from './holidays'
+import type { CSSProperties } from 'react'
 
 /**
  * 방문 예약 도메인 — 투어 종류, 시간대, 중복 판정, 입력 항목 목록.
@@ -52,7 +53,10 @@ export interface TourDefinition {
   duration: string
   /** 'HH:mm-HH:mm'. 복합 투어는 하루 일정 전체(첫 구간 시작 ~ 마지막 구간 끝)이고 순서마다 값이 다르다. */
   slots: string[]
-  /** 투어 색: 상태 색(주황 · 초록 · 파랑 · 회색)과 겹치지 않게 고른다. */
+  /**
+   * 투어 대표 색 = 첫 번째로 들르는 센터의 색(PLACE_COLOR). 여러 센터 투어는 tourPaint · tourEdge 로 센터 색을 나란히 보여 준다.
+   * 새 투어에 새 색을 만들지 않는다.
+   */
   color: string
   /** 들르는 공간 */
   places: Resource[]
@@ -91,6 +95,20 @@ const MTV_PM = '14:00-15:00'
  *     오전 메가와이즈+Lab 09:30 → 오후 시화MTV 14:00 / 오전 시화MTV 10:00 → 오후 메가와이즈+Lab 13:00
  * 한쪽 센터의 오전(또는 오후)이 이미 차 있으면 그 순서만 막히고 반대 순서는 고를 수 있다.
  */
+/**
+ * 장소(센터) 색. 투어 색은 가는 센터 색으로 정하고, 여러 센터를 도는 투어는 새 색 없이 센터 색을 나란히 보여 준다.
+ * 빨강은 브랜드(신청 버튼 · 선택 · 오류) 전용이라 쓰지 않고, 상태 색(주황 · 초록 · 파랑 · 회색)과도 겹치지 않게 고른다.
+ * 새 센터가 생기면 예비 색을 쓴다: 갈색 #9c6644 (글자 #85522f), 올리브 #6e7b1f (글자 #56601a).
+ */
+export const PLACE_COLOR: Record<Resource, string> = { center: '#1a8fa0', lab: '#7c5cc4', mtv: '#3d5a80' }
+/** 작은 글자 · 흰 글자를 얹는 바탕용 진한 색 (옅은 바탕 위 대비 4.5:1 이상) */
+export const PLACE_INK: Record<Resource, string> = { center: '#126f7c', lab: '#6447ae', mtv: '#3d5a80' }
+/** 여러 센터 투어의 글자 · 테두리용 중립 색 (warm-800 / 400) */
+const MULTI_INK = '#534a47'
+const MULTI_LINE = '#aca8a7'
+/** 기타 방문(수기 등록 · 기존 이력) 색 */
+const OTHER_COLOR = '#8a8f98'
+
 export const TOURS: TourDefinition[] = [
   {
     id: 'lab',
@@ -99,7 +117,7 @@ export const TOURS: TourDefinition[] = [
     description: 'TDL Lab만',
     duration: '약 1시간',
     slots: ['10:30-11:30', '14:00-15:00'],
-    color: '#7c5cc4',
+    color: PLACE_COLOR.lab,
     places: ['lab'],
     group: 'single',
   },
@@ -110,7 +128,7 @@ export const TOURS: TourDefinition[] = [
     description: '메가와이즈 물류센터만',
     duration: '약 1시간',
     slots: ['10:00-11:00', '13:00-14:00', '15:00-16:00'],
-    color: '#1a8fa0',
+    color: PLACE_COLOR.center,
     places: ['center'],
     group: 'single',
     aliases: ['센터 투어'],
@@ -122,7 +140,7 @@ export const TOURS: TourDefinition[] = [
     description: '시화MTV 센터만',
     duration: '약 1시간',
     slots: [MTV_AM, MTV_PM],
-    color: '#3d5a80',
+    color: PLACE_COLOR.mtv,
     places: ['mtv'],
     group: 'single',
   },
@@ -133,7 +151,7 @@ export const TOURS: TourDefinition[] = [
     description: '메가와이즈 센터 → TDL Lab (기존 종합 투어)',
     duration: '약 2시간',
     slots: ['09:30-11:30', '13:00-15:00'],
-    color: '#dc2626',
+    color: PLACE_COLOR.center,
     places: ['center', 'lab'],
     group: 'multi',
     aliases: ['종합 투어', '종합'],
@@ -145,7 +163,7 @@ export const TOURS: TourDefinition[] = [
     description: '오전 · 오후로 나눠 두 센터 방문',
     duration: '하루 일정 · 이동 · 점심 포함',
     slots: ['10:00-15:00', '10:00-14:00'],
-    color: '#9c6644',
+    color: PLACE_COLOR.center,
     places: ['center', 'mtv'],
     group: 'multi',
     legs: {
@@ -166,7 +184,7 @@ export const TOURS: TourDefinition[] = [
     description: '메가와이즈 + TDL Lab + 시화MTV',
     duration: '하루 일정 · 이동 · 점심 포함',
     slots: ['09:30-15:00', '10:00-15:00'],
-    color: '#343a40',
+    color: PLACE_COLOR.center,
     places: ['center', 'lab', 'mtv'],
     group: 'multi',
     legs: {
@@ -187,7 +205,7 @@ export const TOURS: TourDefinition[] = [
     description: '수기 등록 · 기존 이력',
     duration: '시간 자유',
     slots: [],
-    color: '#8a8f98',
+    color: OTHER_COLOR,
     places: [],
   },
 ]
@@ -271,6 +289,52 @@ export const TOUR_BY_ID = Object.fromEntries(TOURS.map((tour) => [tour.id, tour]
   TourType,
   TourDefinition
 >
+
+/** 투어가 들르는 센터 색들 (한 곳이면 하나, 기타 방문은 회색) */
+export function tourColors(tour: TourType, ink = false): string[] {
+  const { places } = TOUR_BY_ID[tour]
+  return places.length ? places.map((place) => (ink ? PLACE_INK : PLACE_COLOR)[place]) : [OTHER_COLOR]
+}
+
+/** 투어 글자 색: 한 센터는 그 센터의 진한 색, 여러 센터는 중립 */
+export function tourInk(tour: TourType): string {
+  const { places } = TOUR_BY_ID[tour]
+  return places.length === 1 ? PLACE_INK[places[0]] : places.length ? MULTI_INK : OTHER_COLOR
+}
+
+/** 여러 센터 투어인지 */
+export const isMultiPlace = (tour: TourType) => TOUR_BY_ID[tour].places.length > 1
+
+/**
+ * 점 · 배지 · 막대를 칠할 값(background). 한 센터는 단색, 여러 센터는 센터 색을 같은 폭으로 나눈 띠.
+ * ink = true 면 흰 글자를 얹을 진한 색으로.
+ */
+export function tourPaint(tour: TourType, direction: 'to right' | 'to bottom' = 'to right', ink = false): string {
+  const colors = tourColors(tour, ink)
+  if (colors.length === 1) return colors[0]
+  const step = 100 / colors.length
+  return `linear-gradient(${direction}, ${colors.map((color, i) => `${color} ${i * step}% ${(i + 1) * step}%`).join(', ')})`
+}
+
+/** 차트 색: 한 센터 투어는 센터 색, 여러 센터 투어는 중립 (막대 하나를 나눠 칠하면 읽기 어렵다) */
+export const tourChartColor = (tour: TourType) => (isMultiPlace(tour) ? '#736662' : tourColors(tour)[0])
+
+/**
+ * 왼쪽 띠(border-left) 스타일. 한 센터는 띠 색만, 여러 센터는 띠를 투명하게 두고 그 자리에 센터 색을 세로로 나눠 그린다.
+ * frame = true 면 나머지 테두리도 투어 색(한 센터) 또는 중립(여러 센터)으로.
+ */
+export function tourEdge(tour: TourType, width: number, frame = false): CSSProperties {
+  const colors = tourColors(tour)
+  if (colors.length === 1) return frame ? { borderColor: colors[0] } : { borderLeftColor: colors[0] }
+  return {
+    ...(frame ? { borderColor: MULTI_LINE } : {}),
+    borderLeftColor: 'transparent',
+    backgroundImage: tourPaint(tour, 'to bottom'),
+    backgroundSize: `${width}px 100%`,
+    backgroundRepeat: 'no-repeat',
+    backgroundOrigin: 'border-box',
+  }
+}
 
 /** 투어 이름(현재 · 이전 이름 · 짧은 이름) → id. 모르는 이름은 null */
 export function tourFromLabel(value: string): TourType | null {
