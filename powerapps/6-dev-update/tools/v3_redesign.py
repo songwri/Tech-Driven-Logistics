@@ -1789,6 +1789,8 @@ _hint = dict(Size='=12', Color='=cInk2', Wrap='=false', Height='=18', X='=28', W
 for nm in ('shCardBiz', 'cardBiz'):
     put_prop(B, nm, 'Height', f'=If({EXT}, 804, 722){P}', '④ 카드 높이')
 put_prop(B, 'conBookPage', 'Height', f'=If({EXT}, 2052, 1894){P}', '신청 화면 길이')
+# 12/10: 투어 색 틀이 ④ 카드(cardBiz) 끝 + 16 까지 내려오게 (카드 높이를 바꿔도 따라감)
+put_prop(B, 'recTourFrame', 'Height', '=cardBiz.Y + cardBiz.Height + 16 - Self.Y', '투어 색 틀 높이')
 
 
 def _head(name, req, text, y, err_key=None):
