@@ -1,0 +1,123 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>좌측 네비게이션 + 3개 센터 알약 시안</title>
+<style>
+:root{--bg:#F7F6F5;--card:#fff;--line:#DDDAD9;--ink:#534A47;--ink2:#736662;--ink3:#ACA8A7;--brand:#A72B2B;--side:#1E2229;--c:#1a8fa0;--l:#7c5cc4;--m:#3d5a80;--ci:#126f7c;--li:#6447ae}
+*{box-sizing:border-box;margin:0}body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--ink);background:#e8e6e4}
+.frame{width:1366px;height:768px;background:var(--bg);display:flex;position:relative;overflow:hidden;margin:0 auto 24px}
+.side{width:216px;background:var(--side);color:#c9ced6;display:flex;flex-direction:column;padding:22px 14px 16px}
+.logo{font-weight:800;font-size:22px;color:#fff;letter-spacing:.5px;padding:0 8px}.logo small{font-size:9px;font-weight:600;margin-left:3px;color:#9aa1ab}
+.logo-sub{font-size:12px;color:#9aa1ab;padding:2px 8px 18px;border-bottom:1px solid #2f3540}
+.grp{font-size:11px;color:#7d8590;padding:18px 10px 6px;letter-spacing:.2px}
+.nav a{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:8px;font-size:13.5px;color:#c9ced6;position:relative}
+.nav a i{width:6px;height:6px;border-radius:50%;background:#4a515c}
+.nav a.on{background:#2a2f38;color:#fff;font-weight:600}.nav a.on:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+.nav a.on i{background:var(--brand)}
+.nav .badge{margin-left:auto;font-size:11px;background:var(--brand);color:#fff;border-radius:9px;padding:1px 7px}
+.me{margin-top:auto;border-top:1px solid #2f3540;padding:14px 8px 0;font-size:12px;color:#9aa1ab;line-height:1.5}.me b{color:#e6e8eb;font-weight:600;font-size:13px;display:block}
+.main{flex:1;padding:26px 30px;overflow:hidden}
+h1{font-size:20px;font-weight:700}.sub{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.steps{display:flex;gap:22px;font-size:12.5px;color:var(--ink3)}.steps b{color:var(--brand)}
+.cols{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{font-size:14px;margin-bottom:10px}
+.tour{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;position:relative;overflow:hidden}
+.tour.sel{background:#FBF4F4;border-color:#d9a9a9}
+.tour b{font-size:14px;display:block}.tour span.d{font-size:12px;color:var(--ink2)}
+.btn{display:inline-block;background:var(--brand);color:#fff;border-radius:7px;padding:9px 22px;font-size:13px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eeecEB;padding:11px 4px;font-size:13px}
+.row .t{font-weight:600;min-width:64px;white-space:nowrap}.row .s{white-space:nowrap;font-size:11.5px;color:#c2410c;background:#FFF4E6;border-radius:4px;padding:2px 8px}
+/* ---- pills ---- */
+.p{display:inline-flex;align-items:stretch;border-radius:999px;overflow:hidden;font-size:11.5px;font-weight:600;height:22px;line-height:22px;vertical-align:middle}
+.p span{padding:0 9px;color:#fff;white-space:nowrap}
+.p .c{background:var(--ci)}.p .l{background:var(--li)}.p .m{background:var(--m)}
+.p span+span{border-left:2px solid #fff}
+.q{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 11px 0 9px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;color:var(--ink);background:#fff;font-weight:500}
+.q em{display:inline-flex;gap:3px}.q em i{width:8px;height:8px;border-radius:50%;display:block}
+.i-c{background:var(--c)}.i-l{background:var(--l)}.i-m{background:var(--m)}
+.r{display:inline-flex;align-items:center;font-size:11.5px;color:var(--ink);font-weight:500;gap:0}
+.r b{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-weight:500}.r b:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.r .c{color:var(--c)}.r .l{color:var(--l)}.r .m{color:var(--m)}.r b{color:var(--ink)}.r b.c:before{background:var(--c)}.r b.l:before{background:var(--l)}.r b.m:before{background:var(--m)}
+.r u{display:inline-block;width:18px;border-top:2px solid var(--line);margin:0 5px;position:relative}
+.r u:after{content:"";position:absolute;right:-2px;top:-5px;border:4px solid transparent;border-left:5px solid var(--line);border-right:0}
+.stripe{position:absolute;left:0;top:0;bottom:0;width:5px;display:flex;flex-direction:column}.stripe i{flex:1}
+h2.t{font-size:15px;margin:6px 0 10px;text-align:center}
+.sheet{width:1366px;margin:0 auto 24px;background:#fff;border:1px solid var(--line);padding:30px 36px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.var h4{font-size:14px;margin-bottom:4px}.var p{font-size:12px;color:var(--ink2);margin-bottom:12px;line-height:1.5}
+.ex{display:flex;flex-direction:column;gap:11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px}
+.ex div{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}.ex div>em{font-style:normal;min-width:76px;font-size:11px;color:var(--ink3)}
+.dark{background:var(--side);padding:12px;border-radius:8px;display:flex;gap:10px;align-items:center;color:#c9ced6;font-size:12px}
+.note{font-size:12px;color:var(--ink2);margin-top:14px;line-height:1.7}
+.rec{display:inline-block;background:var(--brand);color:#fff;font-size:11px;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+</style></head><body>
+
+<!-- 1. 방문 신청 : 좌측 네비게이션 -->
+<div class="frame" id="f1">
+ <aside class="side"><div class="logo">TDL<small>LAB</small></div><div class="logo-sub">방문 예약</div>
+  <nav class="nav"><div class="grp">방문자</div><a class="on"><i></i>방문 신청</a><a><i></i>내 신청</a><a><i></i>방명록</a>
+  <div class="grp">관리자</div><a><i></i>예약 관리<span class="badge">4</span></a><a><i></i>달력</a><a><i></i>통계</a><a><i></i>가이드 배정</a><a><i></i>방명록 관리</a></nav>
+  <div class="me"><b>김서연 책임</b>CL운영담당 · 관리자</div></aside>
+ <main class="main">
+  <div class="top"><div><h1>방문 신청</h1><div class="sub">투어와 방문일을 고르면 신청 요약이 오른쪽에 만들어집니다</div></div>
+   <div class="steps"><span><b>1</b> 투어, 일정</span><span>2 신청 정보</span><span>3 확인, 제출</span></div></div>
+  <div class="cols" style="grid-template-columns:330px 1fr 270px">
+   <div class="card"><h3>투어 선택</h3>
+    <div class="tour"><div class="stripe"><i style="background:var(--l)"></i></div><b style="padding-left:6px">TDL Lab 투어</b><span class="d" style="padding-left:6px">TDL Lab만, 약 1시간</span></div>
+    <div class="tour sel"><div class="stripe"><i style="background:var(--c)"></i></div><b style="padding-left:6px">메가와이즈 센터 투어</b><span class="d" style="padding-left:6px">물류센터만, 약 1시간</span></div>
+    <div class="tour"><div class="stripe"><i style="background:var(--c)"></i><i style="background:var(--l)"></i></div><b style="padding-left:6px">메가와이즈 + TDL Lab</b><span class="d" style="padding-left:6px">같은 건물, 약 2시간</span></div>
+    <div class="tour"><div class="stripe"><i style="background:var(--c)"></i><i style="background:var(--l)"></i><i style="background:var(--m)"></i></div><b style="padding-left:6px">3개 센터 투어</b><span class="d" style="padding-left:6px">메가와이즈, TDL Lab, 시화MTV</span></div></div>
+   <div class="card"><h3>방문일 &nbsp;<span style="font-weight:400;color:var(--ink2)">2026년 10월</span></h3>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:var(--ink3)">
+    <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px;font-size:12.5px;text-align:center" id="cal"></div></div>
+   <div class="card"><h3>신청 요약</h3>
+    <div class="sub" style="margin:0 0 12px">10월 21일 (수) 13:00 – 14:00</div>
+    <div style="margin-bottom:14px"><span class="p"><span class="c">메가와이즈</span></span></div>
+    <div class="sub" style="line-height:1.7">방문 유형, 인원은 다음 단계에서<br>입력합니다.</div>
+    <div style="margin-top:80px"><span class="btn">다음</span></div></div>
+  </div></main></div>
+
+<!-- 2. 관리자 예약 관리 : 좌측 네비게이션 -->
+<div class="frame" id="f2">
+ <aside class="side"><div class="logo">TDL<small>LAB</small></div><div class="logo-sub">방문 예약</div>
+  <nav class="nav"><div class="grp">방문자</div><a><i></i>방문 신청</a><a><i></i>내 신청</a><a><i></i>방명록</a>
+  <div class="grp">관리자</div><a class="on"><i></i>예약 관리<span class="badge">4</span></a><a><i></i>달력</a><a><i></i>통계</a><a><i></i>가이드 배정</a><a><i></i>방명록 관리</a></nav>
+  <div class="me"><b>김서연 책임</b>CL운영담당 · 관리자</div></aside>
+ <main class="main">
+  <div class="top"><div><h1>예약 관리</h1><div class="sub">대기 4건, 이번 주 방문 3건</div></div><div><span class="btn ghost">수기 등록</span> &nbsp;<span class="btn ghost">일정 막기</span></div></div>
+  <div class="cols" style="grid-template-columns:440px 1fr">
+   <div class="card" style="padding:6px 16px">
+    <div class="row"><span class="t">한빛식품</span><span class="p"><span class="c">메가</span></span><span class="s" style="margin-left:auto">대기</span></div>
+    <div class="row"><span class="t">대한화학</span><span class="p"><span class="l">Lab</span></span><span class="s" style="margin-left:auto">대기</span></div>
+    <div class="row"><span class="t">서진유통</span><span class="p"><span class="c">메가</span><span class="l">Lab</span></span><span class="s" style="margin-left:auto">대기</span></div>
+    <div class="row"><span class="t">가온전자</span><span class="p"><span class="c">메가</span><span class="l">Lab</span><span class="m">시화</span></span><span class="s" style="margin-left:auto">대기</span></div>
+    <div class="row"><span class="t">나래푸드</span><span class="p"><span class="m">시화</span></span><span class="s" style="margin-left:auto;background:#D3F9D8;color:#1E6B2E">승인</span></div></div>
+   <div class="card"><div style="display:flex;justify-content:space-between"><div><div class="sub">V261012-143015 · 2026.10.12 신청</div><h1 style="margin-top:4px">가온전자</h1>
+    <div style="margin-top:8px"><span class="p"><span class="c">메가와이즈</span><span class="l">TDL Lab</span><span class="m">시화MTV</span></span></div></div>
+    <div><span class="btn ghost">거절</span> &nbsp;<span class="btn" style="background:#2B8A3E">승인</span></div></div>
+    <div style="margin-top:22px;display:grid;grid-template-columns:60px 190px 50px 1fr;row-gap:12px;font-size:13px"><span style="color:var(--ink3)">일정</span><b style="font-weight:500">10/21 (수) 09:30 – 15:00</b><span style="color:var(--ink3)">순서</span><span class="r"><b class="c">메가와이즈</b><u></u><b class="l">TDL Lab</b><u></u><b class="m">시화MTV</b></span>
+    <span style="color:var(--ink3)">신청자</span><b style="font-weight:500">김서연 책임</b><span style="color:var(--ink3)">언어</span><b style="font-weight:500">한국어</b></div></div>
+  </div></main></div>
+
+<!-- 3. 알약 시안 -->
+<div class="sheet">
+ <h2 class="t" style="font-size:18px;text-align:left">시화MTV까지 3개 센터가 되었을 때 알약(센터 표시) 시안</h2>
+ <p class="note" style="margin:0 0 18px">센터 색: 메가와이즈 청록 #126F7C, TDL Lab 보라 #6447AE, 시화MTV 남색 #3D5A80. 빨강은 브랜드 전용이라 쓰지 않습니다. 아래는 같은 투어를 세 가지 방식으로 그린 것입니다.</p>
+ <div class="g3">
+  <div class="var"><h4>A. 나눔 알약 <span class="rec">추천</span></h4><p>센터마다 색 칸이 이어진 알약. 글자가 있어 색을 몰라도 읽히고, 3개까지 한 줄에 들어갑니다.</p>
+   <div class="ex"><div><em>1곳</em><span class="p"><span class="c">메가와이즈</span></span></div><div><em>2곳</em><span class="p"><span class="c">메가와이즈</span><span class="l">TDL Lab</span></span></div><div><em>2곳 (시화)</em><span class="p"><span class="c">메가와이즈</span><span class="m">시화MTV</span></span></div><div><em>3곳</em><span class="p"><span class="c">메가와이즈</span><span class="l">TDL Lab</span><span class="m">시화MTV</span></span></div></div></div>
+  <div class="var"><h4>B. 점 알약</h4><p>흰 바탕 알약 안에 센터 색 점만 나열. 가볍지만 점 색을 외워야 하고 글자는 투어 이름이 대신합니다.</p>
+   <div class="ex"><div><em>1곳</em><span class="q"><em><i class="i-c"></i></em>메가와이즈</span></div><div><em>2곳</em><span class="q"><em><i class="i-c"></i><i class="i-l"></i></em>메가와이즈 + Lab</span></div><div><em>2곳 (시화)</em><span class="q"><em><i class="i-c"></i><i class="i-m"></i></em>메가와이즈 + 시화</span></div><div><em>3곳</em><span class="q"><em><i class="i-c"></i><i class="i-l"></i><i class="i-m"></i></em>3개 센터</span></div></div></div>
+  <div class="var"><h4>C. 이동 순서 표시</h4><p>점 + 화살표로 방문 순서를 보여 줌. 시화MTV는 오전, 오후로 나뉘어 순서가 중요해 상세 화면에 적합합니다.</p>
+   <div class="ex"><div><em>1곳</em><span class="r"><b class="c">메가와이즈</b></span></div><div><em>2곳</em><span class="r"><b class="c">메가와이즈</b><u></u><b class="l">TDL Lab</b></span></div><div><em>2곳 (시화)</em><span class="r"><b class="c">오전 메가와이즈</b><u></u><b class="m">오후 시화MTV</b></span></div><div><em>3곳</em><span class="r"><b class="c">메가와이즈</b><u></u><b class="l">TDL Lab</b><u></u><b class="m">시화MTV</b></span></div></div></div>
+ </div>
+ <p class="note"><b>쓰임새 제안</b>: 목록, 달력 칩, 요약 = A (좁은 곳). 투어 선택 카드 = 왼쪽 색 줄 (지금과 같음). 예약 상세, 가이드 배정 = C (순서가 중요한 곳).<br>
+ <b>주의</b>: 시화MTV 남색(#3D5A80)은 좌측 네비게이션 바탕(#1E2229)과 비슷한 계열이라, 알약을 네비게이션 위에 직접 얹지 않고 항상 흰 카드 안에 둡니다. 목록처럼 좁은 줄은 이름을 줄여(메가, Lab, 시화) 3개가 한 줄에 들어가게 합니다.</p>
+</div>
+<script>
+const cal=document.getElementById('cal');let h='';for(let i=0;i<4;i++)h+='<span></span>';
+for(let d=1;d<=31;d++){const ok=[14,19,21,23,26,28].includes(d),sel=d==21,full=[16,30].includes(d);
+h+=`<span style="padding:7px 0;border-radius:6px;${sel?'background:#A72B2B;color:#fff;':ok?'border:1px solid #d9a9a9;color:#534A47;':full?'background:#eeecEB;color:#ACA8A7;':'color:#ACA8A7;'}">${d}</span>`}
+cal.innerHTML=h;
+</script></body></html>
