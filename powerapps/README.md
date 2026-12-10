@@ -535,8 +535,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 예약 화면 오른쪽에 늘 '다가오는 방문'(확정 · 대기 전환, 날짜순). 누르면 서랍에서 상세 · 승인 · 거절. 대기 줄마다 [승인] 단추로 바로 승인 메일 미리보기. 큰 달력은 그 자리만큼 좁힘 | `tools/v3_redesign.py` R12 · R14 (`scrAdmin` galUp · btnUpApprove · btnUpOk · btnUpWait, 변수 gUpMode) | 없음 |
 | (개발자 버전) 내 신청: 고른 신청의 투어 색 틀, 목록 카드 왼쪽 띠 = 투어 색 | `tools/v3_redesign.py` R12 (`scrMy` recMyFrame · recMySel) | 없음 |
 | (개발자 버전) 통계 담당(실)별 건수는 위 8개까지만 보임 (규칙은 웹과 같음: 적은 이름 그대로, 기타 · 미입력 제외) | `tools/v3_redesign.py` R17 (`scrStats` galDiv) | 웹은 전부 표시 |
-| (개발자 버전) 투어 고르기 팝업: 새 신청마다 먼저 떠서 투어를 고른 뒤 ① 날짜부터 입력, 띠의 [투어 바꾸기]로 다시 엶 | `tools/v3_redesign.py` R15 (`scrBook` galTourPick · btnTourChange, 변수 gShowTourPick) | 맨 위 투어 칸에서 고름 |
-| (개발자 버전) 투어 고르기 팝업이 투어 수에 맞춰 크기가 변하고 카드마다 색 동그라미 · 시간 칩 · [선택하기] 표시 | `tools/v3_redesign.py` R18 (`scrBook` galTourPick · 앱 수식 TpRows · TpH · TpY) | 없음 |
+| (개발자 버전) 투어 고르기 화면: 새 신청마다 먼저 신청 화면을 가리고 떠서 투어를 고른 뒤 ① 날짜부터 입력, 띠의 [투어 바꾸기]로 다시 엶. 위 짙은 머리띠 + 센터 위치 그림, 단독 투어 · 복합 투어 두 줄, 카드마다 센터 알약, 시화MTV 투어는 열기 전 '오픈 준비 중' | `tools/v3_redesign.py` R28 (`scrBook` galTpOne · galTpMulti · btnTourChange, 앱 수식 TpMapOpen · TpMapSoon, 변수 gShowTourPick) | 맨 위 투어 칸에서 고름 |
 | (개발자 버전) 필수 항목을 모두 채우면 [신청하기] 둘레 테두리가 번져 나가는 효과 | `tools/v3_redesign.py` R18 (`scrBook` imgNextPulse · 앱 수식 PulseSvg) | 웹은 같은 효과를 CSS(hotspot-pulse)로 |
 | (개발자 버전) 비어 있는 필수 칸은 연한 노랑 음영 + 노랑 테두리, 채우면 흰색(자동으로 들어간 칸과 구분) · 신청하기 효과는 흰색 테두리 | `tools/v3_redesign.py` R19 (`scrBook` 필수 입력 칸 Fill · BorderColor, 앱 수식 cReqBg · cReqLine) | 웹은 빈 칸 표시가 다름 |
 | (개발자 버전) 투어 언어를 '가이드 안내 언어(필수)' 와 '고객사 통역(선택, 직접 준비해 옴 체크)' 두 줄로 나누고 설명 줄 표시 | `tools/v3_redesign.py` R22 (`scrBook` lblInterpNote 등) | 웹은 두 칸을 같은 이름으로 따로 보여줌 |
