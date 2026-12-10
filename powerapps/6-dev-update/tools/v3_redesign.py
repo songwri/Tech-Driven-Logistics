@@ -2035,7 +2035,8 @@ log.append('R27 투어 색 = 장소 색, 여러 센터 투어는 센터 색 나�
 # =====================================================================================================
 # R28. 12/10 투어 고르기 화면 새로 (신청 화면 위 팝업 → 신청 화면을 가리는 전용 화면)
 #   - 신청 화면이 비쳐 보이는 팝업 대신 본문 칸 전체를 덮는 투어 고르기 화면 (왼쪽 메뉴는 그대로 보임)
-#   - 위 짙은 머리띠: 제목 + 센터 위치 그림(메가와이즈 · TDL Lab 같은 건물, 시화MTV 떨어진 센터, 시화 열기 전에는 흐리게)
+#   - 위 짙은 머리띠: 제목 한 줄 + 센터 위치 그림 (12/10 설명 글 · 묶음 부제 · 아래 안내 줄은 빼고 담백하게)
+#     센터 위치 그림(메가와이즈 · TDL Lab 같은 건물, 시화MTV 떨어진 센터, 시화 열기 전에는 흐리게)
 #   - 아래 두 줄: 단독 투어(한 센터) 3칸, 복합 투어(여러 센터) 3칸. 시화MTV 가 들어간 투어는 열기 전 '오픈 준비 중' 으로 흐리게 보이고 고를 수 없음
 #   - 카드: 센터 알약(센터 색 칸을 이어 붙인 알약, 12/9 시안 A) + 투어 이름 + 설명 + 소요 시간 + 선택 상태
 # =====================================================================================================
@@ -2061,7 +2062,6 @@ def _tp_map(mtv_open):
             f"<text x='252' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>TDL Lab</text>"
             f"<g opacity='{mo}'>"
             "<path d='M 324 100 C 392 44, 476 44, 532 92' fill='none' stroke='rgb(90,98,110)' stroke-width='2' stroke-dasharray='5 7'/>"
-            f"<text x='428' y='34' text-anchor='middle' {f} font-size='12' fill='rgb(154,161,170)'>오전, 오후로 나눠 방문</text>"
             "<circle cx='548' cy='100' r='20' fill='rgb(125,151,191)' opacity='0.22'/><circle cx='548' cy='100' r='9' fill='rgb(125,151,191)'/>"
             f"<text x='548' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>{lab}</text></g></svg>")
 
@@ -2126,29 +2126,20 @@ _tp_new = ''.join([
     rect('recTpHero', 6, X='=0', Y='=0', Width='=1366', Height='=216', Fill='=cHeader', Visible=_V),
     img('imgTpMap', 6, Image='=If(MtvEnabled, TpMapOpen, TpMapSoon)', X='=700', Y='=16', Width='=640', Height='=184', Visible=_V,
         Tooltip='="메가와이즈 센터와 TDL Lab 은 같은 건물, 시화MTV 는 떨어진 센터"'),
-    lbl('lblTpEyebrow', 6, Text='="방문 신청"', X='=40', Y='=52', Width='=200', Height='=20', Size='=12', Color=f'={_hint_c}', Wrap='=false', Visible=_V),
-    lbl('lblTpH', 6, Text='="어떤 투어를 신청하시나요"', X='=40', Y='=76', Width='=600', Height='=36', Size='=24', FontWeight='=FontWeight.Semibold',
+    lbl('lblTpH', 6, Text='="어떤 투어를 신청하시나요"', X='=40', Y='=90', Width='=600', Height='=36', Size='=24', FontWeight='=FontWeight.Semibold',
         Color='=cWhite', Wrap='=false', Visible=_V),
-    lbl('lblTpSub', 6, Text='="투어를 고르면 그 투어로 갈 수 있는 날짜와 시간이 열립니다"', X='=40', Y='=120', Width='=620', Height='=22', Size='=13',
-        Color='=RGBA(201, 206, 214, 1)', Wrap='=false', Visible=_V),
     btn('btnTpClose', 6, '="닫기"', fill='=Color.Transparent', color='=cWhite', border='=RGBA(255, 255, 255, 0.3)', X='=1262', Y='=24', Width='=80',
         Height='=32', Size='=12', HoverFill='=RGBA(255, 255, 255, 0.08)', PressedFill='=RGBA(255, 255, 255, 0.12)', HoverColor='=cWhite', PressedColor='=cWhite',
         RadiusTopLeft='=6', RadiusTopRight='=6', RadiusBottomLeft='=6', RadiusBottomRight='=6',
         Visible='=gShowTourPick && !IsBlank(gTour.Id)', OnSelect='=Set(gShowTourPick, false)'),
     lbl('lblTpSecOne', 6, Text='="단독 투어"', X='=40', Y='=240', Width='=96', Height='=24', Size='=16', FontWeight='=FontWeight.Semibold',
         Color='=cInk', Wrap='=false', Visible=_V),
-    lbl('lblTpSecOneSub', 6, Text='="한 센터를 깊이 둘러봅니다"', X='=136', Y='=243', Width='=400', Height='=20', Size='=12', Color='=cInk2',
-        Wrap='=false', Visible=_V),
     gal('galTpOne', 6, _tp_card(''), Variant='Horizontal', Items='=Filter(Tours, !Multi)', X='=40', Y='=272', Width='=1302', Height='=168',
         TemplateSize='=434', Visible=_V, OnSelect=f'=If({_OPEN}, {_tp_sel})'),
     lbl('lblTpSecMulti', 6, Text='="복합 투어"', X='=40', Y='=464', Width='=96', Height='=24', Size='=16', FontWeight='=FontWeight.Semibold',
         Color='=cInk', Wrap='=false', Visible=_V),
-    lbl('lblTpSecMultiSub', 6, Text='="여러 센터를 한 번에 둘러봅니다"', X='=136', Y='=467', Width='=400', Height='=20', Size='=12', Color='=cInk2',
-        Wrap='=false', Visible=_V),
     gal('galTpMulti', 6, _tp_card('M'), Variant='Horizontal', Items='=Filter(Tours, Multi)', X='=40', Y='=496', Width='=1302', Height='=168',
         TemplateSize='=434', Visible=_V, OnSelect=f'=If({_OPEN}, {_tp_sel})'),
-    lbl('lblTpMtv', 6, Text='="시화MTV는 오픈 준비 중이라 시화MTV가 들어간 투어는 아직 신청할 수 없습니다"', X='=40', Y='=688', Width='=800', Height='=20',
-        Size='=12', Color='=cInk3', Wrap='=false', Visible='=gShowTourPick && !MtvEnabled'),
 ])
 edit(B, _tp_old, _tp_new, why='R28 투어 고르기 화면 새로')
 log.append('R28 투어 고르기 화면: 단독 / 복합 두 줄, 머리 그림')
