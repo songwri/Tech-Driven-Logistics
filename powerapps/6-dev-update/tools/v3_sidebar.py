@@ -5,10 +5,12 @@
 #   - 각 화면 맨 위 줄의 컨트롤을 모두 오른쪽으로 216 옮김 (컨테이너 안 컨트롤은 상대 위치라 그대로)
 #     창 뒤 어둡게(scrim*)는 메뉴까지 덮도록 폭만 1582
 #   - 위 머리말(검은 띠 · 빨간 줄 · 관리자 묶음) 지우고, 메뉴 버튼 · 로고 · 사용자 이름을 왼쪽 메뉴로 옮김
+#   - 메뉴 줄: 선 아이콘 18 (한 열) + 이름, 고른 메뉴는 밝은 바탕 + 왼쪽 빨간 줄
 #   - 비게 된 맨 위 56 칸에는 화면 이름(제목)
 #   - 신청 화면 왼쪽 '신청 요약' 카드는 메뉴와 같은 짙은 색이 붙어 무거워 보여 흰 카드 + 짙은 머리띠로 바꿈
 import re as _re
 import json as _json
+import base64 as _b64s
 
 _SB = 216                 # 왼쪽 메뉴 폭
 _CW = 1366 + _SB          # 새 캔버스 폭
@@ -52,6 +54,37 @@ def _sb_rect(name, props):
 _PASS_MAP = [('RGBA(255, 255, 255, 1)', 'cInk'), ('RGBA(154, 161, 170, 1)', 'cInk2'), ('RGBA(255, 138, 128, 1)', 'cRed'),
              ('RGBA(58, 65, 75, 1)', 'cLine'), ('RGBA(120, 128, 138, 1)', 'cInk3'), ('RGBA(44, 51, 61, 1)', 'cSoft'),
              ('RGBA(201, 205, 211, 1)', 'cInk2'), ('RGBA(140, 233, 154, 1)', 'cGreen')]
+
+# 선 아이콘 (24 칸, 선 굵기 1.5, 모양은 lucide 아이콘 참고 · ISC)
+_ICON = {
+    'calplus': "<rect x='3' y='4' width='18' height='17' rx='2'/><path d='M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5'/>",
+    'list': "<rect x='8' y='2' width='8' height='4' rx='1'/><path d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6'/>",
+    'book': "<path d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/>",
+    'calcheck': "<rect x='3' y='4' width='18' height='17' rx='2'/><path d='M8 2v4M16 2v4M3 10h18M9 15.5l2 2 4-4'/>",
+    'chart': "<path d='M3 3v18h18M8 17v-5M13 17V8M18 17v-8'/>",
+    'users': "<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/><circle cx='9' cy='7' r='4'/>",
+    'msg': "<path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z'/>",
+    'db': "<ellipse cx='12' cy='5' rx='9' ry='3'/><path d='M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0'/>",
+}
+
+
+def _icon_uri(key, color):
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='{color}' stroke-width='1.5' "
+           f"stroke-linecap='round' stroke-linejoin='round'>{_ICON[key]}</svg>")
+    return 'data:image/svg+xml;base64,' + _b64s.b64encode(svg.encode('utf-8')).decode()
+
+
+# ---- 아이콘 그림 (App.Formulas) ----
+_ap = mfiles[yname('App')].decode('utf-8')
+_m = _re.search(r'\n( *)TpRows = [^\n]*\n', _ap)
+_ind = _m.group(1)
+_icf = _ind + '// [PA 전용] 왼쪽 메뉴 아이콘 (선 아이콘, 0 = 기본 1 = 고른 메뉴) · 웹은 위쪽 머리말 메뉴(아이콘 없음)\n'
+for _k in _ICON:
+    _nmk = 'Ic' + _k[0].upper() + _k[1:]
+    _icf += _ind + f'{_nmk}0 = "{_icon_uri(_k, "#C9CED6")}";\n' + _ind + f'{_nmk}1 = "{_icon_uri(_k, "#FFFFFF")}";\n'
+mfiles[yname('App')] = _ap.replace(_m.group(0), '\n' + _icf + _m.group(0)[1:], 1).encode('utf-8')
+
+_IC = {'Book': 'calplus', 'My': 'list', 'Guest': 'book', 'Admin': 'calcheck', 'Stats': 'chart', 'Guides': 'users', 'GuestAdmin': 'msg', 'Data': 'db'}
 
 _sb_n = 0
 for _nm in ms_order:
@@ -151,7 +184,7 @@ for _nm in ms_order:
         if key in _NAV_TEXT:
             b = _sb_setp(b, 'Text', f'="{_NAV_TEXT[key]}"')
         for k, v in (('X', '=12'), ('Y', y), ('Width', '=192'), ('Height', '=36'), ('Align', '=Align.Left'),
-                     ('PaddingLeft', '=12'), ('PaddingRight', '=8'), ('Size', '=13'), ('BorderThickness', '=0'),
+                     ('PaddingLeft', '=40'), ('PaddingRight', '=8'), ('Size', '=13'), ('BorderThickness', '=0'),
                      ('RadiusTopLeft', '=6'), ('RadiusTopRight', '=6'), ('RadiusBottomLeft', '=6'), ('RadiusBottomRight', '=6'),
                      ('Fill', '=' + (_SIDE_ON if on else 'Color.Transparent')),
                      ('Color', '=' + ('cWhite' if on else _SIDE_INK)),
@@ -159,7 +192,15 @@ for _nm in ms_order:
                      ('HoverFill', '=' + _SIDE_ON), ('HoverColor', '=cWhite'),
                      ('PressedFill', '=' + _SIDE_ON), ('PressedColor', '=cWhite')):
             b = _sb_setp(b, k, v)
-        return b
+        nm = f'nav{key}{_S}'
+        ic = 'Ic' + _IC[key][0].upper() + _IC[key][1:] + ('1' if on else '0')
+        pr = {'BorderThickness': '=0', 'ImagePosition': '=ImagePosition.Fit', 'Image': '=' + ic, 'X': '=24', 'Y': f'={nm}.Y + 9',
+              'Width': '=18', 'Height': '=18', 'OnSelect': f'=Select({nm})'}
+        vis = _sb_getp(b, 'Visible')
+        if vis:
+            pr['Visible'] = vis
+        img = f'      - imgNav{key}{_S}:\n          Control: Image@2.2.3\n          Properties:\n' + ''.join(f'            {k}: {v}\n' for k, v in pr.items())
+        return b + img
 
     for _k, _key in enumerate(_VIS_ORDER):
         _sb.append(_row(_key, f'={132 + 40 * _k}'))
