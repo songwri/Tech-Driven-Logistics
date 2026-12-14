@@ -1918,13 +1918,14 @@ _ap = mfiles[yname('App')].decode('utf-8')
 _m = re.search(r'\n( *)// ---------- 3\. 투어 ----------\n', _ap)
 _ind = _m.group(1)
 _SITE = ['// 장소(센터) 색: 투어 색은 가는 센터 색으로 정함, 여러 센터 투어는 센터 색을 나란히 · 웹 src/lib/visit.ts PLACE_COLOR 와 같음',
-         '// 시화MTV 는 청록, 보라와 한눈에 갈리도록 갈색 (12/10, 예전 남색 3D5A80). 새 센터가 생기면 예비 색: 올리브 6E7B1F (글자 56601A), 남색 3D5A80. 빨강은 브랜드 전용이라 쓰지 않음',
-         'cSiteC = ColorValue("#1A8FA0");      // 메가와이즈 센터 (청록)',
-         'cSiteCInk = ColorValue("#126F7C");   // 메가와이즈 작은 글자용 (옅은 바탕 위 대비 5.1)',
+         '// 12/14 같은 건물이라 함께 나오는 메가와이즈와 TDL Lab 은 보색(노랑과 보라)으로 한눈에 갈리게. 시화MTV 는 청록 (예전 메가와이즈 청록 1A8FA0, 시화 갈색 9C6644)',
+         '// 파랑과 주황 짝은 상태 색(대기 주황, 승인 초록, 파랑)과 겹쳐 쓰지 않음. 새 센터 예비 색: 올리브 6E7B1F (글자 56601A), 남색 3D5A80. 빨강은 브랜드 전용이라 쓰지 않음',
+         'cSiteC = ColorValue("#E0A100");      // 메가와이즈 센터 (노랑, 막대 띠 테두리용)',
+         'cSiteCInk = ColorValue("#8A6500");   // 메가와이즈 작은 글자, 흰 글자 바탕용 (흰 바탕 대비 5.3)',
          'cSiteL = ColorValue("#7C5CC4");      // TDL Lab (보라)',
          'cSiteLInk = ColorValue("#6447AE");   // TDL Lab 작은 글자용',
-         'cSiteM = ColorValue("#9C6644");      // 시화MTV (갈색)',
-         'cSiteMInk = ColorValue("#85522F");   // 시화MTV 작은 글자용']
+         'cSiteM = ColorValue("#1A8FA0");      // 시화MTV (청록)',
+         'cSiteMInk = ColorValue("#126F7C");   // 시화MTV 작은 글자용']
 edit('App', _m.group(0), _m.group(0) + ''.join(_ind + l + '\n' for l in _SITE), why='장소 색 토큰')
 # Color = 첫 센터 색, Color2 · Color3 = 둘째 · 셋째 센터 색(한 곳이면 같은 색), N = 센터 수, Ink = 글자 색
 _TC = {'lab': ('cSiteL', 'cSiteL', 'cSiteL', 1, 'cSiteLInk'), 'center': ('cSiteC', 'cSiteC', 'cSiteC', 1, 'cSiteCInk'),
@@ -2056,13 +2057,13 @@ def _tp_map(mtv_open):
             "<rect x='24' y='28' width='300' height='128' rx='16' fill='none' stroke='rgb(74,82,94)' stroke-width='1.5'/>"
             f"<text x='44' y='54' {f} font-size='12' fill='rgb(154,161,170)'>같은 건물</text>"
             "<line x1='112' y1='100' x2='236' y2='100' stroke='rgb(90,98,110)' stroke-width='2'/>"
-            "<circle cx='96' cy='100' r='20' fill='rgb(26,143,160)' opacity='0.22'/><circle cx='96' cy='100' r='9' fill='rgb(26,143,160)'/>"
+            "<circle cx='96' cy='100' r='20' fill='rgb(224,161,0)' opacity='0.22'/><circle cx='96' cy='100' r='9' fill='rgb(224,161,0)'/>"
             "<circle cx='252' cy='100' r='20' fill='rgb(124,92,196)' opacity='0.22'/><circle cx='252' cy='100' r='9' fill='rgb(124,92,196)'/>"
             f"<text x='96' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>메가와이즈 센터</text>"
             f"<text x='252' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>TDL Lab</text>"
             f"<g opacity='{mo}'>"
             "<path d='M 324 100 C 392 44, 476 44, 532 92' fill='none' stroke='rgb(90,98,110)' stroke-width='2' stroke-dasharray='5 7'/>"
-            "<circle cx='548' cy='100' r='20' fill='rgb(196,140,100)' opacity='0.22'/><circle cx='548' cy='100' r='9' fill='rgb(196,140,100)'/>"
+            "<circle cx='548' cy='100' r='20' fill='rgb(38,170,188)' opacity='0.22'/><circle cx='548' cy='100' r='9' fill='rgb(38,170,188)'/>"
             f"<text x='548' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>{lab}</text></g></svg>")
 
 

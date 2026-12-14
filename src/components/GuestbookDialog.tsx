@@ -6,7 +6,7 @@ import { Field, Input, Label, Textarea } from './ui/Field'
 import { StarRating } from './ui/StarRating'
 import { maskCompany, maskName } from '@/lib/mask'
 import { formatRating, ratingLabel } from '@/lib/rating'
-import { PLACE_COLOR, GUESTBOOK_TOURS, TOUR_BY_ID, type GuestbookTour, type Resource } from '@/lib/visit'
+import { PLACE_INK, GUESTBOOK_TOURS, TOUR_BY_ID, type GuestbookTour, type Resource } from '@/lib/visit'
 import { cn } from '@/lib/utils'
 import { submitGuestbook, type GuestbookEntry } from '@/lib/labApi'
 import { RobotScene } from '@/guestbook/RobotScene'
@@ -353,14 +353,14 @@ export default function GuestbookDialog({ onClose, onSubmitted, lang = 'ko' }: G
                                 {active && <Check width={12} height={12} strokeWidth={3} />}
                               </span>
                               <span className={cn('pr-6 text-[14px] font-bold leading-snug', active ? 'text-brand' : 'text-ink')}>{card.title}</span>
-                              {/* 다녀온 곳: 센터 · Lab 색 배지 (종합 투어는 두 곳을 + 로 잇는다) */}
+                              {/* 다녀온 곳: 센터 · Lab 색 배지 (종합 투어는 두 곳을 + 로 잇는다). 흰 글자라 진한 PLACE_INK */}
                               <span className="flex flex-wrap items-center gap-1">
                                 {card.places.map((place, index) => (
                                   <span key={place} className="contents">
                                     {index > 0 && <span className="text-[11px] font-bold text-warm-600">+</span>}
                                     <span
                                       className="rounded-sm px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
-                                      style={{ background: PLACE_COLOR[place] }}
+                                      style={{ background: PLACE_INK[place] }}
                                     >
                                       {PLACE_TEXT[lang][place] ?? PLACE_TEXT.ko[place]}
                                     </span>

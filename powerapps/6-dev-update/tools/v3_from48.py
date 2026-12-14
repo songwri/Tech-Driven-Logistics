@@ -5,7 +5,7 @@
 # v3_patch.py 는 개발자 원본에 모든 단계를 처음부터 얹으므로 이미 고친 zip 에는 쓸 수 없음. 이 파일은 v3_patch.py 의 도구 함수와
 # 마지막 묶기 부분을 그대로 쓰고, 48 이후 단계만 실행함:
 #   - R28 투어 고르기 화면(3.0.2.49, 50): v3_redesign.py 의 R28 절 그대로 + 뒤 단계(글자 크기 한 단계 줄임, 왼쪽 메뉴 X +216)를 새 덩어리에만
-#   - 시화MTV 갈색(3.0.2.51)
+#   - 장소 색(3.0.2.51 시화MTV, 12/14 메가와이즈 노랑과 TDL Lab 보라 보색, 시화MTV 청록)
 #   - 휴대폰 앱(v3_mobile.py)
 # 개발자 원본 zip 이 있으면 이 파일 대신 v3_patch.py 를 씀.
 import ast, os, re, sys
@@ -49,10 +49,16 @@ for p, q in zip(starts, starts[1:]):
     out.append(c[:m.start()] + m.group(1) + str(int(m.group(2)) + 216) + c[m.end():])
 G['mfiles'][G['yname']('scrBook')] = (s[:i] + ''.join(out) + s[j:]).encode('utf-8')
 G['log'].append('R28 뒤 단계: 글자 크기, X +216')
-# --- 51 시화MTV 갈색
-G['edit']('App', 'cSiteM = ColorValue("#3D5A80");', 'cSiteM = ColorValue("#9C6644");', why='시화MTV 갈색')
-G['edit']('App', 'cSiteMInk = ColorValue("#3D5A80");', 'cSiteMInk = ColorValue("#85522F");', why='시화MTV 글자 갈색')
-G['edit']('App', '(남색)', '(갈색)', why='주석')
+# --- 장소 색: 48 의 값 → v3_redesign.py 의 지금 값 (51 시화MTV, 12/14 메가와이즈 노랑과 TDL Lab 보라 보색)
+_ap = G['mfiles'][G['yname']('App')].decode('utf-8')
+_new = {m.group(1): m.group(0)[1:-1] for m in re.finditer(r"'(cSite[CLM](?:Ink)?) = ColorValue\(\"#[0-9A-F]{6}\"\);[^'\n]*'", src('v3_redesign.py'))}
+assert len(_new) == 6, _new
+for _k, _line in _new.items():
+    _m = re.search(r'(?m)^( *)' + _k + r' = ColorValue\("#[0-9A-F]{6}"\);[^\n]*$', _ap)
+    assert _m, _k
+    _ap = _ap.replace(_m.group(0), _m.group(1) + _line, 1)
+G['mfiles'][G['yname']('App')] = _ap.encode('utf-8')
+G['log'].append('장소 색: ' + ', '.join(re.search(r'#\w+', v).group(0) for v in _new.values()))
 # --- 가운데 점 정리 (같은 결과면 그대로)
 exec(compile(src('v3_nodots.py'), 'v3_nodots.py', 'exec'), G)
 # --- 사이드바 아이콘 정의만

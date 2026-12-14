@@ -334,7 +334,7 @@ export function AdminCalendar({
                       <span className="shrink-0 font-mono text-[10px] opacity-80">{request.slot ? request.slot.slice(0, 5) : '미정'}</span>
                       <span
                         className="shrink-0 rounded-sm px-1 text-[9px] font-bold leading-[14px] text-white"
-                        style={{ background: tourPaint(request.tour) }}
+                        style={{ background: tourPaint(request.tour, 'to right', true) }}
                       >
                         {TOUR_BY_ID[request.tour].short}
                       </span>

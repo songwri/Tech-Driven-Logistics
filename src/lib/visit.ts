@@ -98,12 +98,13 @@ const MTV_PM = '14:00-15:00'
 /**
  * 장소(센터) 색. 투어 색은 가는 센터 색으로 정하고, 여러 센터를 도는 투어는 새 색 없이 센터 색을 나란히 보여 준다.
  * 빨강은 브랜드(신청 버튼 · 선택 · 오류) 전용이라 쓰지 않고, 상태 색(주황 · 초록 · 파랑 · 회색)과도 겹치지 않게 고른다.
- * 시화MTV 는 청록 · 보라와 한눈에 갈리도록 따뜻한 갈색(12/10, 예전 남색 #3d5a80 은 청록과 헷갈림).
+ * 같은 건물이라 함께 나오는 메가와이즈와 TDL Lab 은 보색(노랑과 보라)으로 한눈에 갈리게, 시화MTV 는 청록(12/14).
+ * (예전: 메가와이즈 청록 #1a8fa0, 시화MTV 갈색 #9c6644. 청록과 보라는 반반 칠하면 눈에 덜 띔. 파랑과 주황 짝은 상태 색과 겹침)
  * 새 센터가 생기면 예비 색을 쓴다: 올리브 #6e7b1f (글자 #56601a), 남색 #3d5a80.
  */
-export const PLACE_COLOR: Record<Resource, string> = { center: '#1a8fa0', lab: '#7c5cc4', mtv: '#9c6644' }
+export const PLACE_COLOR: Record<Resource, string> = { center: '#e0a100', lab: '#7c5cc4', mtv: '#1a8fa0' }
 /** 작은 글자 · 흰 글자를 얹는 바탕용 진한 색 (옅은 바탕 위 대비 4.5:1 이상) */
-export const PLACE_INK: Record<Resource, string> = { center: '#126f7c', lab: '#6447ae', mtv: '#85522f' }
+export const PLACE_INK: Record<Resource, string> = { center: '#8a6500', lab: '#6447ae', mtv: '#126f7c' }
 /** 여러 센터 투어의 글자 · 테두리용 중립 색 (warm-800 / 400) */
 const MULTI_INK = '#534a47'
 const MULTI_LINE = '#aca8a7'
