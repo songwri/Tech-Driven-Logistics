@@ -200,25 +200,34 @@ def topbar(s, title, back=None, step=None):
     return out
 
 
-TABS = [('Book', '방문 신청', 'IcCalplus', 'Navigate(scrMTour, ScreenTransition.None)'),
-        ('My', '내 신청', 'IcList', 'Set(gMyPick, ""); Navigate(scrMMy, ScreenTransition.None)'),
-        ('Pc', 'PC 화면', 'IcMonitor', 'Navigate(scrBook, ScreenTransition.None)  // [PA 전용] 휴대폰에서 PC 화면 열기(관리자 화면 포함) · 웹은 같은 주소가 폭에 맞춰 바뀜')]
+ADM_PEND = 'CountRows(Filter(SiteReqs, Status = "대기" && VisitDate >= Today()))'
+# (키, 글자, 아이콘, 이동, 칸 번호 수식, 보이는 조건). mTabN = 관리자면 4칸, 아니면 3칸 (앱 수식, v3_mobile.py)
+TABS = [('Book', '방문 신청', 'IcCalplus', 'Navigate(scrMTour, ScreenTransition.None)', '0', None),
+        ('My', '내 신청', 'IcList', 'Set(gMyPick, ""); Navigate(scrMMy, ScreenTransition.None)', '1', None),
+        ('Adm', '예약 관리', 'IcCalcheck', 'Navigate(scrMAdm, ScreenTransition.None)', '2', '=!IsBlank(gAdminSite)'),
+        ('Pc', 'PC 화면', 'IcMonitor', 'Navigate(scrBook, ScreenTransition.None)  // [PA 전용] 휴대폰에서 PC 화면 열기(통계, 가이드 배정, 데이터 관리 등) · 웹은 같은 주소가 폭에 맞춰 바뀜',
+         '(mTabN - 1)', None)]
 
 
 def tabbar(s, active):
     out = [rect(f'recTab{s}', '=0', f'=mH - {TAB}', '=mW', f'={TAB}', fill='cHeader')]
-    for i, (k, t, ic, go) in enumerate(TABS):
+    for k, t, ic, go, i, vis in TABS:
         on = k == active
-        x = f'=mW * {i} / 3'
-        out.append(btn(f'btnTab{k}{s}', '=""', x, f'=mH - {TAB}', '=mW / 3', f'={TAB}', '=' + go, fill='=Color.Transparent',
-                       color='cWhite', hover='=RGBA(42, 47, 56, 1)', pressed='=RGBA(42, 47, 56, 1)', padl=0))
-        out.append(img(f'imgTab{k}{s}', f'={ic}{1 if on else 0}', f'=mW * {i} / 3 + mW / 6 - 11', f'=mH - {TAB} + 10', '=22', '=22',
-                       onselect=f'=Select(btnTab{k}{s})'))
-        out.append(lbl(f'lblTab{k}{s}', f'="{t}"', x, f'=mH - {TAB} + 36', '=mW / 3', '=18', size=12,
+        x = f'=mW * {i} / mTabN'
+        out.append(btn(f'btnTab{k}{s}', '=""', x, f'=mH - {TAB}', '=mW / mTabN', f'={TAB}', '=' + go, fill='=Color.Transparent',
+                       color='cWhite', hover='=RGBA(42, 47, 56, 1)', pressed='=RGBA(42, 47, 56, 1)', padl=0, visible=vis))
+        out.append(img(f'imgTab{k}{s}', f'={ic}{1 if on else 0}', f'=mW * {i} / mTabN + mW / mTabN / 2 - 11', f'=mH - {TAB} + 10', '=22', '=22',
+                       onselect=f'=Select(btnTab{k}{s})', visible=vis))
+        out.append(lbl(f'lblTab{k}{s}', f'="{t}"', x, f'=mH - {TAB} + 36', '=mW / mTabN', '=18', size=12,
                        color='cWhite' if on else 'RGBA(154, 161, 170, 1)', weight='Semibold' if on else None, align='Center',
-                       onselect=f'=Select(btnTab{k}{s})'))
+                       onselect=f'=Select(btnTab{k}{s})', visible=vis))
+        check_text(f'lblTab{k}{s}', f'="{t}"', 12, '=mW / 4', True)
+        if k == 'Adm':
+            out.append(lbl(f'lblTabAdmN{s}', f'={ADM_PEND}', f'=mW * 2 / mTabN + mW / mTabN / 2 + 6', f'=mH - {TAB} + 6', '=20', '=16', size=9,
+                           color='cWhite', fill='=cBrand', align='Center', weight='Semibold', font='=FontNum',
+                           visible=f'=!IsBlank(gAdminSite) && {ADM_PEND} > 0', onselect=f'=Select(btnTab{k}{s})'))
         if on:
-            out.append(rect(f'recTabOn{k}{s}', f'=mW * {i} / 3 + mW / 6 - 16', f'=mH - {TAB}', '=32', '=3', fill='cBrand'))
+            out.append(rect(f'recTabOn{k}{s}', f'=mW * {i} / mTabN + mW / mTabN / 2 - 16', f'=mH - {TAB}', '=32', '=3', fill='cBrand'))
     return out
 
 
@@ -574,6 +583,218 @@ my = topbar(S, '내 신청') + [
 ] + tabbar(S, 'My')
 MY_VIS = '=Refresh(VisitRequests); Set(gMMyTab, If(IsBlank(gMyPick), "open", gMMyTab))'
 
+# ================================================================ 6. scrMAdm 예약 관리 (목록)
+S = 'MA'
+FUT = 'VisitDate >= Today()'
+ADM_ITEMS_F = ('=Switch(\n'
+               '    gMAdmTab,\n'
+               f'    "ok", Sort(Filter(SiteReqs, Status = "승인" && {FUT}), DateKey & Slot, SortOrder.Ascending),\n'
+               f'    "past", FirstN(Sort(Filter(SiteReqs, !(Status in ["대기", "승인"]) || !({FUT})), DateKey & Slot, SortOrder.Descending), 100),\n'
+               f'    Sort(Filter(SiteReqs, Status = "대기" && {FUT}), DateKey & Slot, SortOrder.Ascending)\n'
+               ')')
+sta = 'LookUp(StatusStyle, S = ThisItem.Status)'
+ADM_ITEMS = [
+    rect('recMaCard', f'={PAD}', '=6', FULL, '=Parent.TemplateHeight - 12', fill='cSurface',
+         border='=If(ThisItem.Title = gSel.Title, cPrimary, cLine)', onselect='=Select(Parent)'),
+    rect('recMaBar', f'={PAD}', '=6', '=4', '=Parent.TemplateHeight - 12', fill='=Coalesce(LookUp(Tours, Id = ThisItem.Tour).Color, cInk3)',
+         onselect='=Select(Parent)'),
+    lbl('lblMaMon', '=Month(ThisItem.VisitDate) & "월"', f'={PAD + 12}', '=16', '=52', '=18', size=12, color='cInk2', align='Center',
+        onselect='=Select(Parent)'),
+    lbl('lblMaDay', '=Day(ThisItem.VisitDate)', f'={PAD + 12}', '=34', '=52', '=32', size=24, weight='Semibold', align='Center', font='=FontNum',
+        onselect='=Select(Parent)'),
+    lbl('lblMaWd', '=Mid("일월화수목금토", Weekday(ThisItem.VisitDate, StartOfWeek.Sunday), 1) & "요일"', f'={PAD + 12}', '=68', '=52', '=18',
+        size=12, color='cInk2', align='Center', onselect='=Select(Parent)'),
+    lbl('lblMaSt', '=ThisItem.Status', f'={PAD + 76}', '=14', '=44', '=22', size=12, align='Center', weight='Semibold',
+        color=f'={sta}.Fg', fill=f'={sta}.Bg', onselect='=Select(Parent)'),
+    lbl('lblMaMine', '="내 승인 차례"', f'={PAD + 126}', '=14', '=92', '=22', size=12, align='Center', weight='Semibold', color='cWhite',
+        fill='=cPrimary', visible='=false  // 빌드 때 PC 예약 화면 승인 단추의 보이는 조건을 옮김 (gSel 을 ThisItem 으로)',
+        onselect='=Select(Parent)'),
+    lbl('lblMaCo', '=ThisItem.Company', f'={PAD + 76}', '=40', f'=mW - {2 * PAD + 76 + 12}', '=22', size=15, weight='Semibold',
+        onselect='=Select(Parent)'),
+    lbl('lblMaTour', '=ThisItem.TourName', f'={PAD + 76}', '=64', f'=mW - {2 * PAD + 76 + 12}', '=18', size=13, color='cInk2',
+        onselect='=Select(Parent)'),
+    lbl('lblMaTime', '=ThisItem.ScheduleText & "   " & Coalesce(ThisItem.ExpectedHeadcount, 0) & "명"', f'={PAD + 76}', '=84', f'=mW - {2 * PAD + 76 + 12}',
+        '=18', size=13, color='cInk2', onselect='=Select(Parent)'),
+]
+N_P = 'CountRows(Filter(SiteReqs, Status = "대기" && VisitDate >= Today()))'
+N_O = 'CountRows(Filter(SiteReqs, Status = "승인" && VisitDate >= Today()))'
+TABW = f'(mW - {2 * PAD}) / 3'
+
+
+def admtab(name, key, text, i):
+    on = f'gMAdmTab = "{key}"' if key != 'wait' else 'gMAdmTab = "wait"'
+    return btn(name, text, f'={PAD} + {TABW} * {i}', f'={TOP + 12}', f'={TABW}', '=40', f'=Set(gMAdmTab, "{key}")', size=13,
+               fill=f'=If({on}, cInk, cSurface)', color=f'=If({on}, cWhite, cInk)', border='=cInk', hover='=cSoft', weight='Semibold', padl=0)
+
+
+ma = topbar(S, '예약 관리') + [
+    btn('btnMaRef', '="새로고침"', '=mW - 92', '=12', '=80', '=32', '=Refresh(VisitRequests); Notify("새로 읽었습니다", NotificationType.Success)',
+        size=12, fill='=Color.Transparent', color='RGBA(201, 206, 214, 1)', border='=RGBA(74, 82, 94, 1)', hover='=RGBA(42, 47, 56, 1)',
+        weight='Normal', padl=0),
+    admtab('btnMaWait', 'wait', f'="승인 대기 " & {N_P}', 0),
+    admtab('btnMaOk', 'ok', f'="확정 " & {N_O}', 1),
+    admtab('btnMaPast', 'past', '="지난 신청"', 2),
+    lbl('lblMaEmpty', '=Switch(gMAdmTab, "ok", "다가오는 확정 방문이 없습니다", "past", "지난 신청이 없습니다", "승인을 기다리는 신청이 없습니다")',
+        f'={PAD}', f'={TOP + 84}', FULL, '=24', size=14, color='cInk2', align='Center', visible='=IsEmpty(galMaList.AllItems)'),
+    gal('galMaList', ADM_ITEMS_F, '=0', f'={TOP + 60}', '=mW', f'=mH - {TAB} - {TOP + 60}', 126, ADM_ITEMS,
+        onselect='=Set(gSel, ThisItem); Navigate(scrMAdmDetail, ScreenTransition.Cover)', scrollbar=True),
+] + tabbar(S, 'Adm')
+check_text('btnMaWait', '="승인 대기 00"', 13, f'={TABW}', True, pad=8)
+MA_VIS = ('=If(IsBlank(gAdminSite), Navigate(scrMTour, ScreenTransition.None));  // 관리자가 아니면 들어올 수 없음\n'
+          'Refresh(VisitRequests);\n'
+          'If(IsBlank(gMAdmTab), Set(gMAdmTab, "wait"));\n'
+          '// 관리자 메일의 예약 링크(?requestNo=)로 휴대폰에서 열면 그 예약 상세로 (PC 예약 화면과 같은 gDeepDone)\n'
+          'If(\n'
+          '    !IsBlank(Param("requestNo")) && !gDeepDone,\n'
+          '    Set(gDeepDone, true);\n'
+          '    Set(gSel, LookUp(VisitRequests, Title = Param("requestNo")));\n'
+          '    If(!IsBlank(gSel), Navigate(scrMAdmDetail, ScreenTransition.None))\n'
+          ')')
+
+# ================================================================ 7. scrMAdmDetail 예약 상세 · 승인
+S = 'MAD'
+g = 'gSel'
+LW = f'=mW - {2 * PAD + 32}'      # 카드 안 글자 폭
+
+
+def krow(name, key, value, y, h=20, size=14):
+    """카드 안 '항목 이름 | 값' 한 줄"""
+    return [lbl(f'lblMad{name}K', f'="{key}"', f'={PAD + 16}', f'={y}', '=84', f'={h}', size=13, color='cInk2', valign='Top' if h > 24 else None),
+            lbl(f'lblMad{name}V', value, f'={PAD + 100}', f'={y}', f'=mW - {2 * PAD + 116}', f'={h}', size=size, color='cInk', wrap=h > 24,
+                valign='Top' if h > 24 else None)]
+
+
+ATT_ITEMS = [
+    lbl('lblMadAttName', '=ThisItem.Title', f'={PAD + 16}', '=6', '=120', '=20', size=14, weight='Semibold'),
+    lbl('lblMadAttSub', '=Trim(Coalesce(ThisItem.JobTitle, "") & "  " & Coalesce(ThisItem.Org, ""))', f'={PAD + 140}', '=8', f'=mW - {2 * PAD + 156}',
+        '=18', size=12, color='cInk2'),
+    rect('recMadAttLine', f'={PAD + 16}', '=33', LW, '=1', fill='cSoft'),
+]
+y = TOP + 14
+mad = topbar(S, '예약 상세', back='=Navigate(scrMAdm, ScreenTransition.UnCover)') + [
+    lbl('lblMadSt', f'={g}.Status', f'={PAD}', f'={y}', '=48', '=24', size=12, align='Center', weight='Semibold',
+        color=f'=LookUp(StatusStyle, S = {g}.Status).Fg', fill=f'=LookUp(StatusStyle, S = {g}.Status).Bg'),
+    lbl('lblMadDd', f'=With({{d: DateDiff(Today(), {g}.VisitDate, TimeUnit.Days)}}, If(d = 0, "오늘", If(d > 0, "D-" & d, "")))', f'={PAD + 56}',
+        f'={y + 2}', '=60', '=20', size=13, color='cInk2', font='=FontNum'),
+    lbl('lblMadNo', f'={g}.Title', '=mW - 196', f'={y + 4}', '=180', '=18', size=11, color='cInk3', align='Right', font='=FontNum'),
+    lbl('lblMadDate', f'=Month({g}.VisitDate) & "월 " & Day({g}.VisitDate) & "일 (" & Mid("일월화수목금토", Weekday({g}.VisitDate, StartOfWeek.Sunday), 1) & ")"',
+        f'={PAD}', f'={y + 32}', FULL, '=32', size=22, weight='Semibold'),
+    lbl('lblMadTime', f'={g}.ScheduleText', f'={PAD}', f'={y + 66}', FULL, '=22', size=15, color='cInk'),
+    rect('recMadTour', f'={PAD}', f'={y + 96}', FULL, '=44', fill='cSurface', border='=cLine'),
+    rect('recMadTourBar', f'={PAD}', f'={y + 96}', '=4', '=44', fill=f'=Coalesce(LookUp(Tours, Id = {g}.Tour).Color, cInk3)'),
+    lbl('lblMadTour', f'={g}.TourName', f'={PAD + 16}', f'={y + 96}', f'=mW - {2 * PAD + 24}', '=44', size=15, weight='Semibold'),
+]
+y += 152
+# 처리 단추: 왼쪽 칸(승인 / 방문 완료), 오른쪽 칸(거절 / 일정 취소). 보이는 조건은 빌드 때 PC 예약 화면 단추에서 옮김
+HALF = f'=(mW - {2 * PAD} - 8) / 2'
+RIGHT = f'={PAD} + (mW - {2 * PAD} - 8) / 2 + 8'
+
+
+def act(name, text, mode, x, fill, color, border=None, hover=None):
+    return btn(name, text, x, f'={y}', HALF, '=48',
+               f'=Set(gMailPick, ""); Set(gMailMode, "{mode}"); Navigate(scrMAdmMail, ScreenTransition.Cover)', size=15, fill=fill, color=color,
+               border=border, hover=hover, visible='=false  // 빌드 때 PC 예약 화면 단추의 보이는 조건을 옮김')
+
+
+mad += [
+    act('btnMadApprove', '="승인"', '승인', f'={PAD}', 'cGreen', 'cWhite', hover='=cGreenHover'),
+    act('btnMadComplete', '="방문 완료"', '완료', f'={PAD}', 'cSurface', 'cInk', border='=cLine', hover='=cSoft'),
+    act('btnMadReject', '="거절"', '거절', RIGHT, 'cSurface', 'cRed', border='=cLine', hover='=cSoft'),
+    act('btnMadCancel', '="일정 취소"', '취소', RIGHT, 'cSurface', 'cRed', border='=cLine', hover='=cSoft'),
+    lbl('lblMadNoAct', f'=If({g}.Status = "대기", "다른 센터의 승인을 기다리는 중입니다", "지금 처리할 일이 없습니다")', f'={PAD}', f'={y}', FULL, '=48', size=13,
+        color='cInk2', align='Center', fill='=cSoft',
+        visible='=!(btnMadApprove.Visible || btnMadComplete.Visible || btnMadReject.Visible || btnMadCancel.Visible)'),
+]
+y += 64
+# 방문 정보 카드
+mad += [lbl('lblMadInfoH', '="방문 업체"', f'={PAD}', f'={y}', FULL, '=22', size=15, weight='Semibold'),
+        rect('recMadInfo', f'={PAD}', f'={y + 28}', FULL, '=236', fill='cSurface', border='=cLine'),
+        lbl('lblMadCo', f'={g}.Company', f'={PAD + 16}', f'={y + 40}', LW, '=24', size=17, weight='Semibold')]
+yy = y + 72
+mad += krow('Type', '방문 유형', f'={g}.Category & If({g}.Category = "고객 방문", ", " & {g}.ClientType & If(Coalesce({g}.PartnerName, "-") = "-", "", " (" & {g}.PartnerName & ")"), "")',
+            yy, h=40, size=13)
+mad += krow('Ind', '업종', f'=If(Coalesce({g}.Industry, "-") = "-", "없음", {g}.Industry)', yy + 46)
+mad += krow('Pur', '방문 목적', f'={g}.Purpose', yy + 72, h=40, size=13)
+mad += krow('Lang', '투어 언어', f'={g}.Language & If({g}.Interpreter = "Y", ", 고객사 통역 " & {g}.InterpreterLanguage, "")', yy + 118, h=20, size=13)
+mad += krow('Head', '인원', f'="예상 " & {g}.ExpectedHeadcount & "명" & If(IsBlank({g}.ActualHeadcount), "", ", 실제 " & {g}.ActualHeadcount & "명")', yy + 144)
+y += 280
+# 신청 담당자
+mad += [lbl('lblMadHostH', '="신청 담당자"', f'={PAD}', f'={y}', FULL, '=22', size=15, weight='Semibold'),
+        rect('recMadHost', f'={PAD}', f'={y + 28}', FULL, '=136', fill='cSurface', border='=cLine'),
+        lbl('lblMadHost', f'={g}.HostName & "  " & {g}.HostTitle', f'={PAD + 16}', f'={y + 40}', LW, '=22', size=16, weight='Semibold'),
+        lbl('lblMadHostOrg', f'=Trim({g}.HostDivision & "  " & {g}.HostOrg)', f'={PAD + 16}', f'={y + 64}', LW, '=20', size=13, color='cInk2'),
+        btn('btnMadTel', '="전화"', f'={PAD + 16}', f'={y + 100}', f'=(mW - {2 * PAD + 32} - 8) / 2', '=48',
+            f'=Launch("tel:" & Substitute({g}.HostPhone, "-", ""))  // [PA 전용] 휴대폰에서 바로 전화 · 웹에는 없음', size=14, fill='cSurface', color='cInk',
+            border='=cLine', hover='=cSoft', weight='Normal'),
+        btn('btnMadMail', '="메일"', f'={PAD + 16} + (mW - {2 * PAD + 32} - 8) / 2 + 8', f'={y + 100}', f'=(mW - {2 * PAD + 32} - 8) / 2', '=48',
+            f'=Launch("mailto:" & {g}.HostEmail)  // [PA 전용] 휴대폰 메일 앱으로 · 웹에는 없음', size=14, fill='cSurface', color='cInk', border='=cLine',
+            hover='=cSoft', weight='Normal')]
+y += 180
+# 참석자
+ATT = f'Sort(Filter(VisitAttendees, RequestNo = {g}.Title, Status <> "미매칭"), ID, SortOrder.Ascending)'
+mad += [lbl('lblMadAttH', f'="참석자 " & CountRows(galMadAtt.AllItems) & " / " & {g}.ExpectedHeadcount & "명 제출"', f'={PAD}', f'={y}', FULL, '=22', size=15,
+            weight='Semibold'),
+        rect('recMadAtt', f'={PAD}', f'={y + 28}', FULL, '=5 * 36 + 16', fill='cSurface', border='=cLine'),
+        gal('galMadAtt', f'={ATT}', '=0', f'={y + 36}', '=mW', '=5 * 36', 36, ATT_ITEMS, scrollbar=True),
+        lbl('lblMadAttNone', '="아직 제출한 참석자가 없습니다"', f'={PAD + 16}', f'={y + 44}', LW, '=20', size=13, color='cInk2',
+            visible='=IsEmpty(galMadAtt.AllItems)')]
+y += 28 + 5 * 36 + 16 + 16
+# 메모
+mad += [lbl('lblMadMemoH', '="사전 정보와 메모"', f'={PAD}', f'={y}', FULL, '=22', size=15, weight='Semibold'),
+        rect('recMadMemo', f'={PAD}', f'={y + 28}', FULL, '=148', fill='cSurface', border='=cLine')]
+mad += [lbl('lblMadCmtK', '="사전 정보"', f'={PAD + 16}', f'={y + 40}', LW, '=18', size=12, color='cInk2'),
+        lbl('lblMadCmtV', f'=If(Coalesce({g}.HostComment, "-") = "-", "없음", {g}.HostComment)', f'={PAD + 16}', f'={y + 60}', LW, '=40', size=13,
+            wrap=True, valign='Top'),
+        lbl('lblMadMemoK', '="관리자 메모"', f'={PAD + 16}', f'={y + 104}', LW, '=18', size=12, color='cInk2'),
+        lbl('lblMadMemoV', f'=If(Coalesce({g}.AdminMemo, "-") = "-", "없음", {g}.AdminMemo)', f'={PAD + 16}', f'={y + 124}', LW, '=40', size=13,
+            wrap=True, valign='Top')]
+y += 28 + 148 + 24
+mad += [lbl('lblMadPcNote', '="정보 수정은 PC 화면에서 합니다"', f'={PAD}', f'={y}', FULL, '=20', size=12, color='cInk3', align='Center')]
+MAD_H = y + 40
+MAD_VIS = '=UpdateContext({locMInit: true});  // 빌드 때 PC 수식이 쓰는 화면 변수(loc)의 처음 값을 여기에 더함\nSet(gMailMode, "")'
+
+# ================================================================ 8. scrMAdmMail 메일 확인 후 처리
+S = 'MAM'
+MODE_T = 'Switch(gMailMode, "승인", "승인 메일", "거절", "거절 메일", "취소", "일정 취소 메일", "완료", "방문 완료", "")'
+PICK = [
+    rect('recMamPick', f'={PAD}', '=2', FULL, '=Parent.TemplateHeight - 6', fill='=If(gMailPick = ThisItem.t, cSel, cSurface)',
+         border='=If(gMailPick = ThisItem.t, cPrimary, cLine)', onselect='=Select(Parent)'),
+    lbl('lblMamPick', '=ThisItem.t', f'={PAD + 12}', '=4', f'=mW - {2 * PAD + 24}', '=Parent.TemplateHeight - 10', size=13, wrap=True,
+        color='cInk', onselect='=Select(Parent)'),
+]
+mam = topbar(S, '', back='=Set(gMailMode, ""); Navigate(scrMAdmDetail, ScreenTransition.UnCover)')
+mam[-1].p['Text'] = '=' + MODE_T   # 위 제목 = 처리 종류
+y = TOP + 14
+mam += [
+    lbl('lblMamCo', '=gSel.Company', f'={PAD}', f'={y}', FULL, '=24', size=17, weight='Semibold'),
+    lbl('lblMamWhen', '=Month(gSel.VisitDate) & "월 " & Day(gSel.VisitDate) & "일  " & gSel.ScheduleText & "  " & gSel.TourName', f'={PAD}', f'={y + 26}',
+        FULL, '=36', size=13, color='cInk2', wrap=True, valign='Top'),
+    lbl('lblMamCap', '=Switch(gMailMode, "승인", "확정 메일에 넣을 안내 (선택)", "거절", "거절 사유 (필수, 신청자 메일에 들어갑니다)", '
+        '"취소", "취소 사유 (필수, 신청자 메일에 들어갑니다)", "완료", "참석자에게 방명록 요청 메일이 한 번 갑니다", "")',
+        f'={PAD}', f'={y + 70}', FULL, '=40', size=13, weight='Semibold', wrap=True, valign='Top',
+        color='=If(gMailMode in ["거절", "취소"] && IsBlank(Trim(txtMailMsgM.Text)), cRed, cInk)'),
+    gal('galMamPick', '=[]  // 빌드 때 PC 예약 화면 자주 쓰는 문구 목록을 옮김', '=0', f'={y + 112}', '=mW', '=3 * 52', 52, PICK,
+        onselect='=Set(gMailPick, ThisItem.t); Reset(txtMailMsgM)', visible='=gMailMode <> "완료"', scrollbar=True),
+    C('txtMailMsgM', 'Classic/TextInput@2.3.2', {
+        'BorderColor': '=cLine', 'BorderThickness': '=1', 'Color': '=cInk', 'Default': '=""  // 빌드 때 PC 예약 화면 txtMailMsg 의 기본값을 옮김',
+        'Fill': '=cSurface', 'FocusedBorderColor': '=cInk', 'Font': "=Font.'Segoe UI'", 'Height': '=132', 'HoverBorderColor': '=cInk3',
+        'Mode': '=TextMode.MultiLine', 'PaddingLeft': '=12', 'PaddingRight': '=12', 'RadiusBottomLeft': '=2', 'RadiusBottomRight': '=2',
+        'RadiusTopLeft': '=2', 'RadiusTopRight': '=2', 'Size': '=14', 'Width': FULL, 'X': f'={PAD}', 'Y': f'={y + 276}',
+        'Visible': '=gMailMode <> "완료"'}),
+    lbl('lblMamTo', '="받는 사람  " & gSel.HostEmail', f'={PAD}', f'={y + 420}', FULL, '=20', size=12, color='cInk2'),
+    lbl('lblMamSubj', '=""  // 빌드 때 PC 예약 화면 메일 제목(lblMailSubject)을 옮김', f'={PAD}', f'={y + 442}', FULL, '=40', size=12, color='cInk2',
+        wrap=True, valign='Top'),
+    btn('btnMamSend', '=Switch(gMailMode, "승인", "승인하고 메일 보내기", "거절", "거절하고 메일 보내기", "취소", "일정 취소하고 메일 보내기", "완료", "방문 완료로 바꾸기", "")',
+        f'={PAD}', f'={y + 492}', FULL, '=52', '=Notify("휴대폰 승인은 빌드 도구로 만든 앱에서 동작합니다", NotificationType.Warning)  // 빌드 때 PC 예약 화면 btnMailSend 수식으로 바뀜',
+        size=16, fill='=If(gMailMode = "승인", cGreen, cPrimary)', hover='=If(gMailMode = "승인", cGreenHover, cPrimaryHover)', pressed='=cInk'),
+    btn('btnMamBack', '="돌아가기"', f'={PAD}', f'={y + 552}', FULL, '=48', '=Set(gMailMode, ""); Navigate(scrMAdmDetail, ScreenTransition.UnCover)',
+        size=15, fill='cSurface', color='cInk', border='=cLine', hover='=cSoft', weight='Normal'),
+]
+for t_ in ('승인하고 메일 보내기', '거절하고 메일 보내기', '일정 취소하고 메일 보내기'):
+    check_text('btnMamSend', f'="{t_}"', 16, FULL, True, pad=8)
+MAM_H = y + 552 + 48 + 24
+MAM_VIS = '=UpdateContext({locMInit: true});  // 빌드 때 PC 수식이 쓰는 화면 변수(loc)의 처음 값을 여기에 더함\nReset(txtMailMsgM)'
+
 # ================================================================ 쓰기
 HEADS = {
     'scrMTour': ('scrMTour — 휴대폰 1단계: 투어 고르기', mt, 'cBg', MT_VIS, None),
@@ -581,12 +802,18 @@ HEADS = {
     'scrMInfo': ('scrMInfo — 휴대폰 3단계: 방문 정보와 신청하기. 신청 수식은 빌드 때 PC 신청 화면에서 옮김', mi, 'cBg', MI_VIS, f'=Max(mH, {MI_H} + 24)'),
     'scrMDone': ('scrMDone — 휴대폰 신청 완료', mn, 'cBg', None, None),
     'scrMMy': ('scrMMy — 휴대폰 내 신청 (진행 중 / 지난 신청)', my, 'cBg', MY_VIS, None),
+    'scrMAdm': ('scrMAdm — 휴대폰 예약 관리: 승인 대기, 확정, 지난 신청 목록 (관리자만, 범위는 PC 와 같은 SiteReqs)', ma, 'cBg', MA_VIS, None),
+    'scrMAdmDetail': ('scrMAdmDetail — 휴대폰 예약 상세: 처리 단추(보이는 조건은 빌드 때 PC 예약 화면에서 옮김), 방문 정보, 담당자, 참석자, 메모', mad, 'cBg', MAD_VIS, f'=Max(mH, {MAD_H})'),
+    'scrMAdmMail': ('scrMAdmMail — 휴대폰 승인, 거절, 일정 취소, 방문 완료: 사유와 메일 확인 후 처리 (처리 수식은 빌드 때 PC 예약 화면 btnMailSend 에서 옮김)', mam, 'cBg', MAM_VIS, f'=Max(mH, {MAM_H})'),
 }
 PA_ONLY = {
     'scrMTour': ['아래 메뉴의 PC 화면 단추 (btnTabPcMT) · 웹은 같은 주소가 폭에 맞춰 바뀜'],
     'scrMDate': [],
     'scrMInfo': [],
     'scrMDone': ['링크 복사 (btnMnCopy) · 웹에는 없음', '메일로 보내기 (btnMnMail) · 웹은 링크 복사', '아래 메뉴 없음, 내 신청 보기 단추'],
+    'scrMAdm': ['아래 메뉴 예약 관리 칸의 대기 건수 표시 · 웹에는 없음', '관리자 메일 예약 링크를 휴대폰에서 열면 그 예약 상세로 · 웹은 같은 페이지'],
+    'scrMAdmDetail': ['담당자에게 전화, 메일 단추 (btnMadTel, btnMadMail) · 웹에는 없음'],
+    'scrMAdmMail': ['처리 전 사유와 메일 확인 화면 (PC 메일 미리보기 창과 같은 일) · 웹에는 없음'],
     'scrMMy': ['참석자 링크 복사 (btnMyCopyM) · 웹에는 없음', '아래 메뉴의 PC 화면 단추 (btnTabPcMY) · 웹은 같은 주소가 폭에 맞춰 바뀜'],
 }
 if problems:

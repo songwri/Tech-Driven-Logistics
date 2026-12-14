@@ -1,0 +1,682 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# scrMAdm — 휴대폰 예약 관리: 승인 대기, 확정, 지난 신청 목록 (관리자만, 범위는 PC 와 같은 SiteReqs)
+# 이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
+# 빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
+# 시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+# 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
+# ── [PA 전용] ──
+#   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
+#   아래 메뉴 예약 관리 칸의 대기 건수 표시 · 웹에는 없음
+#   관리자 메일 예약 링크를 휴대폰에서 열면 그 예약 상세로 · 웹은 같은 페이지
+Screens:
+  scrMAdm:
+    Properties:
+      Fill: =cBg
+      OnVisible: |-
+        =If(IsBlank(gAdminSite), Navigate(scrMTour, ScreenTransition.None));  // 관리자가 아니면 들어올 수 없음
+        Refresh(VisitRequests);
+        If(IsBlank(gMAdmTab), Set(gMAdmTab, "wait"));
+        // 관리자 메일의 예약 링크(?requestNo=)로 휴대폰에서 열면 그 예약 상세로 (PC 예약 화면과 같은 gDeepDone)
+        If(
+            !IsBlank(Param("requestNo")) && !gDeepDone,
+            Set(gDeepDone, true);
+            Set(gSel, LookUp(VisitRequests, Title = Param("requestNo")));
+            If(!IsBlank(gSel), Navigate(scrMAdmDetail, ScreenTransition.None))
+        )
+    Children:
+      - recTopMA:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cHeader
+            X: =0
+            Y: =0
+            Width: =mW
+            Height: =56
+      - recTopRedMA:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cBrand
+            X: =0
+            Y: =54
+            Width: =mW
+            Height: =2
+      - lblTopMA:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="예약 관리"
+            X: =16
+            Y: =14
+            Width: =mW - 96
+            Height: =28
+            Size: =17
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - btnMaRef:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(74, 82, 94, 1)
+            BorderThickness: =1
+            Color: =RGBA(201, 206, 214, 1)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =RGBA(201, 206, 214, 1)
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =RGBA(201, 206, 214, 1)
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Refresh(VisitRequests); Notify("새로 읽었습니다", NotificationType.Success)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =12
+            Text: ="새로고침"
+            X: =mW - 92
+            Y: =12
+            Width: =80
+            Height: =32
+      - btnMaWait:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cInk
+            BorderThickness: =1
+            Color: =If(gMAdmTab = "wait", cWhite, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gMAdmTab = "wait", cInk, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =If(gMAdmTab = "wait", cWhite, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gMAdmTab = "wait", cWhite, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gMAdmTab, "wait")
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =13
+            Text: ="승인 대기 " & CountRows(Filter(SiteReqs, Status = "대기" && VisitDate >= Today()))
+            X: =16 + (mW - 32) / 3 * 0
+            Y: =68
+            Width: =(mW - 32) / 3
+            Height: =40
+      - btnMaOk:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cInk
+            BorderThickness: =1
+            Color: =If(gMAdmTab = "ok", cWhite, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gMAdmTab = "ok", cInk, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =If(gMAdmTab = "ok", cWhite, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gMAdmTab = "ok", cWhite, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gMAdmTab, "ok")
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =13
+            Text: ="확정 " & CountRows(Filter(SiteReqs, Status = "승인" && VisitDate >= Today()))
+            X: =16 + (mW - 32) / 3 * 1
+            Y: =68
+            Width: =(mW - 32) / 3
+            Height: =40
+      - btnMaPast:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cInk
+            BorderThickness: =1
+            Color: =If(gMAdmTab = "past", cWhite, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gMAdmTab = "past", cInk, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =If(gMAdmTab = "past", cWhite, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gMAdmTab = "past", cWhite, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gMAdmTab, "past")
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =13
+            Text: ="지난 신청"
+            X: =16 + (mW - 32) / 3 * 2
+            Y: =68
+            Width: =(mW - 32) / 3
+            Height: =40
+      - lblMaEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =Switch(gMAdmTab, "ok", "다가오는 확정 방문이 없습니다", "past", "지난 신청이 없습니다", "승인을 기다리는 신청이 없습니다")
+            X: =16
+            Y: =140
+            Width: =mW - 32
+            Height: =24
+            Size: =14
+            Color: =cInk2
+            Wrap: =false
+            Align: =Align.Center
+            Visible: =IsEmpty(galMaList.AllItems)
+      - galMaList:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =Color.Transparent
+            Height: =mH - 64 - 116
+            Items: |-
+              =Switch(
+                  gMAdmTab,
+                  "ok", Sort(Filter(SiteReqs, Status = "승인" && VisitDate >= Today()), DateKey & Slot, SortOrder.Ascending),
+                  "past", FirstN(Sort(Filter(SiteReqs, !(Status in ["대기", "승인"]) || !(VisitDate >= Today())), DateKey & Slot, SortOrder.Descending), 100),
+                  Sort(Filter(SiteReqs, Status = "대기" && VisitDate >= Today()), DateKey & Slot, SortOrder.Ascending)
+              )
+            ShowScrollbar: =true
+            TemplateFill: =Color.Transparent
+            TemplatePadding: =0
+            TemplateSize: =126
+            Width: =mW
+            WrapCount: =1
+            X: =0
+            Y: =116
+            OnSelect: =Set(gSel, ThisItem); Navigate(scrMAdmDetail, ScreenTransition.Cover)
+          Children:
+            - recMaCard:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =If(ThisItem.Title = gSel.Title, cPrimary, cLine)
+                  BorderThickness: =1
+                  Fill: =cSurface
+                  X: =16
+                  Y: =6
+                  Width: =mW - 32
+                  Height: =Parent.TemplateHeight - 12
+                  OnSelect: =Select(Parent)
+            - recMaBar:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =Color.Transparent
+                  BorderThickness: =0
+                  Fill: =Coalesce(LookUp(Tours, Id = ThisItem.Tour).Color, cInk3)
+                  X: =16
+                  Y: =6
+                  Width: =4
+                  Height: =Parent.TemplateHeight - 12
+                  OnSelect: =Select(Parent)
+            - lblMaMon:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Month(ThisItem.VisitDate) & "월"
+                  X: =28
+                  Y: =16
+                  Width: =52
+                  Height: =18
+                  Size: =12
+                  Color: =cInk2
+                  Wrap: =false
+                  Align: =Align.Center
+                  OnSelect: =Select(Parent)
+            - lblMaDay:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =FontNum
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Day(ThisItem.VisitDate)
+                  X: =28
+                  Y: =34
+                  Width: =52
+                  Height: =32
+                  Size: =24
+                  Color: =cInk
+                  Wrap: =false
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  OnSelect: =Select(Parent)
+            - lblMaWd:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Mid("일월화수목금토", Weekday(ThisItem.VisitDate, StartOfWeek.Sunday), 1) & "요일"
+                  X: =28
+                  Y: =68
+                  Width: =52
+                  Height: =18
+                  Size: =12
+                  Color: =cInk2
+                  Wrap: =false
+                  Align: =Align.Center
+                  OnSelect: =Select(Parent)
+            - lblMaSt:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.Status
+                  X: =92
+                  Y: =14
+                  Width: =44
+                  Height: =22
+                  Size: =12
+                  Color: =LookUp(StatusStyle, S = ThisItem.Status).Fg
+                  Wrap: =false
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  Fill: =LookUp(StatusStyle, S = ThisItem.Status).Bg
+                  OnSelect: =Select(Parent)
+            - lblMaMine:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: ="내 승인 차례"
+                  X: =142
+                  Y: =14
+                  Width: =92
+                  Height: =22
+                  Size: =12
+                  Color: =cWhite
+                  Wrap: =false
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  Fill: =cPrimary
+                  Visible: =false  // 빌드 때 PC 예약 화면 승인 단추의 보이는 조건을 옮김 (gSel 을 ThisItem 으로)
+                  OnSelect: =Select(Parent)
+            - lblMaCo:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.Company
+                  X: =92
+                  Y: =40
+                  Width: =mW - 120
+                  Height: =22
+                  Size: =15
+                  Color: =cInk
+                  Wrap: =false
+                  FontWeight: =FontWeight.Semibold
+                  OnSelect: =Select(Parent)
+            - lblMaTour:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.TourName
+                  X: =92
+                  Y: =64
+                  Width: =mW - 120
+                  Height: =18
+                  Size: =13
+                  Color: =cInk2
+                  Wrap: =false
+                  OnSelect: =Select(Parent)
+            - lblMaTime:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.ScheduleText & "   " & Coalesce(ThisItem.ExpectedHeadcount, 0) & "명"
+                  X: =92
+                  Y: =84
+                  Width: =mW - 120
+                  Height: =18
+                  Size: =13
+                  Color: =cInk2
+                  Wrap: =false
+                  OnSelect: =Select(Parent)
+      - recTabMA:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cHeader
+            X: =0
+            Y: =mH - 64
+            Width: =mW
+            Height: =64
+      - btnTabBookMA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =cWhite
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Navigate(scrMTour, ScreenTransition.None)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: =""
+            X: =mW * 0 / mTabN
+            Y: =mH - 64
+            Width: =mW / mTabN
+            Height: =64
+      - imgTabBookMA:
+          Control: Image@2.2.3
+          Properties:
+            BorderThickness: =0
+            ImagePosition: =ImagePosition.Fit
+            Image: =IcCalplus0
+            X: =mW * 0 / mTabN + mW / mTabN / 2 - 11
+            Y: =mH - 64 + 10
+            Width: =22
+            Height: =22
+            OnSelect: =Select(btnTabBookMA)
+      - lblTabBookMA:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 신청"
+            X: =mW * 0 / mTabN
+            Y: =mH - 64 + 36
+            Width: =mW / mTabN
+            Height: =18
+            Size: =12
+            Color: =RGBA(154, 161, 170, 1)
+            Wrap: =false
+            Align: =Align.Center
+            OnSelect: =Select(btnTabBookMA)
+      - btnTabMyMA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =cWhite
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Set(gMyPick, ""); Navigate(scrMMy, ScreenTransition.None)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: =""
+            X: =mW * 1 / mTabN
+            Y: =mH - 64
+            Width: =mW / mTabN
+            Height: =64
+      - imgTabMyMA:
+          Control: Image@2.2.3
+          Properties:
+            BorderThickness: =0
+            ImagePosition: =ImagePosition.Fit
+            Image: =IcList0
+            X: =mW * 1 / mTabN + mW / mTabN / 2 - 11
+            Y: =mH - 64 + 10
+            Width: =22
+            Height: =22
+            OnSelect: =Select(btnTabMyMA)
+      - lblTabMyMA:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="내 신청"
+            X: =mW * 1 / mTabN
+            Y: =mH - 64 + 36
+            Width: =mW / mTabN
+            Height: =18
+            Size: =12
+            Color: =RGBA(154, 161, 170, 1)
+            Wrap: =false
+            Align: =Align.Center
+            OnSelect: =Select(btnTabMyMA)
+      - btnTabAdmMA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =cWhite
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Navigate(scrMAdm, ScreenTransition.None)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: =""
+            X: =mW * 2 / mTabN
+            Y: =mH - 64
+            Width: =mW / mTabN
+            Height: =64
+            Visible: =!IsBlank(gAdminSite)
+      - imgTabAdmMA:
+          Control: Image@2.2.3
+          Properties:
+            BorderThickness: =0
+            ImagePosition: =ImagePosition.Fit
+            Image: =IcCalcheck1
+            X: =mW * 2 / mTabN + mW / mTabN / 2 - 11
+            Y: =mH - 64 + 10
+            Width: =22
+            Height: =22
+            OnSelect: =Select(btnTabAdmMA)
+            Visible: =!IsBlank(gAdminSite)
+      - lblTabAdmMA:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="예약 관리"
+            X: =mW * 2 / mTabN
+            Y: =mH - 64 + 36
+            Width: =mW / mTabN
+            Height: =18
+            Size: =12
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Visible: =!IsBlank(gAdminSite)
+            OnSelect: =Select(btnTabAdmMA)
+      - lblTabAdmNMA:
+          Control: Label@2.5.1
+          Properties:
+            Font: =FontNum
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =CountRows(Filter(SiteReqs, Status = "대기" && VisitDate >= Today()))
+            X: =mW * 2 / mTabN + mW / mTabN / 2 + 6
+            Y: =mH - 64 + 6
+            Width: =20
+            Height: =16
+            Size: =9
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: =cBrand
+            Visible: =!IsBlank(gAdminSite) && CountRows(Filter(SiteReqs, Status = "대기" && VisitDate >= Today())) > 0
+            OnSelect: =Select(btnTabAdmMA)
+      - recTabOnAdmMA:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cBrand
+            X: =mW * 2 / mTabN + mW / mTabN / 2 - 16
+            Y: =mH - 64
+            Width: =32
+            Height: =3
+      - btnTabPcMA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =cWhite
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Navigate(scrBook, ScreenTransition.None)  // [PA 전용] 휴대폰에서 PC 화면 열기(통계, 가이드 배정, 데이터 관리 등) · 웹은 같은 주소가 폭에 맞춰 바뀜
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: =""
+            X: =mW * (mTabN - 1) / mTabN
+            Y: =mH - 64
+            Width: =mW / mTabN
+            Height: =64
+      - imgTabPcMA:
+          Control: Image@2.2.3
+          Properties:
+            BorderThickness: =0
+            ImagePosition: =ImagePosition.Fit
+            Image: =IcMonitor0
+            X: =mW * (mTabN - 1) / mTabN + mW / mTabN / 2 - 11
+            Y: =mH - 64 + 10
+            Width: =22
+            Height: =22
+            OnSelect: =Select(btnTabPcMA)
+      - lblTabPcMA:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="PC 화면"
+            X: =mW * (mTabN - 1) / mTabN
+            Y: =mH - 64 + 36
+            Width: =mW / mTabN
+            Height: =18
+            Size: =12
+            Color: =RGBA(154, 161, 170, 1)
+            Wrap: =false
+            Align: =Align.Center
+            OnSelect: =Select(btnTabPcMA)

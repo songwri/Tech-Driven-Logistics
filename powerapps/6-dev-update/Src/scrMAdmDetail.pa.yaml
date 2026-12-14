@@ -1,0 +1,899 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# scrMAdmDetail — 휴대폰 예약 상세: 처리 단추(보이는 조건은 빌드 때 PC 예약 화면에서 옮김), 방문 정보, 담당자, 참석자, 메모
+# 이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
+# 빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
+# 시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+# 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
+# ── [PA 전용] ──
+#   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
+#   담당자에게 전화, 메일 단추 (btnMadTel, btnMadMail) · 웹에는 없음
+Screens:
+  scrMAdmDetail:
+    Properties:
+      Fill: =cBg
+      OnVisible: |-
+        =UpdateContext({locMInit: true});  // 빌드 때 PC 수식이 쓰는 화면 변수(loc)의 처음 값을 여기에 더함
+        Set(gMailMode, "")
+      Height: =Max(mH, 1226)
+    Children:
+      - recTopMAD:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cHeader
+            X: =0
+            Y: =0
+            Width: =mW
+            Height: =56
+      - recTopRedMAD:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cBrand
+            X: =0
+            Y: =54
+            Width: =mW
+            Height: =2
+      - btnBackMAD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cWhite
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =cWhite
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Navigate(scrMAdm, ScreenTransition.UnCover)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =24
+            Text: ="‹"
+            X: =4
+            Y: =6
+            Width: =44
+            Height: =44
+      - lblTopMAD:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="예약 상세"
+            X: =48
+            Y: =14
+            Width: =mW - 128
+            Height: =28
+            Size: =17
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMadSt:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.Status
+            X: =16
+            Y: =70
+            Width: =48
+            Height: =24
+            Size: =12
+            Color: =LookUp(StatusStyle, S = gSel.Status).Fg
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: =LookUp(StatusStyle, S = gSel.Status).Bg
+      - lblMadDd:
+          Control: Label@2.5.1
+          Properties:
+            Font: =FontNum
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: |-
+              =With({d: DateDiff(Today(), gSel.VisitDate, TimeUnit.Days)}, If(d = 0, "오늘", If(d > 0, "D-" & d, "")))
+            X: =72
+            Y: =72
+            Width: =60
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+      - lblMadNo:
+          Control: Label@2.5.1
+          Properties:
+            Font: =FontNum
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.Title
+            X: =mW - 196
+            Y: =74
+            Width: =180
+            Height: =18
+            Size: =11
+            Color: =cInk3
+            Wrap: =false
+            Align: =Align.Right
+      - lblMadDate:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =Month(gSel.VisitDate) & "월 " & Day(gSel.VisitDate) & "일 (" & Mid("일월화수목금토", Weekday(gSel.VisitDate, StartOfWeek.Sunday), 1) & ")"
+            X: =16
+            Y: =102
+            Width: =mW - 32
+            Height: =32
+            Size: =22
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMadTime:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.ScheduleText
+            X: =16
+            Y: =136
+            Width: =mW - 32
+            Height: =22
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+      - recMadTour:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Fill: =cSurface
+            X: =16
+            Y: =166
+            Width: =mW - 32
+            Height: =44
+      - recMadTourBar:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =Coalesce(LookUp(Tours, Id = gSel.Tour).Color, cInk3)
+            X: =16
+            Y: =166
+            Width: =4
+            Height: =44
+      - lblMadTour:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.TourName
+            X: =32
+            Y: =166
+            Width: =mW - 56
+            Height: =44
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - btnMadApprove:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cGreen
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =cGreenHover
+            PressedColor: =cWhite
+            PressedFill: =cGreenHover
+            OnSelect: =Set(gMailPick, ""); Set(gMailMode, "승인"); Navigate(scrMAdmMail, ScreenTransition.Cover)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: ="승인"
+            X: =16
+            Y: =222
+            Width: =(mW - 32 - 8) / 2
+            Height: =48
+            Visible: =false  // 빌드 때 PC 예약 화면 단추의 보이는 조건을 옮김
+      - btnMadComplete:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cInk
+            HoverFill: =cSoft
+            PressedColor: =cInk
+            PressedFill: =cSoft
+            OnSelect: =Set(gMailPick, ""); Set(gMailMode, "완료"); Navigate(scrMAdmMail, ScreenTransition.Cover)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: ="방문 완료"
+            X: =16
+            Y: =222
+            Width: =(mW - 32 - 8) / 2
+            Height: =48
+            Visible: =false  // 빌드 때 PC 예약 화면 단추의 보이는 조건을 옮김
+      - btnMadReject:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cRed
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cRed
+            HoverFill: =cSoft
+            PressedColor: =cRed
+            PressedFill: =cSoft
+            OnSelect: =Set(gMailPick, ""); Set(gMailMode, "거절"); Navigate(scrMAdmMail, ScreenTransition.Cover)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: ="거절"
+            X: =16 + (mW - 32 - 8) / 2 + 8
+            Y: =222
+            Width: =(mW - 32 - 8) / 2
+            Height: =48
+            Visible: =false  // 빌드 때 PC 예약 화면 단추의 보이는 조건을 옮김
+      - btnMadCancel:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cRed
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cRed
+            HoverFill: =cSoft
+            PressedColor: =cRed
+            PressedFill: =cSoft
+            OnSelect: =Set(gMailPick, ""); Set(gMailMode, "취소"); Navigate(scrMAdmMail, ScreenTransition.Cover)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: ="일정 취소"
+            X: =16 + (mW - 32 - 8) / 2 + 8
+            Y: =222
+            Width: =(mW - 32 - 8) / 2
+            Height: =48
+            Visible: =false  // 빌드 때 PC 예약 화면 단추의 보이는 조건을 옮김
+      - lblMadNoAct:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =If(gSel.Status = "대기", "다른 센터의 승인을 기다리는 중입니다", "지금 처리할 일이 없습니다")
+            X: =16
+            Y: =222
+            Width: =mW - 32
+            Height: =48
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            Align: =Align.Center
+            Fill: =cSoft
+            Visible: =!(btnMadApprove.Visible || btnMadComplete.Visible || btnMadReject.Visible || btnMadCancel.Visible)
+      - lblMadInfoH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 업체"
+            X: =16
+            Y: =286
+            Width: =mW - 32
+            Height: =22
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMadInfo:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Fill: =cSurface
+            X: =16
+            Y: =314
+            Width: =mW - 32
+            Height: =236
+      - lblMadCo:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.Company
+            X: =32
+            Y: =326
+            Width: =mW - 64
+            Height: =24
+            Size: =17
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMadTypeK:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 유형"
+            X: =32
+            Y: =358
+            Width: =84
+            Height: =40
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Top
+      - lblMadTypeV:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.Category & If(gSel.Category = "고객 방문", ", " & gSel.ClientType & If(Coalesce(gSel.PartnerName, "-") = "-", "", " (" & gSel.PartnerName & ")"), "")
+            X: =116
+            Y: =358
+            Width: =mW - 148
+            Height: =40
+            Size: =13
+            Color: =cInk
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - lblMadIndK:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="업종"
+            X: =32
+            Y: =404
+            Width: =84
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+      - lblMadIndV:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =If(Coalesce(gSel.Industry, "-") = "-", "없음", gSel.Industry)
+            X: =116
+            Y: =404
+            Width: =mW - 148
+            Height: =20
+            Size: =14
+            Color: =cInk
+            Wrap: =false
+      - lblMadPurK:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 목적"
+            X: =32
+            Y: =430
+            Width: =84
+            Height: =40
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Top
+      - lblMadPurV:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.Purpose
+            X: =116
+            Y: =430
+            Width: =mW - 148
+            Height: =40
+            Size: =13
+            Color: =cInk
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - lblMadLangK:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="투어 언어"
+            X: =32
+            Y: =476
+            Width: =84
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+      - lblMadLangV:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.Language & If(gSel.Interpreter = "Y", ", 고객사 통역 " & gSel.InterpreterLanguage, "")
+            X: =116
+            Y: =476
+            Width: =mW - 148
+            Height: =20
+            Size: =13
+            Color: =cInk
+            Wrap: =false
+      - lblMadHeadK:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="인원"
+            X: =32
+            Y: =502
+            Width: =84
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+      - lblMadHeadV:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="예상 " & gSel.ExpectedHeadcount & "명" & If(IsBlank(gSel.ActualHeadcount), "", ", 실제 " & gSel.ActualHeadcount & "명")
+            X: =116
+            Y: =502
+            Width: =mW - 148
+            Height: =20
+            Size: =14
+            Color: =cInk
+            Wrap: =false
+      - lblMadHostH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="신청 담당자"
+            X: =16
+            Y: =566
+            Width: =mW - 32
+            Height: =22
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMadHost:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Fill: =cSurface
+            X: =16
+            Y: =594
+            Width: =mW - 32
+            Height: =136
+      - lblMadHost:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gSel.HostName & "  " & gSel.HostTitle
+            X: =32
+            Y: =606
+            Width: =mW - 64
+            Height: =22
+            Size: =16
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMadHostOrg:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =Trim(gSel.HostDivision & "  " & gSel.HostOrg)
+            X: =32
+            Y: =630
+            Width: =mW - 64
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+      - btnMadTel:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cInk
+            HoverFill: =cSoft
+            PressedColor: =cInk
+            PressedFill: =cSoft
+            OnSelect: =Launch("tel:" & Substitute(gSel.HostPhone, "-", ""))  // [PA 전용] 휴대폰에서 바로 전화 · 웹에는 없음
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="전화"
+            X: =32
+            Y: =666
+            Width: =(mW - 64 - 8) / 2
+            Height: =48
+      - btnMadMail:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cInk
+            HoverFill: =cSoft
+            PressedColor: =cInk
+            PressedFill: =cSoft
+            OnSelect: =Launch("mailto:" & gSel.HostEmail)  // [PA 전용] 휴대폰 메일 앱으로 · 웹에는 없음
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="메일"
+            X: =32 + (mW - 64 - 8) / 2 + 8
+            Y: =666
+            Width: =(mW - 64 - 8) / 2
+            Height: =48
+      - lblMadAttH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="참석자 " & CountRows(galMadAtt.AllItems) & " / " & gSel.ExpectedHeadcount & "명 제출"
+            X: =16
+            Y: =746
+            Width: =mW - 32
+            Height: =22
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMadAtt:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Fill: =cSurface
+            X: =16
+            Y: =774
+            Width: =mW - 32
+            Height: =5 * 36 + 16
+      - galMadAtt:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =Color.Transparent
+            Height: =5 * 36
+            Items: =Sort(Filter(VisitAttendees, RequestNo = gSel.Title, Status <> "미매칭"), ID, SortOrder.Ascending)
+            ShowScrollbar: =true
+            TemplateFill: =Color.Transparent
+            TemplatePadding: =0
+            TemplateSize: =36
+            Width: =mW
+            WrapCount: =1
+            X: =0
+            Y: =782
+          Children:
+            - lblMadAttName:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.Title
+                  X: =32
+                  Y: =6
+                  Width: =120
+                  Height: =20
+                  Size: =14
+                  Color: =cInk
+                  Wrap: =false
+                  FontWeight: =FontWeight.Semibold
+            - lblMadAttSub:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Trim(Coalesce(ThisItem.JobTitle, "") & "  " & Coalesce(ThisItem.Org, ""))
+                  X: =156
+                  Y: =8
+                  Width: =mW - 188
+                  Height: =18
+                  Size: =12
+                  Color: =cInk2
+                  Wrap: =false
+            - recMadAttLine:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =Color.Transparent
+                  BorderThickness: =0
+                  Fill: =cSoft
+                  X: =32
+                  Y: =33
+                  Width: =mW - 64
+                  Height: =1
+      - lblMadAttNone:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="아직 제출한 참석자가 없습니다"
+            X: =32
+            Y: =790
+            Width: =mW - 64
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            Visible: =IsEmpty(galMadAtt.AllItems)
+      - lblMadMemoH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="사전 정보와 메모"
+            X: =16
+            Y: =986
+            Width: =mW - 32
+            Height: =22
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMadMemo:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Fill: =cSurface
+            X: =16
+            Y: =1014
+            Width: =mW - 32
+            Height: =148
+      - lblMadCmtK:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="사전 정보"
+            X: =32
+            Y: =1026
+            Width: =mW - 64
+            Height: =18
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+      - lblMadCmtV:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =If(Coalesce(gSel.HostComment, "-") = "-", "없음", gSel.HostComment)
+            X: =32
+            Y: =1046
+            Width: =mW - 64
+            Height: =40
+            Size: =13
+            Color: =cInk
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - lblMadMemoK:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="관리자 메모"
+            X: =32
+            Y: =1090
+            Width: =mW - 64
+            Height: =18
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+      - lblMadMemoV:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =If(Coalesce(gSel.AdminMemo, "-") = "-", "없음", gSel.AdminMemo)
+            X: =32
+            Y: =1110
+            Width: =mW - 64
+            Height: =40
+            Size: =13
+            Color: =cInk
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - lblMadPcNote:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="정보 수정은 PC 화면에서 합니다"
+            X: =16
+            Y: =1186
+            Width: =mW - 32
+            Height: =20
+            Size: =12
+            Color: =cInk3
+            Wrap: =false
+            Align: =Align.Center
