@@ -215,6 +215,13 @@ if True:
                    (' - 480) / 2', ' - (App.Width - 32)) / 2'), ('Width: =480\n', 'Width: =App.Width - 32\n')):
         assert _a in _it, f'시작 화면: {_a} 없음'
         _it = _it.replace(_a, _b)
+    # 휴대폰은 로고 그림(480 x 200)이 폭에 맞춰 줄어(비율 s) 준비 막대가 위로 올라감 → 제목, 센터 이름도 같이 올려 PC 와 같은 간격
+    #   막대 높이 = 그림 칸 위 + (200 - 200 s) / 2 + 132 s, 제목은 그 아래 80 s (PC 는 s = 1 이라 + 172 그대로)
+    _s = 'Min(1, (App.Width - 32) / 480)'
+    for _a, _b in (('Y: =(App.Height - 200) / 2 + 172\n', f'Y: =(App.Height - 200) / 2 + 60 + 112 * {_s}\n'),
+                   ('Y: =(App.Height - 200) / 2 + 208\n', f'Y: =(App.Height - 200) / 2 + 96 + 112 * {_s}\n')):
+        assert _it.count(_a) == 1, f'시작 화면: {_a.strip()} 없음'
+        _it = _it.replace(_a, _b)
     mfiles[yname('scrIntro')] = _it.encode('utf-8')
 
     # ---- 6) PC 화면 빼기 (Src 화면 YAML 과 Controls/*.json) ----
