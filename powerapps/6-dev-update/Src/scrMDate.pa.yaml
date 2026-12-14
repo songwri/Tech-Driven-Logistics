@@ -1,0 +1,599 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# scrMDate — 휴대폰 2단계: 날짜와 시간 (PC 와 같은 CalDays, SlotRows)
+# 이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
+# 빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
+# 시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+# 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
+# ── [PA 전용] ──
+#   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
+Screens:
+  scrMDate:
+    Properties:
+      Fill: =cBg
+      OnVisible: =ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))  // 들어올 때마다 마감 정보를 새로 읽음
+      Height: =Max(mH, 866)
+    Children:
+      - recTopMD:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cHeader
+            X: =0
+            Y: =0
+            Width: =mW
+            Height: =56
+      - recTopRedMD:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cBrand
+            X: =0
+            Y: =54
+            Width: =mW
+            Height: =2
+      - btnBackMD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cWhite
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =cWhite
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Navigate(scrMTour, ScreenTransition.UnCover)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =24
+            Text: ="‹"
+            X: =4
+            Y: =6
+            Width: =44
+            Height: =44
+      - lblTopMD:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="날짜와 시간"
+            X: =48
+            Y: =14
+            Width: =mW - 128
+            Height: =28
+            Size: =17
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblStepMD:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="2 / 3"
+            X: =mW - 72
+            Y: =18
+            Width: =56
+            Height: =20
+            Size: =13
+            Color: =RGBA(154, 161, 170, 1)
+            Wrap: =false
+            Align: =Align.Right
+      - recMdTour:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Fill: =cSurface
+            X: =16
+            Y: =68
+            Width: =mW - 32
+            Height: =52
+      - recMdTourBar:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =gTour.Color
+            X: =16
+            Y: =68
+            Width: =4
+            Height: =52
+      - lblMdTour:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gTour.Name
+            X: =32
+            Y: =74
+            Width: =mW - 120
+            Height: =22
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMdTourH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gTour.Hours
+            X: =32
+            Y: =96
+            Width: =mW - 120
+            Height: =18
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+      - btnMdTourChg:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cInk
+            HoverFill: =cSoft
+            PressedColor: =cInk
+            PressedFill: =cSoft
+            OnSelect: =Navigate(scrMTour, ScreenTransition.UnCover)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =13
+            Text: ="바꾸기"
+            X: =mW - 88
+            Y: =78
+            Width: =64
+            Height: =32
+      - btnMdPrev:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cInk
+            HoverFill: =cSoft
+            PressedColor: =cInk
+            PressedFill: =cSoft
+            OnSelect: =Set(gMonth, DateAdd(gMonth, -1, TimeUnit.Months)); Set(gDate, Blank()); Set(gDateKey, ""); Set(gSlot, NoSlot); ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =20
+            Text: ="‹"
+            X: =16
+            Y: =132
+            Width: =44
+            Height: =40
+            DisplayMode: =If(gMonth > Date(Year(EarliestBase), Month(EarliestBase), 1), DisplayMode.Edit, DisplayMode.Disabled)
+      - lblMdMonth:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =Year(gMonth) & "년 " & Month(gMonth) & "월"
+            X: =68
+            Y: =132
+            Width: =mW - 136
+            Height: =40
+            Size: =17
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+      - btnMdNext:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cInk
+            HoverFill: =cSoft
+            PressedColor: =cInk
+            PressedFill: =cSoft
+            OnSelect: =Set(gMonth, DateAdd(gMonth, 1, TimeUnit.Months)); Set(gDate, Blank()); Set(gDateKey, ""); Set(gSlot, NoSlot); ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =20
+            Text: ="›"
+            X: =mW - 60
+            Y: =132
+            Width: =44
+            Height: =40
+      - lblMdWd0:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="일"
+            X: =16 + (mW - 32) / 7 * 0
+            Y: =184
+            Width: =(mW - 32) / 7
+            Height: =20
+            Size: =12
+            Color: =cInk3
+            Wrap: =false
+            Align: =Align.Center
+      - lblMdWd1:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="월"
+            X: =16 + (mW - 32) / 7 * 1
+            Y: =184
+            Width: =(mW - 32) / 7
+            Height: =20
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+            Align: =Align.Center
+      - lblMdWd2:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="화"
+            X: =16 + (mW - 32) / 7 * 2
+            Y: =184
+            Width: =(mW - 32) / 7
+            Height: =20
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+            Align: =Align.Center
+      - lblMdWd3:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="수"
+            X: =16 + (mW - 32) / 7 * 3
+            Y: =184
+            Width: =(mW - 32) / 7
+            Height: =20
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+            Align: =Align.Center
+      - lblMdWd4:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="목"
+            X: =16 + (mW - 32) / 7 * 4
+            Y: =184
+            Width: =(mW - 32) / 7
+            Height: =20
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+            Align: =Align.Center
+      - lblMdWd5:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="금"
+            X: =16 + (mW - 32) / 7 * 5
+            Y: =184
+            Width: =(mW - 32) / 7
+            Height: =20
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+            Align: =Align.Center
+      - lblMdWd6:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="토"
+            X: =16 + (mW - 32) / 7 * 6
+            Y: =184
+            Width: =(mW - 32) / 7
+            Height: =20
+            Size: =12
+            Color: =cInk3
+            Wrap: =false
+            Align: =Align.Center
+      - galMdCal:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =Color.Transparent
+            Height: =276
+            Items: =CalDays
+            ShowScrollbar: =false
+            TemplateFill: =Color.Transparent
+            TemplatePadding: =0
+            TemplateSize: =46
+            Width: =mW - 32
+            WrapCount: =7
+            X: =16
+            Y: =212
+            OnSelect: =If(ThisItem.Open && !ThisItem.Full, Set(gDate, ThisItem.D); Set(gDateKey, ThisItem.Key); Set(gSlot, NoSlot))
+          Children:
+            - recMdCell:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =If(ThisItem.Key = gDateKey, cPrimary, If(ThisItem.Open && !ThisItem.Full, RGBA(167, 43, 43, 0.45), Color.Transparent))
+                  BorderThickness: =1
+                  Fill: =If(ThisItem.Key = gDateKey, cPrimary, If(ThisItem.Open && !ThisItem.Full, cSel, Color.Transparent))
+                  X: =2
+                  Y: =2
+                  Width: =Parent.TemplateWidth - 4
+                  Height: =42
+                  OnSelect: =Select(Parent)
+            - lblMdDay:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Day(ThisItem.D)
+                  X: =2
+                  Y: =6
+                  Width: =Parent.TemplateWidth - 4
+                  Height: =20
+                  Size: =15
+                  Color: =If(ThisItem.Key = gDateKey, cWhite, If(ThisItem.Open && !ThisItem.Full, cInk, If(ThisItem.InMonth, cInk3, cBarDim)))
+                  Wrap: =false
+                  Align: =Align.Center
+                  OnSelect: =Select(Parent)
+            - lblMdSub:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =If(ThisItem.Key = gDateKey, "선택", If(ThisItem.Full, "마감", If(ThisItem.Open, "가능", "")))
+                  X: =2
+                  Y: =26
+                  Width: =Parent.TemplateWidth - 4
+                  Height: =14
+                  Size: =10
+                  Color: =If(ThisItem.Key = gDateKey, cWhite, If(ThisItem.Full, cRed, cGreen))
+                  Wrap: =false
+                  Align: =Align.Center
+                  OnSelect: =Select(Parent)
+      - lblMdAvail:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: |-
+              =With({n: CountRows(Filter(CalDays, InMonth && Open && !Full))}, If(n > 0, Month(gMonth) & "월 예약 가능 " & n & "일", "이 달은 예약 가능한 날이 없습니다. 다음 달을 확인해 주세요"))
+            X: =16
+            Y: =494
+            Width: =mW - 32
+            Height: =32
+            Size: =12
+            Color: =If(CountRows(Filter(CalDays, InMonth && Open && !Full)) > 0, cBrand, cInk2)
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - lblMdSlotH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =If(IsBlank(gDate), "날짜를 먼저 고르세요", Month(gDate) & "월 " & Day(gDate) & "일 시간 선택")
+            X: =16
+            Y: =532
+            Width: =mW - 32
+            Height: =24
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - galMdSlot:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =Color.Transparent
+            Height: =3 * 72
+            Items: =SlotRows
+            ShowScrollbar: =false
+            TemplateFill: =Color.Transparent
+            TemplatePadding: =0
+            TemplateSize: =72
+            Width: =mW
+            WrapCount: =1
+            X: =0
+            Y: =562
+            OnSelect: =If(!ThisItem.Busy, Set(gSlot, ThisItem))
+          Children:
+            - recMdSlot:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =If(ThisItem.Slot = gSlot.Slot, cPrimary, cLine)
+                  BorderThickness: =1
+                  Fill: =If(ThisItem.Slot = gSlot.Slot, cSel, If(ThisItem.Busy, cSoft, cSurface))
+                  X: =16
+                  Y: =4
+                  Width: =mW - 32
+                  Height: =Parent.TemplateHeight - 8
+                  OnSelect: =Select(Parent)
+            - lblMdSlotShow:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.Show
+                  X: =30
+                  Y: =12
+                  Width: =mW - 110
+                  Height: =22
+                  Size: =15
+                  Color: =If(ThisItem.Busy, cInk3, cInk)
+                  Wrap: =false
+                  FontWeight: =FontWeight.Semibold
+                  OnSelect: =Select(Parent)
+            - lblMdSlotDetail:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =If(ThisItem.Busy, ThisItem.Why, ThisItem.Detail)
+                  X: =30
+                  Y: =36
+                  Width: =mW - 110
+                  Height: =18
+                  Size: =12
+                  Color: =cInk2
+                  Wrap: =false
+                  OnSelect: =Select(Parent)
+            - lblMdSlotTag:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =If(ThisItem.Busy, "마감", If(ThisItem.Slot = gSlot.Slot, "선택됨", ""))
+                  X: =mW - 88
+                  Y: =22
+                  Width: =60
+                  Height: =20
+                  Size: =12
+                  Color: =If(ThisItem.Busy, cRed, cGreen)
+                  Wrap: =false
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Right
+                  OnSelect: =Select(Parent)
+      - btnMdGo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =cPrimaryHover
+            PressedColor: =cWhite
+            PressedFill: =cInk
+            OnSelect: =Navigate(scrMInfo, ScreenTransition.Cover)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =16
+            Text: ="다음"
+            X: =16
+            Y: =790
+            Width: =mW - 32
+            Height: =52
+            DisplayMode: =If(!IsBlank(gDate) && !IsBlank(gSlot.Slot) && !LookUp(SlotRows, Slot = gSlot.Slot).Busy, DisplayMode.Edit, DisplayMode.Disabled)

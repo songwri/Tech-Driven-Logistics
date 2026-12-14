@@ -468,6 +468,8 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_n
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_fontscale.py'), encoding='utf-8').read(), 'v3_fontscale.py', 'exec'))
 # 위 머리말 메뉴 → 왼쪽 메뉴 (12/10): v3_sidebar.py — 맨 마지막
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_sidebar.py'), encoding='utf-8').read(), 'v3_sidebar.py', 'exec'))
+# 휴대폰 세로 화면 5개 (12/14): v3_mobile.py — 왼쪽 메뉴 뒤, 맨 마지막
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_mobile.py'), encoding='utf-8').read(), 'v3_mobile.py', 'exec'))
 
 # ============================================================ 앱 파일 · 버전 · 묶기
 # 고친 화면 YAML 이 읽히는지 먼저 확인 (깨진 파일이 zip 에 들어가지 않게)

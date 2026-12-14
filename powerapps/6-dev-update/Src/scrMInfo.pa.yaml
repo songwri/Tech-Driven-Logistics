@@ -1,0 +1,1558 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# scrMInfo — 휴대폰 3단계: 방문 정보와 신청하기. 신청 수식은 빌드 때 PC 신청 화면에서 옮김
+# 이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
+# 빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
+# 시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+# 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
+# ── [PA 전용] ──
+#   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
+Screens:
+  scrMInfo:
+    Properties:
+      Fill: =cBg
+      OnVisible: |-
+        =If(
+            gMReset,
+            Reset(txtHostNameM); Reset(txtHostTitleM); Reset(txtHostDivisionM); Reset(txtHostOrgM); Reset(txtHostPhoneM); Reset(txtHostEmailM);
+            Reset(txtCompanyM); Reset(txtPartnerM); Reset(txtHeadcountM); Reset(txtPurOtherM); Reset(txtLangEtcM); Reset(chkInterpM);
+            Reset(txtInterpLangM); Reset(txtAttMailM); Reset(txtCommentM);
+            Set(gMReset, false)
+        );
+        Set(gSaveErr, false)
+      Height: =Max(mH, 1636 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0) + 24)
+    Children:
+      - recTopMI:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cHeader
+            X: =0
+            Y: =0
+            Width: =mW
+            Height: =56
+      - recTopRedMI:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cBrand
+            X: =0
+            Y: =54
+            Width: =mW
+            Height: =2
+      - btnBackMI:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =Color.Transparent
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cWhite
+            HoverFill: =RGBA(42, 47, 56, 1)
+            PressedColor: =cWhite
+            PressedFill: =RGBA(42, 47, 56, 1)
+            OnSelect: =Navigate(scrMDate, ScreenTransition.UnCover)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =24
+            Text: ="‹"
+            X: =4
+            Y: =6
+            Width: =44
+            Height: =44
+      - lblTopMI:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 정보"
+            X: =48
+            Y: =14
+            Width: =mW - 128
+            Height: =28
+            Size: =17
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblStepMI:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="3 / 3"
+            X: =mW - 72
+            Y: =18
+            Width: =56
+            Height: =20
+            Size: =13
+            Color: =RGBA(154, 161, 170, 1)
+            Wrap: =false
+            Align: =Align.Right
+      - lblMiHostH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="담당자"
+            X: =16
+            Y: =72
+            Width: =mW - 32
+            Height: =24
+            Size: =16
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMiHostL:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cLine
+            X: =16
+            Y: =72 + 28
+            Width: =mW - 32
+            Height: =1
+      - lblMiNameReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =112
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiName:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="성함"
+            X: =28
+            Y: =112
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - txtHostNameM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "성함" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =gMeName
+            Fill: =If(gTried && "성함" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =112 + 24
+      - lblMiTitleReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =194
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiTitle:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="직책"
+            X: =28
+            Y: =194
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - txtHostTitleM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "직책" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =gMe.jobTitle
+            Fill: =If(gTried && "직책" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =194 + 24
+      - lblMiDivReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =276
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiDiv:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="담당(실)"
+            X: =28
+            Y: =276
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - txtHostDivisionM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "담당(실)" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =If(gTried && "담당(실)" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =276 + 24
+            HintText: ="CL운영담당 등"
+            MaxLength: =40
+      - lblMiOrgReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =358
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiOrg:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="조직명"
+            X: =28
+            Y: =358
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - txtHostOrgM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "조직명" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =gMe.department
+            Fill: =If(gTried && "조직명" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =358 + 24
+      - lblMiPhoneReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =440
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiPhone:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="연락처"
+            X: =28
+            Y: =440
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - txtHostPhoneM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "연락처" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =Coalesce(gMe.mobilePhone, "")
+            Fill: =If(gTried && "연락처" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =440 + 24
+      - lblMiMailReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =522
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiMail:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="이메일"
+            X: =28
+            Y: =522
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - txtHostEmailM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "이메일" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =gMe.mail
+            Fill: =If(gTried && "이메일" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =522 + 24
+      - lblMiOrg2H:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 업체"
+            X: =16
+            Y: =604
+            Width: =mW - 32
+            Height: =24
+            Size: =16
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMiOrg2L:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cLine
+            X: =16
+            Y: =604 + 28
+            Width: =mW - 32
+            Height: =1
+      - lblMiCatReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =652
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiCat:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 유형"
+            X: =28
+            Y: =652
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - btnMiCat0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gCategory = "external", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gCategory = "external", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gCategory = "external", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gCategory = "external", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gCategory = "external", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gCategory, "external")
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="고객 방문"
+            X: =16 + (mW - 32 + 8) / 2 * 0
+            Y: =652 + 24
+            Width: =(mW - 32 + 8) / 2 - 8
+            Height: =44
+      - btnMiCat1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gCategory = "internal", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gCategory = "internal", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gCategory = "internal", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gCategory = "internal", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gCategory = "internal", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gCategory, "internal")
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="내부 방문"
+            X: =16 + (mW - 32 + 8) / 2 * 1
+            Y: =652 + 24
+            Width: =(mW - 32 + 8) / 2 - 8
+            Height: =44
+      - lblMiClientReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =734
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external"
+      - lblMiClient:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="고객 유형"
+            X: =28
+            Y: =734
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =If(gTried && "고객 유형" in lblBookMissingM.Text, cPrimary, cInk2)
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external"
+      - btnMiClient0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gClientType = "기존 고객사", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gClientType = "기존 고객사", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gClientType = "기존 고객사", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gClientType = "기존 고객사", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gClientType = "기존 고객사", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gClientType, "기존 고객사"); Reset(txtPartnerM)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="기존"
+            X: =16 + (mW - 32 + 8) / 3 * 0
+            Y: =734 + 24
+            Width: =(mW - 32 + 8) / 3 - 8
+            Height: =44
+            Visible: =gCategory = "external"
+      - btnMiClient1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gClientType = "신규 고객사", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gClientType = "신규 고객사", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gClientType = "신규 고객사", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gClientType = "신규 고객사", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gClientType = "신규 고객사", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gClientType, "신규 고객사"); Reset(txtPartnerM)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="신규"
+            X: =16 + (mW - 32 + 8) / 3 * 1
+            Y: =734 + 24
+            Width: =(mW - 32 + 8) / 3 - 8
+            Height: =44
+            Visible: =gCategory = "external"
+      - btnMiClient2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gClientType = "파트너사 소개 고객", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gClientType = "파트너사 소개 고객", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gClientType = "파트너사 소개 고객", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gClientType = "파트너사 소개 고객", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gClientType = "파트너사 소개 고객", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gClientType, "파트너사 소개 고객"); Reset(txtPartnerM)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="파트너 소개"
+            X: =16 + (mW - 32 + 8) / 3 * 2
+            Y: =734 + 24
+            Width: =(mW - 32 + 8) / 3 - 8
+            Height: =44
+            Visible: =gCategory = "external"
+      - lblMiCoReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =734 + If(gCategory = "external", 82, 0)
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external"
+      - lblMiCo:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="업체명"
+            X: =28
+            Y: =734 + If(gCategory = "external", 82, 0)
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external"
+      - txtCompanyM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "업체명" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =If(gTried && "업체명" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =734 + If(gCategory = "external", 82, 0) + 24
+            Visible: =gCategory = "external"
+      - lblMiPartnerReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =734 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0)
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external" && gClientType = "파트너사 소개 고객"
+      - lblMiPartner:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="파트너사명"
+            X: =28
+            Y: =734 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0)
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external" && gClientType = "파트너사 소개 고객"
+      - txtPartnerM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "파트너사명" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =If(gTried && "파트너사명" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =734 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + 24
+            HintText: ="소개한 파트너사 이름"
+            MaxLength: =40
+            Visible: =gCategory = "external" && gClientType = "파트너사 소개 고객"
+      - lblMiHeadReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =734 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0)
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiHead:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="예상 인원"
+            X: =28
+            Y: =734 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0)
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - txtHeadcountM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "예상 인원" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =If(gTried && "예상 인원" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =734 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + 24
+            HintText: ="1 ~ 50"
+            Format: =TextFormat.Number
+      - lblMiIndReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =816 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0)
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external"
+      - lblMiInd:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="업종"
+            X: =28
+            Y: =816 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0)
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =If(gTried && "업종" in lblBookMissingM.Text, cPrimary, cInk2)
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gCategory = "external"
+      - galMiInd:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =Color.Transparent
+            Height: =4 * 46
+            Items: =[]  // 빌드 때 PC 신청 화면의 목록을 옮김
+            ShowScrollbar: =true
+            TemplateFill: =Color.Transparent
+            TemplatePadding: =0
+            TemplateSize: =46
+            Width: =mW - 32 + 6
+            WrapCount: =3
+            X: =16
+            Y: =816 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + 24
+            OnSelect: =Set(gIndustry, ThisItem.Value)
+            Visible: =gCategory = "external"
+          Children:
+            - recMiInd:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =If(gIndustry = ThisItem.Value, cPrimary, cLine)
+                  BorderThickness: =1
+                  Fill: =If(gIndustry = ThisItem.Value, cSel, cSurface)
+                  X: =2
+                  Y: =2
+                  Width: =Parent.TemplateWidth - 8
+                  Height: =40
+                  OnSelect: =Select(Parent)
+            - lblMiIndV:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.Value
+                  X: =6
+                  Y: =2
+                  Width: =Parent.TemplateWidth - 16
+                  Height: =40
+                  Size: =13
+                  Color: =If(gIndustry = ThisItem.Value, cPrimary, cInk)
+                  Wrap: =true
+                  Align: =Align.Center
+                  OnSelect: =Select(Parent)
+      - lblMiPurReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =816 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0)
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiPur:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="방문 목적"
+            X: =28
+            Y: =816 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0)
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =If(gTried && "방문 목적" in lblBookMissingM.Text, cPrimary, cInk2)
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - galMiPur:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =Color.Transparent
+            Height: =3 * 46
+            Items: =[]  // 빌드 때 PC 신청 화면의 목록을 옮김
+            ShowScrollbar: =true
+            TemplateFill: =Color.Transparent
+            TemplatePadding: =0
+            TemplateSize: =46
+            Width: =mW - 32 + 6
+            WrapCount: =2
+            X: =16
+            Y: =816 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + 24
+            OnSelect: =Set(gPurpose, ThisItem.Value)
+          Children:
+            - recMiPur:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =If(gPurpose = ThisItem.Value, cPrimary, cLine)
+                  BorderThickness: =1
+                  Fill: =If(gPurpose = ThisItem.Value, cSel, cSurface)
+                  X: =2
+                  Y: =2
+                  Width: =Parent.TemplateWidth - 8
+                  Height: =40
+                  OnSelect: =Select(Parent)
+            - lblMiPurV:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.Value
+                  X: =6
+                  Y: =2
+                  Width: =Parent.TemplateWidth - 16
+                  Height: =40
+                  Size: =13
+                  Color: =If(gPurpose = ThisItem.Value, cPrimary, cInk)
+                  Wrap: =true
+                  Align: =Align.Center
+                  OnSelect: =Select(Parent)
+      - txtPurOtherM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "방문 목적" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =If(gTried && "방문 목적" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =990 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0)
+            HintText: ="방문 목적 직접 입력"
+            Visible: =gPurpose = "기타"
+      - lblMiLangH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="투어 언어"
+            X: =16
+            Y: =990 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0)
+            Width: =mW - 32
+            Height: =24
+            Size: =16
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMiLangL:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cLine
+            X: =16
+            Y: =990 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + 28
+            Width: =mW - 32
+            Height: =1
+      - lblMiLangReq:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="*"
+            X: =16
+            Y: =1030 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0)
+            Width: =10
+            Height: =20
+            Size: =13
+            Color: =cRed
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMiLang:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="가이드 안내 언어"
+            X: =28
+            Y: =1030 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0)
+            Width: =mW - 44
+            Height: =20
+            Size: =13
+            Color: =If(gTried && "투어 언어" in lblBookMissingM.Text, cPrimary, cInk2)
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - btnMiLang0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gLang = "ko", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gLang = "ko", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gLang = "ko", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gLang = "ko", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gLang = "ko", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gLang, "ko")
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="한국어"
+            X: =16 + (mW - 32 + 8) / 4 * 0
+            Y: =1030 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + 24
+            Width: =(mW - 32 + 8) / 4 - 8
+            Height: =44
+      - btnMiLang1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gLang = "en", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gLang = "en", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gLang = "en", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gLang = "en", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gLang = "en", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gLang, "en")
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="영어"
+            X: =16 + (mW - 32 + 8) / 4 * 1
+            Y: =1030 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + 24
+            Width: =(mW - 32 + 8) / 4 - 8
+            Height: =44
+      - btnMiLang2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gLang = "zh", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gLang = "zh", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gLang = "zh", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gLang = "zh", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gLang = "zh", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gLang, "zh")
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="중국어"
+            X: =16 + (mW - 32 + 8) / 4 * 2
+            Y: =1030 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + 24
+            Width: =(mW - 32 + 8) / 4 - 8
+            Height: =44
+      - btnMiLang3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(gLang = "etc", cPrimary, cLine)
+            BorderThickness: =1
+            Color: =If(gLang = "etc", cPrimary, cInk)
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =If(gLang = "etc", cSel, cSurface)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =If(gLang = "etc", cPrimary, cInk)
+            HoverFill: =cSoft
+            PressedColor: =If(gLang = "etc", cPrimary, cInk)
+            PressedFill: =cSoft
+            OnSelect: =Set(gLang, "etc")
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="기타"
+            X: =16 + (mW - 32 + 8) / 4 * 3
+            Y: =1030 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + 24
+            Width: =(mW - 32 + 8) / 4 - 8
+            Height: =44
+      - txtLangEtcM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "투어 언어" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =If(gTried && "투어 언어" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =1112 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0)
+            HintText: ="언어 이름 (일본어 등)"
+            Visible: =gLang = "etc"
+      - chkInterpM:
+          Control: Classic/CheckBox@2.1.0
+          Properties:
+            CheckboxBackgroundFill: =If(Self.Value, cPrimary, cWhite)
+            CheckboxBorderColor: =cInk3
+            CheckmarkFill: =cWhite
+            Color: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverColor: =cInk
+            PressedColor: =cInk
+            Size: =14
+            Text: ="고객사가 통역을 준비해 옵니다"
+            Width: =mW - 32
+            X: =16
+            Y: =1112 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0)
+      - txtInterpLangM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =If(gTried && "통역 언어" in lblBookMissingM.Text, cPrimary, cLine)
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =If(gTried && "통역 언어" in lblBookMissingM.Text, cRedBg, cSurface)
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =1172 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0)
+            HintText: ="통역 언어"
+            Visible: =chkInterpM.Value
+      - lblMiEtcH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="참석자와 사전 정보"
+            X: =16
+            Y: =1172 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0)
+            Width: =mW - 32
+            Height: =24
+            Size: =16
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMiEtcL:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cLine
+            X: =16
+            Y: =1172 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0) + 28
+            Width: =mW - 32
+            Height: =1
+      - lblMiAtt:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="참석자 이메일"
+            X: =16
+            Y: =1212 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0)
+            Width: =mW - 32
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+      - txtAttMailM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =cSurface
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =1212 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0) + 24
+            HintText: ="여러 명은 ; 로 구분"
+      - lblMiAttHint:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="적으면 참석자에게 정보 입력 링크가 바로 갑니다"
+            X: =16
+            Y: =1294 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0)
+            Width: =mW - 32
+            Height: =36
+            Size: =12
+            Color: =cInk2
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - lblMiCmt:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="사전 정보"
+            X: =16
+            Y: =1334 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0)
+            Width: =mW - 32
+            Height: =20
+            Size: =13
+            Color: =cInk2
+            Wrap: =false
+      - txtCommentM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            Default: =""
+            Fill: =cSurface
+            FocusedBorderColor: =cInk
+            Font: =Font.'Segoe UI'
+            Height: =88
+            HoverBorderColor: =cInk3
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Width: =mW - 32
+            X: =16
+            Y: =1334 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0) + 24
+            HintText: ="취급 품목, 관심 설비 등"
+            Mode: =TextMode.MultiLine
+      - recMiMiss:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =If(IsBlank(lblBookMissingM.Text), cGreen, cPrimary)
+            BorderThickness: =1
+            Fill: =If(IsBlank(lblBookMissingM.Text), cGreenBg, cRedBg)
+            X: =16
+            Y: =1460 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0)
+            Width: =mW - 32
+            Height: =64
+      - lblMiMiss:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: |-
+              =If(IsBlank(lblBookMissingM.Text), "필수 항목을 모두 채웠습니다", "남은 필수 항목: " & lblBookMissingM.Text)
+            X: =28
+            Y: =1460 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0) + 6
+            Width: =mW - 56
+            Height: =52
+            Size: =13
+            Color: =If(IsBlank(lblBookMissingM.Text), cGreen, cPrimary)
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Middle
+      - lblBookMissingM:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =""  // 빌드 때 PC 신청 화면 lblBookMissing 의 수식을 옮김 (휴대폰 칸 이름으로)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+            Size: =6
+            Color: =cInk
+            Wrap: =false
+            Visible: =false
+      - btnMiSubmit:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =cPrimaryHover
+            PressedColor: =cWhite
+            PressedFill: =cInk
+            OnSelect: |-
+              =Set(gMAttMail, Trim(txtAttMailM.Text));
+              Notify("휴대폰 신청은 빌드 도구로 만든 앱에서 동작합니다", NotificationType.Warning)  // 빌드 때 PC 신청 화면 btnNext 의 신청 수식으로 바뀜
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =16
+            Text: =If(gSaving, "신청 중", "신청하기")
+            X: =16
+            Y: =1536 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0)
+            Width: =mW - 32
+            Height: =52
+            DisplayMode: =If(gSaving, DisplayMode.Disabled, DisplayMode.Edit)
+      - lblMiErr:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="신청 저장에 실패했습니다. 잠시 뒤 다시 시도해 주세요."
+            X: =16
+            Y: =1536 + If(gCategory = "external", 82, 0) + If(gCategory = "external", 82, 0) + If(gCategory = "external" && gClientType = "파트너사 소개 고객", 82, 0) + If(gCategory = "external", 220, 0) + If(gPurpose = "기타", 56, 0) + If(gLang = "etc", 56, 0) + If(chkInterpM.Value, 56, 0) + 58
+            Width: =mW - 32
+            Height: =36
+            Size: =13
+            Color: =cRed
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =gSaveErr

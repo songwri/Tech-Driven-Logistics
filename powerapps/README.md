@@ -520,6 +520,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | 방명록 엑셀은 SharePoint 목록 내보내기로 | `scrGuestAdmin` btnGbAdmExcel, `App.Formulas` `GuestbookListUrl` | 화면에서 바로 엑셀 파일 |
 | 시작 화면 (로고 + 준비 막대 약 2초 뒤 신청 화면, 누르면 바로) | `6-dev-update/Src/scrIntro.pa.yaml`, `App.Formulas` `IntroSvg`, `App.StartScreen` | 없음 (바로 신청 페이지) |
 | 왼쪽 메뉴(사이드바): 위 머리말 메뉴를 왼쪽 216 폭 메뉴로 옮기고 캔버스 폭 1366 → 1582, 맨 위에 화면 제목, 신청 요약 카드는 흰 카드 + 짙은 머리띠 | `6-dev-update/tools/v3_sidebar.py` (빌드 맨 끝), 각 화면 `recSide*` · `nav*` · `lblPageTitle*` | 위쪽 머리말 메뉴 |
+| 휴대폰 세로 화면 5개(투어 고르기, 날짜와 시간, 방문 정보와 신청, 신청 완료, 내 신청). 시작 화면에서 창 폭 700 미만(`IsPhone`)이면 휴대폰 화면으로, 아래 메뉴(방문 신청, 내 신청, PC 화면). 신청 저장 수식은 빌드 때 PC 신청 화면 것을 옮겨 씀. 신청 완료의 [메일로 보내기], 링크 복사, PC 화면 단추 | `6-dev-update/Src/scrMTour` · `scrMDate` · `scrMInfo` · `scrMDone` · `scrMMy` (`tools/v3_mobile_src.py` 가 만듦), `tools/v3_mobile.py` (빌드 맨 끝), 앱 수식 `mW` · `mH` · `IsPhone` · `IcMonitor*` | 같은 페이지가 화면 폭에 맞춰 바뀜(반응형) |
 | 공휴일 목록이 끝난 해 뒤 날짜 닫기 · 관리자 알림 | `App.Formulas` `HolidayLastYear`, `scrBook` galCal, `scrAdmin` OnVisible (개발자 버전: `App.Formulas` `CalDays` 와 `HolidayLastYear`, `scrAdmin` OnVisible) | 공휴일 자동 계산 |
 | (개발자 버전) 내 신청 진행 중 / 지난 신청 탭 · 4단계 진행 표시 · 거절 시 다시 신청 | `scrMy`, `App.Formulas` `MyShow` | 웹에는 내 신청 화면이 없음 |
 | (개발자 버전) 신청 완료 화면 '참석자에게 메일로 전달하기' (링크 주소를 보여 주지 않고 메일 작성창을 엶) | `scrDone` `btnCopy` | 웹에는 없음 |

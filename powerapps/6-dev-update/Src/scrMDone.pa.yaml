@@ -1,0 +1,323 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# scrMDone — 휴대폰 신청 완료
+# 이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
+# 빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
+# 시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+# 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
+# ── [PA 전용] ──
+#   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
+#   링크 복사 (btnMnCopy) · 웹에는 없음
+#   메일로 보내기 (btnMnMail) · 웹은 링크 복사
+#   아래 메뉴 없음, 내 신청 보기 단추
+Screens:
+  scrMDone:
+    Properties:
+      Fill: =cBg
+    Children:
+      - recTopMN:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cHeader
+            X: =0
+            Y: =0
+            Width: =mW
+            Height: =56
+      - recTopRedMN:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cBrand
+            X: =0
+            Y: =54
+            Width: =mW
+            Height: =2
+      - lblTopMN:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="신청 완료"
+            X: =16
+            Y: =14
+            Width: =mW - 96
+            Height: =28
+            Size: =17
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - recMnTop:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =cSurface
+            X: =0
+            Y: =56
+            Width: =mW
+            Height: =184
+      - lblMnCheck:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="✓"
+            X: =(mW - 56) / 2
+            Y: =76
+            Width: =56
+            Height: =56
+            Size: =26
+            Color: =cWhite
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: =cGreen
+      - lblMnH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="신청이 접수되었습니다"
+            X: =16
+            Y: =144
+            Width: =mW - 32
+            Height: =30
+            Size: =19
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+      - lblMnInfo:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =gDoneInfo
+            X: =16
+            Y: =176
+            Width: =mW - 32
+            Height: =40
+            Size: =13
+            Color: =cInk2
+            Wrap: =true
+            Align: =Align.Center
+            VerticalAlign: =VerticalAlign.Top
+      - lblMnNo:
+          Control: Label@2.5.1
+          Properties:
+            Font: =FontNum
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="신청번호 " & gNo
+            X: =16
+            Y: =248
+            Width: =mW - 32
+            Height: =20
+            Size: =12
+            Color: =cInk3
+            Wrap: =false
+            Align: =Align.Center
+      - recMnNext:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Fill: =cSurface
+            X: =16
+            Y: =284
+            Width: =mW - 32
+            Height: =196
+      - lblMnNextH:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="다음 할 일"
+            X: =32
+            Y: =298
+            Width: =mW - 64
+            Height: =22
+            Size: =15
+            Color: =cInk
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+      - lblMnStep1:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =If(IsBlank(gMAttMail), "1. 참석자에게 아래 링크를 전달해 주세요. 참석자가 직접 정보를 입력합니다.", "1. 참석자 " & CountRows(Filter(Split(gMAttMail, ";"), !IsBlank(Trim(Value)))) & "명에게 정보 입력 메일을 보냈습니다. 방문 전까지 입력했는지 챙겨 주세요.")
+            X: =32
+            Y: =326
+            Width: =mW - 64
+            Height: =56
+            Size: =13
+            Color: =cInk
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - lblMnStep2:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="2. 센터가 승인하면 메일로 알려 드립니다."
+            X: =32
+            Y: =384
+            Width: =mW - 64
+            Height: =40
+            Size: =13
+            Color: =cInk
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - btnMnCopy:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cPrimary
+            BorderThickness: =1
+            Color: =cPrimary
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cPrimary
+            HoverFill: =cSel
+            PressedColor: =cPrimary
+            PressedFill: =cSel
+            OnSelect: =Copy(gDoneLink); Notify("참석자 입력 링크를 복사했습니다", NotificationType.Success)  // [PA 전용] 링크 복사 · 웹에는 없음
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="링크 복사"
+            X: =32
+            Y: =424
+            Width: =(mW - 64 - 8) / 2
+            Height: =44
+      - btnMnMail:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cPrimary
+            BorderThickness: =1
+            Color: =cPrimary
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cPrimary
+            HoverFill: =cSel
+            PressedColor: =cPrimary
+            PressedFill: =cSel
+            OnSelect: =Launch("mailto:?subject=" & EncodeUrl("[TDL] 방문 참석자 정보 입력 요청") & "&body=" & EncodeUrl("아래 링크에서 방문 참석자 정보를 입력해 주세요." & Char(10) & Char(10) & gDoneLink))  // [PA 전용] 메일 앱으로 링크 전달 · 웹은 링크 복사
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =14
+            Text: ="메일로 보내기"
+            X: =32 + (mW - 64 - 8) / 2 + 8
+            Y: =424
+            Width: =(mW - 64 - 8) / 2
+            Height: =44
+      - btnMnMy:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Color: =cWhite
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            HoverColor: =cWhite
+            HoverFill: =cPrimaryHover
+            PressedColor: =cWhite
+            PressedFill: =cInk
+            OnSelect: =Set(gMyPick, gNo); Navigate(scrMMy, ScreenTransition.None)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: ="내 신청 보기"
+            X: =16
+            Y: =500
+            Width: =mW - 32
+            Height: =48
+      - btnMnNew:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk
+            DisabledColor: =cWhite
+            DisabledFill: =cInk3
+            Fill: =cSurface
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Normal
+            HoverColor: =cInk
+            HoverFill: =cSoft
+            PressedColor: =cInk
+            PressedFill: =cSoft
+            OnSelect: =Set(gNeedReset, true); Navigate(scrMTour, ScreenTransition.None)
+            PaddingBottom: =0
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =0
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =15
+            Text: ="새로 신청하기"
+            X: =16
+            Y: =556
+            Width: =mW - 32
+            Height: =48
