@@ -118,6 +118,20 @@ def rect(name, x, y, w, h, fill='cSurface', border=None, bw=1, visible=None, ons
     return C(name, 'Rectangle@2.3.0', p)
 
 
+def tour_bar(name, x, y, h, t, onselect=None, fallback=None):
+    """투어 색 막대. 여러 센터 투어는 막대를 센터 수만큼 위아래로 나눠 센터 색을 칠함 (PC Color2, Color3 띠, 웹 tourPaint 와 같음)
+    t: 투어 레코드 수식, y, h: '=...' 수식"""
+    y0, h0 = y[1:], h[1:]
+    n = f'Coalesce({t}.N, 1)'
+    out = []
+    for k, col in ((1, 'Color'), (2, 'Color2'), (3, 'Color3')):
+        fill = f'={t}.{col}' if not (fallback and k == 1) else f'=Coalesce({t}.{col}, {fallback})'
+        yy = f'={y0}' if k == 1 else f'=({y0}) + ({h0}) * {k - 1} / {n}'
+        out.append(rect(name if k == 1 else f'{name}{k}', x, yy, '=4', f'=({h0}) / {n}', fill=fill, onselect=onselect,
+                        visible=None if k == 1 else f'={n} >= {k}'))
+    return out
+
+
 def btn(name, text, x, y, w, h, onselect, size=15, fill='cPrimary', color='cWhite', border=None, hover=None, pressed=None,
         visible=None, mode=None, weight='Semibold', radius=2, align=None, padl=4):
     check_text(name, text, size, w, True, pad=padl + 4)
@@ -258,7 +272,7 @@ S = 'MT'
 TOUR_ITEMS = [
     rect('recMtCard', f'={PAD}', '=6', FULL, '=Parent.TemplateHeight - 12', fill='cSurface',
          border='=If(ThisItem.Id = gTour.Id && !IsBlank(gDate), cPrimary, cLine)', onselect='=Select(Parent)'),
-    rect('recMtBar', f'={PAD}', '=6', '=4', '=Parent.TemplateHeight - 12', fill='=ThisItem.Color', onselect='=Select(Parent)'),
+    *tour_bar('recMtBar', f'={PAD}', '=6', '=Parent.TemplateHeight - 12', 'ThisItem', onselect='=Select(Parent)'),
     lbl('lblMtName', '=ThisItem.Name', f'={PAD + 18}', '=18', f'=mW - {2 * PAD + 18 + 96}', '=24', size=16, weight='Semibold',
         onselect='=Select(Parent)'),
     lbl('lblMtDesc', '=Substitute(ThisItem.Desc, ", " & ThisItem.Hours, "")', f'={PAD + 18}', '=46', f'=mW - {2 * PAD + 18 + 40}', '=40', size=13, color='cInk2', wrap=True,
@@ -319,7 +333,7 @@ MONTH_GO = ('Set(gMonth, DateAdd(gMonth, {d}, TimeUnit.Months)); Set(gDate, Blan
 NEXT_OK = '!IsBlank(gDate) && !IsBlank(gSlot.Slot) && !LookUp(SlotRows, Slot = gSlot.Slot).Busy'
 md = topbar(S, '날짜와 시간', back='=Navigate(scrMTour, ScreenTransition.UnCover)', step='2 / 3') + [
     rect('recMdTour', f'={PAD}', f'={TOP + 12}', FULL, '=52', fill='cSurface', border='=cLine'),
-    rect('recMdTourBar', f'={PAD}', f'={TOP + 12}', '=4', '=52', fill='=gTour.Color'),
+    *tour_bar('recMdTourBar', f'={PAD}', f'={TOP + 12}', '=52', 'gTour'),
     lbl('lblMdTour', '=gTour.Name', f'={PAD + 16}', f'={TOP + 18}', f'=mW - {2 * PAD + 16 + 72}', '=22', size=15, weight='Semibold'),
     lbl('lblMdTourH', '=gTour.Hours', f'={PAD + 16}', f'={TOP + 40}', f'=mW - {2 * PAD + 16 + 72}', '=18', size=12, color='cInk2'),
     btn('btnMdTourChg', '="바꾸기"', f'=mW - {PAD + 72}', f'={TOP + 22}', '=64', '=32', '=Navigate(scrMTour, ScreenTransition.UnCover)',
@@ -544,8 +558,7 @@ st = 'LookUp(StatusStyle, S = ThisItem.Status)'
 MY_ITEMS = [
     rect('recMyCardM', f'={PAD}', '=6', FULL, '=Parent.TemplateHeight - 12', fill='cSurface',
          border='=If(ThisItem.Title = gMyPick, cPrimary, cLine)', onselect='=Select(Parent)'),
-    rect('recMyBarM', f'={PAD}', '=6', '=4', '=Parent.TemplateHeight - 12', fill='=LookUp(Tours, Id = ThisItem.Tour).Color',
-         onselect='=Select(Parent)'),
+    *tour_bar('recMyBarM', f'={PAD}', '=6', '=Parent.TemplateHeight - 12', 'LookUp(Tours, Id = ThisItem.Tour)', onselect='=Select(Parent)', fallback='cInk3'),
     lbl('lblMyMonM', '=Month(ThisItem.VisitDate) & "월"', f'={PAD + 12}', '=18', '=52', '=18', size=12, color='cInk2', align='Center'),
     lbl('lblMyDayM', '=Day(ThisItem.VisitDate)', f'={PAD + 12}', '=36', '=52', '=34', size=26, weight='Semibold', align='Center',
         font='=FontNum'),
@@ -598,8 +611,7 @@ sta = 'LookUp(StatusStyle, S = ThisItem.Status)'
 ADM_ITEMS = [
     rect('recMaCard', f'={PAD}', '=6', FULL, '=Parent.TemplateHeight - 12', fill='cSurface',
          border='=If(ThisItem.Title = gSel.Title, cPrimary, cLine)', onselect='=Select(Parent)'),
-    rect('recMaBar', f'={PAD}', '=6', '=4', '=Parent.TemplateHeight - 12', fill='=Coalesce(LookUp(Tours, Id = ThisItem.Tour).Color, cInk3)',
-         onselect='=Select(Parent)'),
+    *tour_bar('recMaBar', f'={PAD}', '=6', '=Parent.TemplateHeight - 12', 'LookUp(Tours, Id = ThisItem.Tour)', onselect='=Select(Parent)', fallback='cInk3'),
     lbl('lblMaMon', '=Month(ThisItem.VisitDate) & "월"', f'={PAD + 12}', '=16', '=52', '=18', size=12, color='cInk2', align='Center',
         onselect='=Select(Parent)'),
     lbl('lblMaDay', '=Day(ThisItem.VisitDate)', f'={PAD + 12}', '=34', '=52', '=32', size=24, weight='Semibold', align='Center', font='=FontNum',
@@ -683,7 +695,7 @@ mad = topbar(S, '예약 상세', back='=Navigate(scrMAdm, ScreenTransition.UnCov
         f'={PAD}', f'={y + 32}', FULL, '=32', size=22, weight='Semibold'),
     lbl('lblMadTime', f'={g}.ScheduleText', f'={PAD}', f'={y + 66}', FULL, '=22', size=15, color='cInk'),
     rect('recMadTour', f'={PAD}', f'={y + 96}', FULL, '=44', fill='cSurface', border='=cLine'),
-    rect('recMadTourBar', f'={PAD}', f'={y + 96}', '=4', '=44', fill=f'=Coalesce(LookUp(Tours, Id = {g}.Tour).Color, cInk3)'),
+    *tour_bar('recMadTourBar', f'={PAD}', f'={y + 96}', '=44', f'LookUp(Tours, Id = {g}.Tour)', fallback='cInk3'),
     lbl('lblMadTour', f'={g}.TourName', f'={PAD + 16}', f'={y + 96}', f'=mW - {2 * PAD + 24}', '=44', size=15, weight='Semibold'),
 ]
 y += 152

@@ -249,7 +249,31 @@ Screens:
                   X: =16
                   Y: =6
                   Width: =4
-                  Height: =Parent.TemplateHeight - 12
+                  Height: =(Parent.TemplateHeight - 12) / Coalesce(LookUp(Tours, Id = ThisItem.Tour).N, 1)
+                  OnSelect: =Select(Parent)
+            - recMaBar2:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =Color.Transparent
+                  BorderThickness: =0
+                  Fill: =LookUp(Tours, Id = ThisItem.Tour).Color2
+                  X: =16
+                  Y: =(6) + (Parent.TemplateHeight - 12) * 1 / Coalesce(LookUp(Tours, Id = ThisItem.Tour).N, 1)
+                  Width: =4
+                  Height: =(Parent.TemplateHeight - 12) / Coalesce(LookUp(Tours, Id = ThisItem.Tour).N, 1)
+                  Visible: =Coalesce(LookUp(Tours, Id = ThisItem.Tour).N, 1) >= 2
+                  OnSelect: =Select(Parent)
+            - recMaBar3:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =Color.Transparent
+                  BorderThickness: =0
+                  Fill: =LookUp(Tours, Id = ThisItem.Tour).Color3
+                  X: =16
+                  Y: =(6) + (Parent.TemplateHeight - 12) * 2 / Coalesce(LookUp(Tours, Id = ThisItem.Tour).N, 1)
+                  Width: =4
+                  Height: =(Parent.TemplateHeight - 12) / Coalesce(LookUp(Tours, Id = ThisItem.Tour).N, 1)
+                  Visible: =Coalesce(LookUp(Tours, Id = ThisItem.Tour).N, 1) >= 3
                   OnSelect: =Select(Parent)
             - lblMaMon:
                 Control: Label@2.5.1

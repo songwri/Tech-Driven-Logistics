@@ -123,7 +123,29 @@ Screens:
             X: =16
             Y: =68
             Width: =4
-            Height: =52
+            Height: =(52) / Coalesce(gTour.N, 1)
+      - recMdTourBar2:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =gTour.Color2
+            X: =16
+            Y: =(68) + (52) * 1 / Coalesce(gTour.N, 1)
+            Width: =4
+            Height: =(52) / Coalesce(gTour.N, 1)
+            Visible: =Coalesce(gTour.N, 1) >= 2
+      - recMdTourBar3:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =Color.Transparent
+            BorderThickness: =0
+            Fill: =gTour.Color3
+            X: =16
+            Y: =(68) + (52) * 2 / Coalesce(gTour.N, 1)
+            Width: =4
+            Height: =(52) / Coalesce(gTour.N, 1)
+            Visible: =Coalesce(gTour.N, 1) >= 3
       - lblMdTour:
           Control: Label@2.5.1
           Properties:
