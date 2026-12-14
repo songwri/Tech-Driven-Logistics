@@ -2166,6 +2166,48 @@ _ready_btn(B, 'btnNext', 'lblBookMissing')
 log.append('R29 신청하기: 다 채우기 전 회색, 다 채우면 빨강')
 
 
+
+# =====================================================================================================
+# R30. 12/14 내 신청 '신청 취소': 단추가 '취소 확정' 으로 바뀌던 2단계 대신 확인 팝업
+#   신청 취소 → 화면을 어둡게 덮는 팝업 '신청을 취소할까요?' (투어, 일정 표시) → [돌아가기] / [신청 취소]
+#   좌표는 최종 화면(왼쪽 메뉴 포함 1582 x 768) 기준. 글자 크기 · 위치를 따로 바꾸지 않음 (v3_from48 에서 그대로 실행)
+# =====================================================================================================
+MY = 'scrMy'
+_ck = '[PA 전용] 신청 취소 확인 팝업 · 웹에는 신청자 취소가 없음'
+_cx = 'galMy.Selected'
+_save = mfiles[yname(MY)].decode('utf-8')
+_m = re.search(r'\n( *)=If\(\n\1    locCancelAsk,\n((?:\1    .*\n)+?)\1    UpdateContext\(\{locCancelAsk: false\}\),\n\1    UpdateContext\(\{locCancelAsk: true\}\)\n\1\)', _save)
+assert _m, 'R30: btnMyCancel 의 2단계 취소 수식을 찾지 못함'
+_do = ''.join(ln.strip() + '\n' for ln in _m.group(2).split('\n') if ln.strip())
+set_prop(MY, 'btnMyCancel', 'OnSelect', '=UpdateContext({locCancelAsk: true})  // ' + _ck, '신청 취소: 확인 팝업 열기')
+set_prop(MY, 'btnMyCancel', 'Text', '="신청 취소"', '신청 취소 글자 고정')
+for p_, v_ in (('Color', '=cRed'), ('DisabledColor', '=cRed'), ('DisabledFill', '=cSurface'), ('Fill', '=cSurface'), ('HoverColor', '=cRed'),
+               ('HoverFill', '=cRedBg'), ('PressedColor', '=cRed')):
+    put_prop(MY, 'btnMyCancel', p_, v_, f'신청 취소 {p_} 고정')
+_last = re.findall(r'^      - (\w+):\n', mfiles[yname(MY)].decode('utf-8'), re.M)[-1]
+_V = '=locCancelAsk'
+_pop = (
+    rect('recMyCxScrim', 6, X='=0', Y='=0', Width='=Parent.Width', Height='=Parent.Height', Fill='=RGBA(30, 34, 41, 0.45)', OnSelect='=false',
+         Visible='=locCancelAsk  // ' + _ck)
+    + rect('recMyCxCard', 6, X='=(Parent.Width - 460) / 2', Y='=(Parent.Height - 236) / 2', Width='=460', Height='=236', Fill='=cSurface',
+           BorderColor='=cLine', BorderThickness='=1', OnSelect='=false', Visible=_V)
+    + rect('recMyCxTop', 6, X='=(Parent.Width - 460) / 2', Y='=(Parent.Height - 236) / 2', Width='=460', Height='=4', Fill='=cRed', Visible=_V)
+    + lbl('lblMyCxTitle', 6, Text='="신청을 취소할까요?"', X='=(Parent.Width - 460) / 2 + 28', Y='=(Parent.Height - 236) / 2 + 28', Width='=404', Height='=30',
+          Size='=16', FontWeight='=FontWeight.Semibold', Color='=cInk', Wrap='=false', Visible=_V)
+    + lbl('lblMyCxWhat', 6, Text=f'={_cx}.TourName & Char(10) & Month({_cx}.VisitDate) & "월 " & Day({_cx}.VisitDate) & "일 (" & Mid("일월화수목금토", Max(1, Weekday({_cx}.VisitDate, StartOfWeek.Sunday)), 1) & ")  " & {_cx}.ScheduleText',
+          X='=(Parent.Width - 460) / 2 + 28', Y='=(Parent.Height - 236) / 2 + 66', Width='=404', Height='=44', Size='=12', FontWeight='=FontWeight.Semibold',
+          Color='=cInk', Wrap='=true', VerticalAlign='=VerticalAlign.Top', Visible=_V)
+    + lbl('lblMyCxNote', 6, Text='="취소하면 되돌릴 수 없습니다." & Char(10) & "다시 방문하려면 새로 신청해 주세요."', X='=(Parent.Width - 460) / 2 + 28',
+          Y='=(Parent.Height - 236) / 2 + 116', Width='=404', Height='=40', Size='=11', Color='=cInk2', Wrap='=true', VerticalAlign='=VerticalAlign.Top', Visible=_V)
+    + btn('btnMyCxBack', 6, '="돌아가기"', border='=cLine', X='=(Parent.Width - 460) / 2 + 460 - 28 - 120 - 12 - 120', Y='=(Parent.Height - 236) / 2 + 236 - 28 - 40',
+          Width='=120', Height='=40', OnSelect='=UpdateContext({locCancelAsk: false})', Visible=_V)
+    + btn('btnMyCxOk', 6, '="신청 취소"', fill='=cRed', color='=cWhite', X='=(Parent.Width - 460) / 2 + 460 - 28 - 120', Y='=(Parent.Height - 236) / 2 + 236 - 28 - 40',
+          Width='=120', Height='=40', HoverFill='=cPrimaryHover', PressedFill='=cInk', Visible=_V,
+          OnSelect='=// ' + _ck + '\n' + _do + 'UpdateContext({locCancelAsk: false})')
+)
+after(MY, _last, _pop, '신청 취소 확인 팝업 (맨 위에)')
+log.append('R30 내 신청: 신청 취소 확인 팝업')
+
 # (개발용) V3_DUMP=<폴더> 로 실행하면 이 시점(R 단계 끝, 글자 정리 전)의 화면 YAML 을 그 폴더에 씀
 if os.environ.get('V3_DUMP'):
     os.makedirs(os.environ['V3_DUMP'], exist_ok=True)

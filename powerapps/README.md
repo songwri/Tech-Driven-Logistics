@@ -502,7 +502,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | 머리말에서 관리자 메뉴(예약 관리 · 달력 · 통계 · 가이드 배정 · 방명록 관리)를 오른쪽 묶음 + 빨간 '관리자' 표시로 구분 | 모든 화면 `hdr?AdmZone` · `hdr?AdmLabel` | 관리자 페이지(/admin)가 따로 있음 |
 | 참석자 Forms 직접 입력 · 동의 (흐름 B) | `App.Formulas` `FormsPrefillUrl`, `scrDone`, `flows.md` B | 신청자가 명단 대리 입력 |
 | 참석자 정보 방문 종료일로부터 3개월 뒤 자동 삭제 (흐름 D, 매일) | `flows.md` D | 없음 (보유기간 문구만 3개월) |
-| 내 신청 화면 · 신청자 본인 취소 | `scrMy` | 없음 |
+| 내 신청 화면 · 신청자 본인 취소 (12/14: 신청 취소를 누르면 확인 팝업 `신청을 취소할까요?` → 돌아가기 / 신청 취소) | `scrMy` | 없음 |
 | 연속 클릭 잠금 | `scrBook` btnNext, `scrAdmin` 승인 · 거절 · 취소 · 완료 | 없음 |
 | 신청 직전 재확인 + 먼저 저장된 쪽만 남김 | `scrBook` btnNext | 서버 잠금(LockService) 안에서 확인 |
 | 신청번호 · 막기 번호 무작위 4자리 | `scrBook` btnNext, `scrAdmin` btnBlockSave (개발자 버전: `scrBook` btnNext, `scrAdmin` 수기 등록 번호) | 내부 ID 는 UUID |
