@@ -8,8 +8,8 @@
 # ************************************************************************************************
 # scrMAdmMail — 휴대폰 승인, 거절, 일정 취소, 방문 완료: 사유와 메일 확인 후 처리 (처리 수식은 빌드 때 PC 예약 화면 btnMailSend 에서 옮김)
 # 이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
-# 빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
-# 시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+# 빌드 때 tools/v3_mobile.py 가 같은 솔루션의 휴대폰 앱(TDL 방문 예약 휴대폰)에 넣음. PC 앱에는 들어가지 않음
+# 폭 mW = App.Width, 높이 mH (휴대폰 앱 App.Formulas, v3_mobile.py 가 추가). 휴대폰 앱의 시작 화면(scrIntro) 다음이 투어 고르기
 # 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
 # ── [PA 전용] ──
 #   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
@@ -21,7 +21,7 @@ Screens:
       OnVisible: |-
         =UpdateContext({locMInit: true});  // 빌드 때 PC 수식이 쓰는 화면 변수(loc)의 처음 값을 여기에 더함
         Reset(txtMailMsgM)
-      Height: =Max(mH, 694)
+      Height: =Max(mH, 910)
     Children:
       - recTopMAM:
           Control: Rectangle@2.3.0
@@ -212,6 +212,50 @@ Screens:
             X: =16
             Y: =346
             Visible: =gMailMode <> "완료"
+      - lblMamPvCap:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Segoe UI'
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: ="메일 내용"
+            X: =16
+            Y: =490
+            Width: =mW - 32
+            Height: =20
+            Size: =12
+            Color: =cInk2
+            Wrap: =false
+            FontWeight: =FontWeight.Semibold
+            Visible: =gMailMode <> "완료"
+      - txtMailPreviewM:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =cLine
+            BorderThickness: =1
+            Color: =cInk0
+            Default: =""  // 빌드 때 PC 예약 화면 txtMailPreview 의 기본값(메일 본문)을 옮김
+            DisabledBorderColor: =cLine
+            DisabledColor: =cInk0
+            DisabledFill: =cSoft
+            DisplayMode: =DisplayMode.View
+            Fill: =cSoft
+            Font: =Font.'Segoe UI'
+            Height: =180
+            Mode: =TextMode.MultiLine
+            PaddingLeft: =12
+            PaddingRight: =12
+            RadiusBottomLeft: =2
+            RadiusBottomRight: =2
+            RadiusTopLeft: =2
+            RadiusTopRight: =2
+            Size: =12
+            Width: =mW - 32
+            X: =16
+            Y: =514
+            Visible: =gMailMode <> "완료"
       - lblMamTo:
           Control: Label@2.5.1
           Properties:
@@ -222,7 +266,7 @@ Screens:
             PaddingTop: =0
             Text: ="받는 사람  " & gSel.HostEmail
             X: =16
-            Y: =490
+            Y: =706
             Width: =mW - 32
             Height: =20
             Size: =12
@@ -238,7 +282,7 @@ Screens:
             PaddingTop: =0
             Text: =""  // 빌드 때 PC 예약 화면 메일 제목(lblMailSubject)을 옮김
             X: =16
-            Y: =512
+            Y: =728
             Width: =mW - 32
             Height: =40
             Size: =12
@@ -272,7 +316,7 @@ Screens:
             Size: =16
             Text: =Switch(gMailMode, "승인", "승인하고 메일 보내기", "거절", "거절하고 메일 보내기", "취소", "일정 취소하고 메일 보내기", "완료", "방문 완료로 바꾸기", "")
             X: =16
-            Y: =562
+            Y: =778
             Width: =mW - 32
             Height: =52
       - btnMamBack:
@@ -302,6 +346,6 @@ Screens:
             Size: =15
             Text: ="돌아가기"
             X: =16
-            Y: =622
+            Y: =838
             Width: =mW - 32
             Height: =48

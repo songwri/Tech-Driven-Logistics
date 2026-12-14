@@ -8,8 +8,8 @@
 # ************************************************************************************************
 # scrMAdm — 휴대폰 예약 관리: 승인 대기, 확정, 지난 신청 목록 (관리자만, 범위는 PC 와 같은 SiteReqs)
 # 이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
-# 빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
-# 시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+# 빌드 때 tools/v3_mobile.py 가 같은 솔루션의 휴대폰 앱(TDL 방문 예약 휴대폰)에 넣음. PC 앱에는 들어가지 않음
+# 폭 mW = App.Width, 높이 mH (휴대폰 앱 App.Formulas, v3_mobile.py 가 추가). 휴대폰 앱의 시작 화면(scrIntro) 다음이 투어 고르기
 # 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
 # ── [PA 전용] ──
 #   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
@@ -621,62 +621,3 @@ Screens:
             Y: =mH - 64
             Width: =32
             Height: =3
-      - btnTabPcMA:
-          Control: Classic/Button@2.2.0
-          Properties:
-            BorderColor: =Color.Transparent
-            BorderThickness: =0
-            Color: =cWhite
-            DisabledColor: =cWhite
-            DisabledFill: =cInk3
-            Fill: =Color.Transparent
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Semibold
-            HoverColor: =cWhite
-            HoverFill: =RGBA(42, 47, 56, 1)
-            PressedColor: =cWhite
-            PressedFill: =RGBA(42, 47, 56, 1)
-            OnSelect: =Navigate(scrBook, ScreenTransition.None)  // [PA 전용] 휴대폰에서 PC 화면 열기(통계, 가이드 배정, 데이터 관리 등) · 웹은 같은 주소가 폭에 맞춰 바뀜
-            PaddingBottom: =0
-            PaddingLeft: =0
-            PaddingRight: =4
-            PaddingTop: =0
-            RadiusBottomLeft: =2
-            RadiusBottomRight: =2
-            RadiusTopLeft: =2
-            RadiusTopRight: =2
-            Size: =15
-            Text: =""
-            X: =mW * (mTabN - 1) / mTabN
-            Y: =mH - 64
-            Width: =mW / mTabN
-            Height: =64
-      - imgTabPcMA:
-          Control: Image@2.2.3
-          Properties:
-            BorderThickness: =0
-            ImagePosition: =ImagePosition.Fit
-            Image: =IcMonitor0
-            X: =mW * (mTabN - 1) / mTabN + mW / mTabN / 2 - 11
-            Y: =mH - 64 + 10
-            Width: =22
-            Height: =22
-            OnSelect: =Select(btnTabPcMA)
-      - lblTabPcMA:
-          Control: Label@2.5.1
-          Properties:
-            Font: =Font.'Segoe UI'
-            PaddingBottom: =0
-            PaddingLeft: =0
-            PaddingRight: =0
-            PaddingTop: =0
-            Text: ="PC 화면"
-            X: =mW * (mTabN - 1) / mTabN
-            Y: =mH - 64 + 36
-            Width: =mW / mTabN
-            Height: =18
-            Size: =12
-            Color: =RGBA(154, 161, 170, 1)
-            Wrap: =false
-            Align: =Align.Center
-            OnSelect: =Select(btnTabPcMA)

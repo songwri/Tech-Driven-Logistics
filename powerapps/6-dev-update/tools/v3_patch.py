@@ -468,7 +468,7 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_n
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_fontscale.py'), encoding='utf-8').read(), 'v3_fontscale.py', 'exec'))
 # 위 머리말 메뉴 → 왼쪽 메뉴 (12/10): v3_sidebar.py — 맨 마지막
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_sidebar.py'), encoding='utf-8').read(), 'v3_sidebar.py', 'exec'))
-# 휴대폰 세로 화면 5개 (12/14): v3_mobile.py — 왼쪽 메뉴 뒤, 맨 마지막
+# 휴대폰 앱 따로 (12/14, 휴대폰 세로 화면 8개): v3_mobile.py — 왼쪽 메뉴 뒤, 맨 마지막
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v3_mobile.py'), encoding='utf-8').read(), 'v3_mobile.py', 'exec'))
 
 # ============================================================ 앱 파일 · 버전 · 묶기
@@ -490,6 +490,7 @@ sx = re.sub(r'<Version>[^<]+</Version>', f'<Version>{VERSION}</Version>', sx, co
 files['solution.xml'] = sx.encode('utf-8')
 now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 files['customizations.xml'] = re.sub(r'<AppVersion>[^<]*</AppVersion>', f'<AppVersion>{now}</AppVersion>', files['customizations.xml'].decode('utf-8'), count=1).encode('utf-8')
+_m_app_pack()   # 휴대폰 앱을 솔루션에 넣음 (v3_mobile.py)
 with zipfile.ZipFile(OUT_ZIP, 'w', zipfile.ZIP_DEFLATED) as z:
     for nm in order:
         z.writestr(nm, files[nm])

@@ -1,10 +1,10 @@
-# 휴대폰 세로 화면 5개의 소스(Src/scrM*.pa.yaml)를 만듦 (12/14)
+# 휴대폰 세로 화면 8개의 소스(Src/scrM*.pa.yaml)를 만듦 (12/14, 같은 솔루션의 휴대폰 앱에 들어감)
 #
-#   python3 v3_mobile_src.py <Src 폴더>        → Src/scrMTour · scrMDate · scrMInfo · scrMDone · scrMMy .pa.yaml 을 새로 씀
+#   python3 v3_mobile_src.py <Src 폴더>        → Src/scrMTour · scrMDate · scrMInfo · scrMDone · scrMMy · scrMAdm · scrMAdmDetail · scrMAdmMail .pa.yaml 을 새로 씀
 #
 # 화면 배치는 폭 mW(= App.Width) 기준이라 360 ~ 430 폭 휴대폰에서 같은 모양. 고정 문구는 폭 360 에서 칸 안에 다 들어가는지
 # 이 파일이 스스로 점검하고(check_src.py 와 같은 글자 폭 어림), 넘치면 파일을 쓰지 않고 멈춤.
-# 만든 화면은 빌드 때 v3_mobile.py 가 앱에 넣음. 신청 저장 수식 · 빠진 필수 항목 · 업종 / 방문 목적 목록은
+# 만든 화면은 빌드 때 v3_mobile.py 가 휴대폰 앱에 넣음. 신청 저장 수식 · 빠진 필수 항목 · 업종 / 방문 목적 목록은
 # 빌드 때 PC 신청 화면(scrBook)의 최종 수식을 옮겨 채우므로 여기서는 자리표시만 둠.
 import os, re, sys, unicodedata
 
@@ -201,12 +201,11 @@ def topbar(s, title, back=None, step=None):
 
 
 ADM_PEND = 'CountRows(Filter(SiteReqs, Status = "대기" && VisitDate >= Today()))'
-# (키, 글자, 아이콘, 이동, 칸 번호 수식, 보이는 조건). mTabN = 관리자면 4칸, 아니면 3칸 (앱 수식, v3_mobile.py)
+# (키, 글자, 아이콘, 이동, 칸 번호 수식, 보이는 조건). mTabN = 관리자면 3칸, 아니면 2칸 (앱 수식, v3_mobile.py)
+# 휴대폰 앱은 PC 앱과 따로라(12/14) 'PC 화면' 칸은 없음. 통계, 가이드 배정 등은 PC 앱에서
 TABS = [('Book', '방문 신청', 'IcCalplus', 'Navigate(scrMTour, ScreenTransition.None)', '0', None),
         ('My', '내 신청', 'IcList', 'Set(gMyPick, ""); Navigate(scrMMy, ScreenTransition.None)', '1', None),
-        ('Adm', '예약 관리', 'IcCalcheck', 'Navigate(scrMAdm, ScreenTransition.None)', '2', '=!IsBlank(gAdminSite)'),
-        ('Pc', 'PC 화면', 'IcMonitor', 'Navigate(scrBook, ScreenTransition.None)  // [PA 전용] 휴대폰에서 PC 화면 열기(통계, 가이드 배정, 데이터 관리 등) · 웹은 같은 주소가 폭에 맞춰 바뀜',
-         '(mTabN - 1)', None)]
+        ('Adm', '예약 관리', 'IcCalcheck', 'Navigate(scrMAdm, ScreenTransition.None)', '2', '=!IsBlank(gAdminSite)')]
 
 
 def tabbar(s, active):
@@ -221,7 +220,7 @@ def tabbar(s, active):
         out.append(lbl(f'lblTab{k}{s}', f'="{t}"', x, f'=mH - {TAB} + 36', '=mW / mTabN', '=18', size=12,
                        color='cWhite' if on else 'RGBA(154, 161, 170, 1)', weight='Semibold' if on else None, align='Center',
                        onselect=f'=Select(btnTab{k}{s})', visible=vis))
-        check_text(f'lblTab{k}{s}', f'="{t}"', 12, '=mW / 4', True)
+        check_text(f'lblTab{k}{s}', f'="{t}"', 12, '=mW / 3', True)
         if k == 'Adm':
             out.append(lbl(f'lblTabAdmN{s}', f'={ADM_PEND}', f'=mW * 2 / mTabN + mW / mTabN / 2 + 6', f'=mH - {TAB} + 6', '=20', '=16', size=9,
                            color='cWhite', fill='=cBrand', align='Center', weight='Semibold', font='=FontNum',
@@ -249,8 +248,8 @@ def screen(name, head, fill, children, onvisible=None, height=None):
 
 
 COMMON_HEAD = '''이 파일은 tools/v3_mobile_src.py 가 만듦 (직접 고치지 말고 생성기를 고친 뒤 다시 실행)
-빌드 때 tools/v3_mobile.py 가 앱에 넣음. 폭 mW = App.Width, 높이 mH (App.Formulas, v3_mobile.py 가 추가)
-시작 화면(scrIntro)에서 IsPhone(창 폭 700 미만)이면 이 휴대폰 화면으로, 아니면 PC 신청 화면으로 감
+빌드 때 tools/v3_mobile.py 가 같은 솔루션의 휴대폰 앱(TDL 방문 예약 휴대폰)에 넣음. PC 앱에는 들어가지 않음
+폭 mW = App.Width, 높이 mH (휴대폰 앱 App.Formulas, v3_mobile.py 가 추가). 휴대폰 앱의 시작 화면(scrIntro) 다음이 투어 고르기
 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠'''
 
 # ================================================================ 1. scrMTour 투어 고르기
@@ -578,7 +577,7 @@ my = topbar(S, '내 신청') + [
         size=14, color='cInk2', align='Center', visible='=IsEmpty(galMyM.AllItems)'),
     gal('galMyM', MY_ITEMS_F, '=0', f'={TOP + 60}', '=mW', f'=mH - {TAB} - {TOP + 60} - 36', 166, MY_ITEMS,
         onselect='=Set(gMyPick, ThisItem.Title)', scrollbar=True),
-    lbl('lblMyNoteM', '="취소와 수정은 PC 화면에서 합니다"', f'={PAD}', f'=mH - {TAB} - 30', FULL, '=22', size=12, color='cInk3',
+    lbl('lblMyNoteM', '="취소와 수정은 PC 앱에서 합니다"', f'={PAD}', f'=mH - {TAB} - 30', FULL, '=22', size=12, color='cInk3',
         align='Center'),
 ] + tabbar(S, 'My')
 MY_VIS = '=Refresh(VisitRequests); Set(gMMyTab, If(IsBlank(gMyPick), "open", gMMyTab))'
@@ -749,7 +748,7 @@ mad += [lbl('lblMadCmtK', '="사전 정보"', f'={PAD + 16}', f'={y + 40}', LW, 
         lbl('lblMadMemoV', f'=If(Coalesce({g}.AdminMemo, "-") = "-", "없음", {g}.AdminMemo)', f'={PAD + 16}', f'={y + 124}', LW, '=40', size=13,
             wrap=True, valign='Top')]
 y += 28 + 148 + 24
-mad += [lbl('lblMadPcNote', '="정보 수정은 PC 화면에서 합니다"', f'={PAD}', f'={y}', FULL, '=20', size=12, color='cInk3', align='Center')]
+mad += [lbl('lblMadPcNote', '="정보 수정은 PC 앱에서 합니다"', f'={PAD}', f'={y}', FULL, '=20', size=12, color='cInk3', align='Center')]
 MAD_H = y + 40
 MAD_VIS = '=UpdateContext({locMInit: true});  // 빌드 때 PC 수식이 쓰는 화면 변수(loc)의 처음 값을 여기에 더함\nSet(gMailMode, "")'
 
@@ -781,18 +780,26 @@ mam += [
         'Mode': '=TextMode.MultiLine', 'PaddingLeft': '=12', 'PaddingRight': '=12', 'RadiusBottomLeft': '=2', 'RadiusBottomRight': '=2',
         'RadiusTopLeft': '=2', 'RadiusTopRight': '=2', 'Size': '=14', 'Width': FULL, 'X': f'={PAD}', 'Y': f'={y + 276}',
         'Visible': '=gMailMode <> "완료"'}),
-    lbl('lblMamTo', '="받는 사람  " & gSel.HostEmail', f'={PAD}', f'={y + 420}', FULL, '=20', size=12, color='cInk2'),
-    lbl('lblMamSubj', '=""  // 빌드 때 PC 예약 화면 메일 제목(lblMailSubject)을 옮김', f'={PAD}', f'={y + 442}', FULL, '=40', size=12, color='cInk2',
+    lbl('lblMamPvCap', '="메일 내용"', f'={PAD}', f'={y + 420}', FULL, '=20', size=12, weight='Semibold', color='cInk2',
+        visible='=gMailMode <> "완료"'),
+    C('txtMailPreviewM', 'Classic/TextInput@2.3.2', {
+        'BorderColor': '=cLine', 'BorderThickness': '=1', 'Color': '=cInk0', 'Default': '=""  // 빌드 때 PC 예약 화면 txtMailPreview 의 기본값(메일 본문)을 옮김',
+        'DisabledBorderColor': '=cLine', 'DisabledColor': '=cInk0', 'DisabledFill': '=cSoft', 'DisplayMode': '=DisplayMode.View',
+        'Fill': '=cSoft', 'Font': "=Font.'Segoe UI'", 'Height': '=180', 'Mode': '=TextMode.MultiLine', 'PaddingLeft': '=12', 'PaddingRight': '=12',
+        'RadiusBottomLeft': '=2', 'RadiusBottomRight': '=2', 'RadiusTopLeft': '=2', 'RadiusTopRight': '=2', 'Size': '=12', 'Width': FULL,
+        'X': f'={PAD}', 'Y': f'={y + 444}', 'Visible': '=gMailMode <> "완료"'}),
+    lbl('lblMamTo', '="받는 사람  " & gSel.HostEmail', f'={PAD}', f'={y + 636}', FULL, '=20', size=12, color='cInk2'),
+    lbl('lblMamSubj', '=""  // 빌드 때 PC 예약 화면 메일 제목(lblMailSubject)을 옮김', f'={PAD}', f'={y + 658}', FULL, '=40', size=12, color='cInk2',
         wrap=True, valign='Top'),
     btn('btnMamSend', '=Switch(gMailMode, "승인", "승인하고 메일 보내기", "거절", "거절하고 메일 보내기", "취소", "일정 취소하고 메일 보내기", "완료", "방문 완료로 바꾸기", "")',
-        f'={PAD}', f'={y + 492}', FULL, '=52', '=Notify("휴대폰 승인은 빌드 도구로 만든 앱에서 동작합니다", NotificationType.Warning)  // 빌드 때 PC 예약 화면 btnMailSend 수식으로 바뀜',
+        f'={PAD}', f'={y + 708}', FULL, '=52', '=Notify("휴대폰 승인은 빌드 도구로 만든 앱에서 동작합니다", NotificationType.Warning)  // 빌드 때 PC 예약 화면 btnMailSend 수식으로 바뀜',
         size=16, fill='=If(gMailMode = "승인", cGreen, cPrimary)', hover='=If(gMailMode = "승인", cGreenHover, cPrimaryHover)', pressed='=cInk'),
-    btn('btnMamBack', '="돌아가기"', f'={PAD}', f'={y + 552}', FULL, '=48', '=Set(gMailMode, ""); Navigate(scrMAdmDetail, ScreenTransition.UnCover)',
+    btn('btnMamBack', '="돌아가기"', f'={PAD}', f'={y + 768}', FULL, '=48', '=Set(gMailMode, ""); Navigate(scrMAdmDetail, ScreenTransition.UnCover)',
         size=15, fill='cSurface', color='cInk', border='=cLine', hover='=cSoft', weight='Normal'),
 ]
 for t_ in ('승인하고 메일 보내기', '거절하고 메일 보내기', '일정 취소하고 메일 보내기'):
     check_text('btnMamSend', f'="{t_}"', 16, FULL, True, pad=8)
-MAM_H = y + 552 + 48 + 24
+MAM_H = y + 768 + 48 + 24
 MAM_VIS = '=UpdateContext({locMInit: true});  // 빌드 때 PC 수식이 쓰는 화면 변수(loc)의 처음 값을 여기에 더함\nReset(txtMailMsgM)'
 
 # ================================================================ 쓰기
@@ -807,14 +814,14 @@ HEADS = {
     'scrMAdmMail': ('scrMAdmMail — 휴대폰 승인, 거절, 일정 취소, 방문 완료: 사유와 메일 확인 후 처리 (처리 수식은 빌드 때 PC 예약 화면 btnMailSend 에서 옮김)', mam, 'cBg', MAM_VIS, f'=Max(mH, {MAM_H})'),
 }
 PA_ONLY = {
-    'scrMTour': ['아래 메뉴의 PC 화면 단추 (btnTabPcMT) · 웹은 같은 주소가 폭에 맞춰 바뀜'],
+    'scrMTour': [],
     'scrMDate': [],
     'scrMInfo': [],
     'scrMDone': ['링크 복사 (btnMnCopy) · 웹에는 없음', '메일로 보내기 (btnMnMail) · 웹은 링크 복사', '아래 메뉴 없음, 내 신청 보기 단추'],
     'scrMAdm': ['아래 메뉴 예약 관리 칸의 대기 건수 표시 · 웹에는 없음', '관리자 메일 예약 링크를 휴대폰에서 열면 그 예약 상세로 · 웹은 같은 페이지'],
     'scrMAdmDetail': ['담당자에게 전화, 메일 단추 (btnMadTel, btnMadMail) · 웹에는 없음'],
     'scrMAdmMail': ['처리 전 사유와 메일 확인 화면 (PC 메일 미리보기 창과 같은 일) · 웹에는 없음'],
-    'scrMMy': ['참석자 링크 복사 (btnMyCopyM) · 웹에는 없음', '아래 메뉴의 PC 화면 단추 (btnTabPcMY) · 웹은 같은 주소가 폭에 맞춰 바뀜'],
+    'scrMMy': ['참석자 링크 복사 (btnMyCopyM) · 웹에는 없음'],
 }
 if problems:
     print('문제 있음, 파일을 쓰지 않음:')

@@ -1,0 +1,65 @@
+# 3.0.2.48 가져오기 zip(이미 v3_patch.py 를 거친 결과) 위에 48 이후 바뀐 것만 얹어 다시 묶음 (12/14, 개발자 원본 zip 이 없을 때)
+#
+#   python3 v3_from48.py <tools 폴더> <TDL_VISITOR_3_0_2_48.zip> <출력 zip> <새 버전> <우리 Src 폴더>
+#
+# v3_patch.py 는 개발자 원본에 모든 단계를 처음부터 얹으므로 이미 고친 zip 에는 쓸 수 없음. 이 파일은 v3_patch.py 의 도구 함수와
+# 마지막 묶기 부분을 그대로 쓰고, 48 이후 단계만 실행함:
+#   - R28 투어 고르기 화면(3.0.2.49, 50): v3_redesign.py 의 R28 절 그대로 + 뒤 단계(글자 크기 한 단계 줄임, 왼쪽 메뉴 X +216)를 새 덩어리에만
+#   - 시화MTV 갈색(3.0.2.51)
+#   - 휴대폰 앱(v3_mobile.py)
+# 개발자 원본 zip 이 있으면 이 파일 대신 v3_patch.py 를 씀.
+import ast, os, re, sys
+T = sys.argv[1]  # tools dir
+sys.argv = ['x', sys.argv[2], sys.argv[3], sys.argv[4], 'unused@example.invalid', sys.argv[5]]
+def src(n): return open(os.path.join(T, n), encoding='utf-8').read()
+P = src('v3_patch.py')
+head = P[:P.index('# ============================================================ 앱\n')]
+tail = P[P.index('# ============================================================ 앱 파일 · 버전 · 묶기'):]
+G = {'__file__': os.path.join(T, 'v3_patch.py'), '__name__': 'inc'}
+exec(compile(head, 'v3_patch.py', 'exec'), G)
+for fn in ('v3_design.py', 'v3_redesign.py'):
+    tree = ast.parse(src(fn))
+    def _const(n):
+        return (isinstance(n, ast.Assign) and all(isinstance(t, ast.Name) and t.id.isupper() for t in n.targets)
+                and not any(isinstance(x, ast.Call) for x in ast.walk(n.value)))
+    defs = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.Import, ast.ImportFrom)) or _const(n)]
+    exec(compile(ast.Module(body=defs, type_ignores=[]), fn, 'exec'), G)
+G['B'] = 'scrBook'
+G['_TOOLS'] = T
+# --- R28 (v3_redesign 의 R28 절 그대로)
+R = src('v3_redesign.py')
+a = R.index('# R28. ')
+a = R.rindex('\n# ====', 0, a) + 1
+b = R.index('# (개발용) V3_DUMP')
+before = G['mfiles'][G['yname']('scrBook')].decode('utf-8')
+exec(compile(R[a:b], 'v3_redesign.py(R28)', 'exec'), G)
+s = G['mfiles'][G['yname']('scrBook')].decode('utf-8')
+i = s.index('      - recTpBg:\n')
+j = s.index(G['block']('scrBook', 'galTpMulti')) + len(G['block']('scrBook', 'galTpMulti'))
+blk = s[i:j]
+# 뒤 단계(글자 크기 한 단계 줄임, 왼쪽 메뉴 X +216)를 새 덩어리에만
+FS = {13: 12, 14: 13, 15: 13, 16: 14, 17: 15, 18: 15, 20: 17, 24: 20, 26: 22, 28: 24, 30: 26, 34: 28, 36: 30, 38: 32}
+blk = re.sub(r'(?m)^( *Size: =)(\d+)[ \t]*$', lambda m: m.group(1) + str(FS.get(int(m.group(2)), int(m.group(2)))), blk)
+starts = [m.start() for m in re.finditer(r'(?m)^      - \w+:$', blk)] + [len(blk)]
+out = []
+for p, q in zip(starts, starts[1:]):
+    c = blk[p:q]
+    m = re.search(r'(?m)^(            X: =)(-?\d+)$', c)
+    assert m, c[:400]
+    out.append(c[:m.start()] + m.group(1) + str(int(m.group(2)) + 216) + c[m.end():])
+G['mfiles'][G['yname']('scrBook')] = (s[:i] + ''.join(out) + s[j:]).encode('utf-8')
+G['log'].append('R28 뒤 단계: 글자 크기, X +216')
+# --- 51 시화MTV 갈색
+G['edit']('App', 'cSiteM = ColorValue("#3D5A80");', 'cSiteM = ColorValue("#9C6644");', why='시화MTV 갈색')
+G['edit']('App', 'cSiteMInk = ColorValue("#3D5A80");', 'cSiteMInk = ColorValue("#85522F");', why='시화MTV 글자 갈색')
+G['edit']('App', '(남색)', '(갈색)', why='주석')
+# --- 가운데 점 정리 (같은 결과면 그대로)
+exec(compile(src('v3_nodots.py'), 'v3_nodots.py', 'exec'), G)
+# --- 사이드바 아이콘 정의만
+tree = ast.parse(src('v3_sidebar.py'))
+keep = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom)) or (isinstance(n, ast.FunctionDef) and n.name == '_icon_uri')
+        or (isinstance(n, ast.Assign) and any(getattr(t, 'id', '') == '_ICON' for t in n.targets))]
+exec(compile(ast.Module(body=keep, type_ignores=[]), 'v3_sidebar.py(defs)', 'exec'), G)
+# --- 휴대폰
+exec(compile(src('v3_mobile.py'), 'v3_mobile.py', 'exec'), G)
+exec(compile(tail, 'v3_patch.py(tail)', 'exec'), G)
