@@ -13,6 +13,7 @@
 # 웹은 같은 페이지가 화면 폭에 맞춰 바뀜(반응형). Power Apps 는 휴대폰용 화면을 따로 둠
 # ── [PA 전용] ──
 #   휴대폰 전용 화면 배치 자체 (Power Apps 에서는 PC 화면과 따로 만듦)
+#   신청하기 단추: 필수 항목을 다 채우기 전 회색, 다 채우면 빨강 (btnMiSubmit) · 웹은 늘 빨강, 다 채우면 깜빡임
 Screens:
   scrMInfo:
     Properties:
@@ -1510,16 +1511,16 @@ Screens:
           Properties:
             BorderColor: =Color.Transparent
             BorderThickness: =0
-            Color: =cWhite
+            Color: =If(IsBlank(lblBookMissingM.Text) || gSaving, cWhite, cInk2)
             DisabledColor: =cWhite
             DisabledFill: =cInk3
-            Fill: =cPrimary
+            Fill: =If(IsBlank(lblBookMissingM.Text) || gSaving, cPrimary, cLine)  // [PA 전용] 필수 항목을 다 채우기 전에는 회색, 다 채우면 빨강 · 웹은 늘 빨강, 다 채우면 깜빡임
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Semibold
-            HoverColor: =cWhite
-            HoverFill: =cPrimaryHover
-            PressedColor: =cWhite
-            PressedFill: =cInk
+            HoverColor: =If(IsBlank(lblBookMissingM.Text) || gSaving, cWhite, cInk2)
+            HoverFill: =If(IsBlank(lblBookMissingM.Text) || gSaving, cPrimaryHover, cLine)
+            PressedColor: =If(IsBlank(lblBookMissingM.Text) || gSaving, cWhite, cInk2)
+            PressedFill: =If(IsBlank(lblBookMissingM.Text) || gSaving, cInk, cLine)
             OnSelect: |-
               =Set(gMAttMail, Trim(txtAttMailM.Text));
               Notify("휴대폰 신청은 빌드 도구로 만든 앱에서 동작합니다", NotificationType.Warning)  // 빌드 때 PC 신청 화면 btnNext 의 신청 수식으로 바뀜

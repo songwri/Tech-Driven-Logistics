@@ -200,6 +200,7 @@ def topbar(s, title, back=None, step=None):
     return out
 
 
+MI_OK = 'IsBlank(lblBookMissingM.Text) || gSaving'   # 휴대폰 신청하기: 필수 항목을 다 채웠는지 (빌드 때 PC 수식이 들어감)
 ADM_PEND = 'CountRows(Filter(SiteReqs, Status = "대기" && VisitDate >= Today()))'
 # (키, 글자, 아이콘, 이동, 칸 번호 수식, 보이는 조건). mTabN = 관리자면 3칸, 아니면 2칸 (앱 수식, v3_mobile.py)
 # 휴대폰 앱은 PC 앱과 따로라(12/14) 'PC 화면' 칸은 없음. 통계, 가이드 배정 등은 PC 앱에서
@@ -488,7 +489,9 @@ add(lambda ye, v: [
     btn('btnMiSubmit', '=If(gSaving, "신청 중", "신청하기")', f'={PAD}', ye, FULL, '=52',
         '=Set(gMAttMail, Trim(txtAttMailM.Text));\n'
         'Notify("휴대폰 신청은 빌드 도구로 만든 앱에서 동작합니다", NotificationType.Warning)  // 빌드 때 PC 신청 화면 btnNext 의 신청 수식으로 바뀜',
-        size=16, hover='=cPrimaryHover', pressed='=cInk', mode='=If(gSaving, DisplayMode.Disabled, DisplayMode.Edit)'),
+        size=16, fill=f'=If({MI_OK}, cPrimary, cLine)  // [PA 전용] 필수 항목을 다 채우기 전에는 회색, 다 채우면 빨강 · 웹은 늘 빨강, 다 채우면 깜빡임',
+        color=f'=If({MI_OK}, cWhite, cInk2)', hover=f'=If({MI_OK}, cPrimaryHover, cLine)', pressed=f'=If({MI_OK}, cInk, cLine)',
+        mode='=If(gSaving, DisplayMode.Disabled, DisplayMode.Edit)'),
     lbl('lblMiErr', '="신청 저장에 실패했습니다. 잠시 뒤 다시 시도해 주세요."', f'={PAD}', plus(ye, 58), FULL, '=36', size=13, color='cRed',
         wrap=True, valign='Top', visible='=gSaveErr'),
 ], 100)
@@ -816,7 +819,7 @@ HEADS = {
 PA_ONLY = {
     'scrMTour': [],
     'scrMDate': [],
-    'scrMInfo': [],
+    'scrMInfo': ['신청하기 단추: 필수 항목을 다 채우기 전 회색, 다 채우면 빨강 (btnMiSubmit) · 웹은 늘 빨강, 다 채우면 깜빡임'],
     'scrMDone': ['링크 복사 (btnMnCopy) · 웹에는 없음', '메일로 보내기 (btnMnMail) · 웹은 링크 복사', '아래 메뉴 없음, 내 신청 보기 단추'],
     'scrMAdm': ['아래 메뉴 예약 관리 칸의 대기 건수 표시 · 웹에는 없음', '관리자 메일 예약 링크를 휴대폰에서 열면 그 예약 상세로 · 웹은 같은 페이지'],
     'scrMAdmDetail': ['담당자에게 전화, 메일 단추 (btnMadTel, btnMadMail) · 웹에는 없음'],

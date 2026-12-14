@@ -7,6 +7,7 @@
 #   - R28 투어 고르기 화면(3.0.2.49, 50): v3_redesign.py 의 R28 절 그대로 + 뒤 단계(글자 크기 한 단계 줄임, 왼쪽 메뉴 X +216)를 새 덩어리에만
 #   - 장소 색(3.0.2.51 시화MTV, 12/14 메가와이즈 노랑과 TDL Lab 보라 보색, 시화MTV 청록)
 #   - 시작 화면(12/14): 로고 TDL 글자만, 제목 TDL 방문 예약 + 센터 이름
+#   - R29 신청하기 단추: 다 채우기 전 회색, 다 채우면 빨강 (12/14)
 #   - 휴대폰 앱(v3_mobile.py)
 # 개발자 원본 zip 이 있으면 이 파일 대신 v3_patch.py 를 씀.
 import ast, os, re, sys
@@ -31,7 +32,7 @@ G['_TOOLS'] = T
 R = src('v3_redesign.py')
 a = R.index('# R28. ')
 a = R.rindex('\n# ====', 0, a) + 1
-b = R.index('# (개발용) V3_DUMP')
+b = R.rindex('\n# ====', 0, R.index('# R29. ')) + 1   # R29 머리 앞까지
 before = G['mfiles'][G['yname']('scrBook')].decode('utf-8')
 exec(compile(R[a:b], 'v3_redesign.py(R28)', 'exec'), G)
 s = G['mfiles'][G['yname']('scrBook')].decode('utf-8')
@@ -50,6 +51,10 @@ for p, q in zip(starts, starts[1:]):
     out.append(c[:m.start()] + m.group(1) + str(int(m.group(2)) + 216) + c[m.end():])
 G['mfiles'][G['yname']('scrBook')] = (s[:i] + ''.join(out) + s[j:]).encode('utf-8')
 G['log'].append('R28 뒤 단계: 글자 크기, X +216')
+# --- R29 (신청하기 다 채우기 전 회색): 글자 크기 · 위치를 안 바꾸므로 그대로
+_c = R.index('# R29. ')
+_c = R.rindex('\n# ====', 0, _c) + 1
+exec(compile(R[_c:R.index('# (개발용) V3_DUMP')], 'v3_redesign.py(R29)', 'exec'), G)
 # --- 장소 색: 48 의 값 → v3_redesign.py 의 지금 값 (51 시화MTV, 12/14 메가와이즈 노랑과 TDL Lab 보라 보색)
 _ap = G['mfiles'][G['yname']('App')].decode('utf-8')
 _new = {m.group(1): m.group(0)[1:-1] for m in re.finditer(r"'(cSite[CLM](?:Ink)?) = ColorValue\(\"#[0-9A-F]{6}\"\);[^'\n]*'", src('v3_redesign.py'))}

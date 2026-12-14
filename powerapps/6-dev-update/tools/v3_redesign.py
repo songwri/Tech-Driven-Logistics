@@ -2150,6 +2150,22 @@ edit(B, _tp_old, _tp_new, why='R28 투어 고르기 화면 새로')
 log.append('R28 투어 고르기 화면: 단독 / 복합 두 줄, 머리 그림')
 
 
+# =====================================================================================================
+# R29. 12/14 신청하기 단추: 필수 항목을 다 채우기 전에는 회색(누를 수 없을 것 같은 색), 다 채우면 빨강
+#   누를 수는 있음: 누르면 빠진 항목을 빨갛게 표시하고 안내 (앞 단계 그대로). 빠진 항목 판단은 lblBookMissing (빈 글자면 다 채움)
+# =====================================================================================================
+def _ready_btn(scr, name, miss):
+    ok = f'IsBlank({miss}.Text) || gSaving'
+    set_prop(scr, name, 'Fill', f'=If({ok}, cPrimary, cLine)  // [PA 전용] 필수 항목을 다 채우기 전에는 회색, 다 채우면 빨강 · 웹은 늘 빨강, 다 채우면 깜빡임', f'{name} 다 채우기 전 회색')
+    for p_, v_ in (('Color', f'=If({ok}, cWhite, cInk2)'), ('HoverFill', f'=If({ok}, cPrimaryHover, cLine)'), ('HoverColor', f'=If({ok}, cWhite, cInk2)'),
+                   ('PressedFill', f'=If({ok}, cInk, cLine)'), ('PressedColor', f'=If({ok}, cWhite, cInk2)')):
+        put_prop(scr, name, p_, v_, f'{name} {p_}')
+
+
+_ready_btn(B, 'btnNext', 'lblBookMissing')
+log.append('R29 신청하기: 다 채우기 전 회색, 다 채우면 빨강')
+
+
 # (개발용) V3_DUMP=<폴더> 로 실행하면 이 시점(R 단계 끝, 글자 정리 전)의 화면 YAML 을 그 폴더에 씀
 if os.environ.get('V3_DUMP'):
     os.makedirs(os.environ['V3_DUMP'], exist_ok=True)
