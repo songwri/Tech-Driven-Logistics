@@ -276,7 +276,7 @@ Screens:
             HoverFill: =cPrimaryHover
             PressedColor: =cWhite
             PressedFill: =cInk
-            OnSelect: =Set(gMyPick, gNo); Navigate(scrMMy, ScreenTransition.None)
+            OnSelect: =Set(gMyPick, gNo); Set(gMMyTab, "open"); Navigate(scrMMy, ScreenTransition.None)
             PaddingBottom: =0
             PaddingLeft: =4
             PaddingRight: =4

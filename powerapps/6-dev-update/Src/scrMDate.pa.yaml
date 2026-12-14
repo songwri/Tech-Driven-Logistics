@@ -292,6 +292,7 @@ Screens:
             Y: =132
             Width: =44
             Height: =40
+            DisplayMode: =If(gMonth < DateAdd(Date(Year(EarliestBase), Month(EarliestBase), 1), 11, TimeUnit.Months), DisplayMode.Edit, DisplayMode.Disabled)
       - lblMdWd0:
           Control: Label@2.5.1
           Properties:

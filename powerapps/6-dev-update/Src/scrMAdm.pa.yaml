@@ -21,7 +21,7 @@ Screens:
       Fill: =cBg
       OnVisible: |-
         =If(IsBlank(gAdminSite), Navigate(scrMTour, ScreenTransition.None));  // 관리자가 아니면 들어올 수 없음
-        Refresh(VisitRequests);
+        Refresh(VisitRequests); Refresh(VisitAttendees);  // 상세의 참석자 목록도 새로
         If(IsBlank(gMAdmTab), Set(gMAdmTab, "wait"));
         // 관리자 메일의 예약 링크(?requestNo=)로 휴대폰에서 열면 그 예약 상세로 (PC 예약 화면과 같은 gDeepDone)
         If(
@@ -83,7 +83,7 @@ Screens:
             HoverFill: =RGBA(42, 47, 56, 1)
             PressedColor: =RGBA(201, 206, 214, 1)
             PressedFill: =RGBA(42, 47, 56, 1)
-            OnSelect: =Refresh(VisitRequests); Notify("새로 읽었습니다", NotificationType.Success)
+            OnSelect: =Refresh(VisitRequests); Refresh(VisitAttendees); Notify("새로 읽었습니다", NotificationType.Success)
             PaddingBottom: =0
             PaddingLeft: =0
             PaddingRight: =4

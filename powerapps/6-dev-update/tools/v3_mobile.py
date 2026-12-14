@@ -130,6 +130,10 @@ if True:
     set_prop('scrMInfo', 'lblBookMissingM', 'Text', _miss, '휴대폰 빠진 필수 항목: PC 수식')
     set_prop('scrMInfo', 'galMiInd', 'Items', _ind_items, '휴대폰 업종 목록: PC 와 같음')
     set_prop('scrMInfo', 'galMiPur', 'Items', _pur_items, '휴대폰 방문 목적 목록: PC 와 같음')
+    # 신청 담당자 칸 처음 값(내 이름 · 직책 · 부서 · 연락처 · 메일)은 PC 신청 화면과 같은 수식 (앱마다 내 정보 변수가 달라서)
+    for _k in sorted(_mob):
+        if _k.startswith('txtHost') and _k.endswith('M') and 'Default' in ((_pc.get(_k[:-1]) or [{}])[0].get('Properties') or {}):
+            set_prop('scrMInfo', _k, 'Default', _mi(_pc[_k[:-1]][0]['Properties']['Default'], f'{_k[:-1]} 처음 값'), f'휴대폰 {_k} 처음 값: PC 와 같음')
     assert 'scrMInfo' not in _locs, f'휴대폰 신청: PC 신청 수식이 화면 변수를 씀 {_locs.get("scrMInfo")}'
 
     # ---- 4-1) PC 예약 화면(scrAdmin) → 휴대폰 예약 관리 ----

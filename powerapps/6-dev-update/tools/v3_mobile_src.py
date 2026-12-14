@@ -344,7 +344,8 @@ md = topbar(S, '날짜와 시간', back='=Navigate(scrMTour, ScreenTransition.Un
     lbl('lblMdMonth', '=Year(gMonth) & "년 " & Month(gMonth) & "월"', f'={PAD + 52}', f'={TOP + 76}', f'=mW - {2 * PAD + 104}', '=40', size=17,
         weight='Semibold', align='Center'),
     btn('btnMdNext', '="›"', f'=mW - {PAD + 44}', f'={TOP + 76}', '=44', '=40', '=' + MONTH_GO.format(d=1), size=20, fill='cSurface',
-        color='cInk', border='=cLine', hover='=cSoft', weight='Normal', padl=0),
+        color='cInk', border='=cLine', hover='=cSoft', weight='Normal', padl=0,
+        mode='=If(gMonth < DateAdd(Date(Year(EarliestBase), Month(EarliestBase), 1), 11, TimeUnit.Months), DisplayMode.Edit, DisplayMode.Disabled)'),  # PC 와 같이 12달까지
 ] + [lbl(f'lblMdWd{i}', f'="{d}"', f'={PAD} + {CW} * {i}', f'={TOP + 128}', f'={CW}', '=20', size=12, align='Center',
          color='cInk2' if 0 < i < 6 else 'cInk3') for i, d in enumerate('일월화수목금토')] + [
     gal('galMdCal', '=CalDays', f'={PAD}', f'={CAL_Y}', FULL, f'={6 * CELL_H}', CELL_H, CAL_ITEMS, wrap=7,
@@ -547,7 +548,7 @@ mn = topbar(S, '신청 완료') + [
     btn('btnMnMail', '="메일로 보내기"', f'={PAD + 16} + (mW - {2 * PAD + 32} - 8) / 2 + 8', f'={TOP + 368}',
         f'=(mW - {2 * PAD + 32} - 8) / 2', '=44', '=' + MAIL, size=14, fill='cSurface', color='cPrimary', border='=cPrimary', hover='=cSel'),
     btn('btnMnMy', '="내 신청 보기"', f'={PAD}', f'={TOP + 444}', FULL, '=48',
-        '=Set(gMyPick, gNo); Navigate(scrMMy, ScreenTransition.None)', size=15, hover='=cPrimaryHover', pressed='=cInk'),
+        '=Set(gMyPick, gNo); Set(gMMyTab, "open"); Navigate(scrMMy, ScreenTransition.None)', size=15, hover='=cPrimaryHover', pressed='=cInk'),
     btn('btnMnNew', '="새로 신청하기"', f'={PAD}', f'={TOP + 500}', FULL, '=48', '=Set(gNeedReset, true); Navigate(scrMTour, ScreenTransition.None)',
         size=15, fill='cSurface', color='cInk', border='=cLine', hover='=cSoft', weight='Normal'),
 ]
@@ -645,7 +646,7 @@ def admtab(name, key, text, i):
 
 
 ma = topbar(S, '예약 관리') + [
-    btn('btnMaRef', '="새로고침"', '=mW - 92', '=12', '=80', '=32', '=Refresh(VisitRequests); Notify("새로 읽었습니다", NotificationType.Success)',
+    btn('btnMaRef', '="새로고침"', '=mW - 92', '=12', '=80', '=32', '=Refresh(VisitRequests); Refresh(VisitAttendees); Notify("새로 읽었습니다", NotificationType.Success)',
         size=12, fill='=Color.Transparent', color='RGBA(201, 206, 214, 1)', border='=RGBA(74, 82, 94, 1)', hover='=RGBA(42, 47, 56, 1)',
         weight='Normal', padl=0),
     admtab('btnMaWait', 'wait', f'="승인 대기 " & {N_P}', 0),
@@ -658,7 +659,7 @@ ma = topbar(S, '예약 관리') + [
 ] + tabbar(S, 'Adm')
 check_text('btnMaWait', '="승인 대기 00"', 13, f'={TABW}', True, pad=8)
 MA_VIS = ('=If(IsBlank(gAdminSite), Navigate(scrMTour, ScreenTransition.None));  // 관리자가 아니면 들어올 수 없음\n'
-          'Refresh(VisitRequests);\n'
+          'Refresh(VisitRequests); Refresh(VisitAttendees);  // 상세의 참석자 목록도 새로\n'
           'If(IsBlank(gMAdmTab), Set(gMAdmTab, "wait"));\n'
           '// 관리자 메일의 예약 링크(?requestNo=)로 휴대폰에서 열면 그 예약 상세로 (PC 예약 화면과 같은 gDeepDone)\n'
           'If(\n'
