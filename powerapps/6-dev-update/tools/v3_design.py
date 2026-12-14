@@ -687,7 +687,8 @@ def img(name, ind, **p):
 
 
 # 12-1 이름 붙인 수식: 로고 · 체크 그림 · KPI 추이선
-_logo = _b64.b64encode(open(os.path.join(_TOOLS, '..', '..', '..', 'public', 'tdl-logo-light.png'), 'rb').read()).decode()
+# 12/14 로고는 LAB 줄을 뺀 TDL 글자만 (tools/templates/tdl-wordmark-light.png = public/tdl-logo-light.png 위 162 줄)
+_logo = _b64.b64encode(open(os.path.join(_TOOLS, 'templates', 'tdl-wordmark-light.png'), 'rb').read()).decode()
 ap = mfiles[yname('App')].decode('utf-8')
 m_ = re.search(r'\n( *)HeatMax = [^\n]*\n', ap)
 ind = m_.group(1)
@@ -707,7 +708,7 @@ def spark(name, val):
 
 
 NEW_F2 = [
-    '// [PA 전용] 그림 부품용: 머리말 로고(웹 tdl-logo-light.png), 통계 KPI 12개월 추이선, 신청 완료 체크 그림 · 웹은 로고 그림만 같음',
+    '// [PA 전용] 그림 부품용: 머리말 로고(TDL 글자만, 웹 로고에서 LAB 줄을 뺌), 통계 KPI 12개월 추이선, 신청 완료 체크 그림 · 웹은 로고 그림만 같음',
     f'LogoLight = "data:image/png;base64,{_logo}";',
     spark('Spark0', 'CountIf(StatYearBase, Month(VisitDate) = Value)'),
     spark('Spark1', 'CountIf(StatYearBase, Month(VisitDate) = Value && (Status = "승인" || Status = "완료"))'),
@@ -725,7 +726,7 @@ edit('App', m_.group(0), m_.group(0) + ''.join(ind + l + '\n' for l in NEW_F2), 
 for s_ in ALL_SCR:
     t_ = mfiles[yname(s_)].decode('utf-8')
     nm = re.search(r'- (hdrTitle\w+):\n', t_).group(1)
-    after(s_, nm, img('imgLogo' + nm[len('hdrTitle'):], 6, Image='=LogoLight  // [PA 전용] 웹 로고 그림(흰 글자) · 웹은 같은 그림 파일', X='=24', Y='=13', Width='=75', Height='=30',
+    after(s_, nm, img('imgLogo' + nm[len('hdrTitle'):], 6, Image='=LogoLight  // [PA 전용] 로고는 TDL 글자만(웹 로고에서 LAB 줄을 뺌, 3개 센터 예약이라서) · 웹은 TDL LAB 로고', X='=24', Y='=13', Width='=75', Height='=30',
                       Tooltip='="TDL · Tech Driven Logistics"'), f'{nm} → 로고 그림')
     delete(s_, nm, f'{nm} 글자 삭제')
 

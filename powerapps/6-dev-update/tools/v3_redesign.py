@@ -1720,7 +1720,7 @@ _intro = ("<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.or
           "</svg>")
 _bandA = ("<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 300 64'>"
           "<rect x='126' y='10' width='48' height='8' rx='4' fill='rgb(247,246,245)'/>"
-          f"<image x='22' y='26' width='70' height='28' href='data:image/png;base64,{_logo_l}' xlink:href='data:image/png;base64,{_logo_l}'/>"
+          f"<image x='22' y='30' width='70' height='19' href='data:image/png;base64,{_logo_w}' xlink:href='data:image/png;base64,{_logo_w}'/>"
           "<rect x='22' y='62' width='256' height='2' fill='rgb(167,43,43)'/></svg>")
 _ap = mfiles[yname('App')].decode('utf-8')
 _m = re.search(r'\n( *)TpRows = [^\n]*\n', _ap)

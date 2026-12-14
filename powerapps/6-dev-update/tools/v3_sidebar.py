@@ -166,7 +166,7 @@ for _nm in ms_order:
                                      'Fill': '=cHeader  // [PA 전용] 왼쪽 메뉴(사이드바) · 웹은 위쪽 머리말 메뉴'})]
     for _n, _b in _side:
         if _n.startswith('imgLogo'):
-            for k, v in (('X', '=24'), ('Y', '=24'), ('Width', '=75'), ('Height', '=30')):
+            for k, v in (('X', '=24'), ('Y', '=28'), ('Width', '=80'), ('Height', '=22')):   # 로고 TDL 글자만 (가로 3.7 : 1)
                 _b = _sb_setp(_b, k, v)
             _sb.append(_b)
     _sb.append(_sb_lbl(f'lblSideApp{_S}', {'Text': '="방문 예약"', 'X': '=24', 'Y': '=60', 'Width': '=168', 'Height': '=18', 'Size': '=12',

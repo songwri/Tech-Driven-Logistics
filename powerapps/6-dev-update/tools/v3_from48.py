@@ -77,7 +77,36 @@ _ap = _ap.replace(_m.group(0), _m.group(1) + 'IntroSvg = "' + G['_svg_uri'](G['_
 G['mfiles'][G['yname']('App')] = _ap.encode('utf-8')
 for _c in ('lblIntroTitle', 'lblIntroSub'):
     G['set_prop']('scrIntro', _c, 'Text', G['ours']('scrIntro', _c, 'Text'), f'시작 화면 {_c} 글자')
-G['log'].append('시작 화면: 로고 TDL 글자만, TDL 방문 예약 + 센터 이름')
+for _k, _v in (('PassBand', G['_svg_uri'](G['_bandA'])),):
+    _m = re.search(r'(?m)^( *)' + _k + r' = "[^"]*";$', _ap)
+    assert _m, _k
+    _ap = _ap.replace(_m.group(0), _m.group(1) + f'{_k} = "{_v}";', 1)
+import base64 as _b64x
+_m = re.search(r'(?m)^( *)LogoLight = "[^"]*";$', _ap)
+assert _m, 'LogoLight 없음'
+_ap = _ap.replace(_m.group(0), _m.group(1) + 'LogoLight = "data:image/png;base64,'
+                  + _b64x.b64encode(open(os.path.join(T, 'templates', 'tdl-wordmark-light.png'), 'rb').read()).decode() + '";', 1)
+G['mfiles'][G['yname']('App')] = _ap.encode('utf-8')
+# 왼쪽 메뉴 로고 칸: v3_sidebar.py 의 지금 값, 주석
+_sbg = dict(re.findall(r"\('(X|Y|Width|Height)', '=(\d+)'\)", re.search(r"if _n.startswith\('imgLogo'\):\n\s*for k, v in \(([^\n]*)\):", src('v3_sidebar.py')).group(1)))
+_dc = re.search(r"Image='=LogoLight  (//[^']*)'", src('v3_design.py')).group(1)
+_nl = 0
+for _nm in G['ms_order']:
+    _p = _nm.replace('\\', '/')
+    if not (_p.startswith('Src/') and _p.endswith('.pa.yaml')):
+        continue
+    _t = G['mfiles'][_nm].decode('utf-8')
+    for _mm in list(re.finditer(r'(?m)^      - imgLogo\w*:\n(?:(?!      - ).*\n)*', _t)):
+        _b = _mm.group(0)
+        _b2 = _b
+        for _kk, _vv in _sbg.items():
+            _b2 = re.sub(r'(?m)^(            ' + _kk + r': =)\d+$', r'\g<1>' + _vv, _b2)
+        _b2 = re.sub(r'(?m)^(            Image: =LogoLight)  //.*$', lambda m: m.group(1) + '  ' + _dc, _b2)
+        _t = _t.replace(_b, _b2, 1)
+        _nl += 1
+    G['mfiles'][_nm] = _t.encode('utf-8')
+assert _nl >= 10, _nl
+G['log'].append(f'시작 화면, 요약 카드 머리, 왼쪽 메뉴 로고({_nl}곳): TDL 글자만')
 # --- 가운데 점 정리 (같은 결과면 그대로)
 exec(compile(src('v3_nodots.py'), 'v3_nodots.py', 'exec'), G)
 # --- 사이드바 아이콘 정의만
