@@ -17,7 +17,11 @@ Screens:
   scrMDate:
     Properties:
       Fill: =cBg
-      OnVisible: =ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))  // 들어올 때마다 마감 정보를 새로 읽음
+      OnVisible: |-
+        =// 달이 비어 있거나 예약 가능한 첫 달보다 앞이면 첫 달로 (비어 있으면 1900년 1월로 보임)
+        If(IsBlank(gMonth) || gMonth < Date(Year(EarliestBase), Month(EarliestBase), 1), Set(gMonth, Date(Year(EarliestBase), Month(EarliestBase), 1)));
+        // 들어올 때마다 마감 정보를 새로 읽음
+        ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))
       Height: =Max(mH, 866)
     Children:
       - recTopMD:

@@ -361,7 +361,10 @@ md = topbar(S, '날짜와 시간', back='=Navigate(scrMTour, ScreenTransition.Un
         hover='=cPrimaryHover', pressed='=cInk', mode=f'=If({NEXT_OK}, DisplayMode.Edit, DisplayMode.Disabled)'),
 ]
 MD_H = SLOT_Y + 30 + 3 * 72 + 12 + 52 + 24
-MD_VIS = '=ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))  // 들어올 때마다 마감 정보를 새로 읽음'
+MD_VIS = ('=// 달이 비어 있거나 예약 가능한 첫 달보다 앞이면 첫 달로 (비어 있으면 1900년 1월로 보임)\n'
+          'If(IsBlank(gMonth) || gMonth < Date(Year(EarliestBase), Month(EarliestBase), 1), Set(gMonth, Date(Year(EarliestBase), Month(EarliestBase), 1)));\n'
+          '// 들어올 때마다 마감 정보를 새로 읽음\n'
+          'ClearCollect(colBusy, Filter(TourBusy, MonthKey = Text(gMonth, "yyyy-mm")))')
 
 # ================================================================ 3. scrMInfo 방문 정보 · 신청
 S = 'MI'
