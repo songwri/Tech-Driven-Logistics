@@ -8,6 +8,7 @@
 | `Src/App.pa.yaml` | App 의 Formulas · OnStart · StartScreen (개발자 원본에서 바뀐 부분만 고침) |
 | `Src/scrBook · scrDone · scrMy · scrAdmin · scrCalendar · scrStats · scrData .pa.yaml` | 기존 화면 7개 수정본 |
 | `Src/scrGuest · scrGuestAdmin · scrGuides .pa.yaml` | 새 화면 3개 (방명록 · 방명록 관리 · 가이드 배정) |
+| `Src/scrMTour · scrMDate · scrMInfo · scrMDone · scrMMy · scrMAdm · scrMAdmDetail · scrMAdmMail .pa.yaml` | 휴대폰 세로 화면 8개, 방문 신청 5개 + 관리자 예약 관리 3개 (12/14, `tools/v3_mobile_src.py` 가 만들고 `tools/v3_mobile.py` 가 빌드 때 넣음). 신청, 승인 수식은 빌드 때 PC 신청, 예약 화면에서 옮기므로 **붙여넣기(1-B)로는 휴대폰 신청, 승인이 되지 않음**, 가져오기 zip 으로 |
 
 > 공개 저장소라 회사 주소(SharePoint 사이트 · Forms 링크)는 `Src/` 에서 자리표시로 바꿔 두었습니다. 가져오기 zip(1-A)에는 실제 값이 들어 있습니다.
 > 붙여넣기(1-B)로 할 때는 `FormsPrefillUrl` 을 개발자 앱의 실제 값, `GuestbookListUrl` 을 실제 Guestbook 목록 주소로 바꿔 주세요.

@@ -519,6 +519,8 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | 수기 등록 참석자: 이메일을 넣으면 참석자에게 Forms 링크 발송(참석자가 직접 동의 · 입력) · 방명록 메일은 수기 건마다 보냄/보내지 않음 선택(`FeedbackMailOn`) | `6-dev-update` scrAdmin `conEdit` `txtEdAttMail` · `galEdMail`, 흐름 TDLVisitSubmitted · TDLVisitDecision | 수기 등록 창에서 방문자 명단 직접 입력 + 체크 |
 | 방명록 엑셀은 SharePoint 목록 내보내기로 | `scrGuestAdmin` btnGbAdmExcel, `App.Formulas` `GuestbookListUrl` | 화면에서 바로 엑셀 파일 |
 | 시작 화면 (로고 + 준비 막대 약 2초 뒤 신청 화면, 누르면 바로) | `6-dev-update/Src/scrIntro.pa.yaml`, `App.Formulas` `IntroSvg`, `App.StartScreen` | 없음 (바로 신청 페이지) |
+| 왼쪽 메뉴(사이드바): 위 머리말 메뉴를 왼쪽 216 폭 메뉴로 옮기고 캔버스 폭 1366 → 1582, 맨 위에 화면 제목, 신청 요약 카드는 흰 카드 + 짙은 머리띠 | `6-dev-update/tools/v3_sidebar.py` (빌드 맨 끝), 각 화면 `recSide*` · `nav*` · `lblPageTitle*` | 위쪽 머리말 메뉴 |
+| 휴대폰 세로 화면 8개(투어 고르기, 날짜와 시간, 방문 정보와 신청, 신청 완료, 내 신청, 관리자용 예약 관리 목록, 예약 상세, 승인 / 거절 / 일정 취소 / 방문 완료 메일 확인). 시작 화면에서 창 폭 700 미만(`IsPhone`)이면 휴대폰 화면으로, 아래 메뉴(방문 신청, 내 신청, 관리자만 예약 관리와 대기 건수, PC 화면). 관리자 메일 예약 링크를 휴대폰에서 열면 휴대폰 예약 상세로. 처리 수식, 단추 보이는 조건, 사유 기본값, 메일 제목, 자주 쓰는 문구는 빌드 때 PC 예약 화면 것을 옮겨 씀. 담당자 전화, 메일 단추. 신청 저장 수식은 빌드 때 PC 신청 화면 것을 옮겨 씀. 신청 완료의 [메일로 보내기], 링크 복사, PC 화면 단추 | `6-dev-update/Src/scrMTour` · `scrMDate` · `scrMInfo` · `scrMDone` · `scrMMy` · `scrMAdm` · `scrMAdmDetail` · `scrMAdmMail` (`tools/v3_mobile_src.py` 가 만듦), `tools/v3_mobile.py` (빌드 맨 끝), 앱 수식 `mW` · `mH` · `IsPhone` · `mTabN` · `IcMonitor*` | 같은 페이지가 화면 폭에 맞춰 바뀜(반응형) |
 | 공휴일 목록이 끝난 해 뒤 날짜 닫기 · 관리자 알림 | `App.Formulas` `HolidayLastYear`, `scrBook` galCal, `scrAdmin` OnVisible (개발자 버전: `App.Formulas` `CalDays` 와 `HolidayLastYear`, `scrAdmin` OnVisible) | 공휴일 자동 계산 |
 | (개발자 버전) 내 신청 진행 중 / 지난 신청 탭 · 4단계 진행 표시 · 거절 시 다시 신청 | `scrMy`, `App.Formulas` `MyShow` | 웹에는 내 신청 화면이 없음 |
 | (개발자 버전) 신청 완료 화면 '참석자에게 메일로 전달하기' (링크 주소를 보여 주지 않고 메일 작성창을 엶) | `scrDone` `btnCopy` | 웹에는 없음 |
@@ -534,8 +536,7 @@ YAML 구조 · 컨트롤 이름 중복 · 수식 괄호는 스크립트로 검�
 | (개발자 버전) 예약 화면 오른쪽에 늘 '다가오는 방문'(확정 · 대기 전환, 날짜순). 누르면 서랍에서 상세 · 승인 · 거절. 대기 줄마다 [승인] 단추로 바로 승인 메일 미리보기. 큰 달력은 그 자리만큼 좁힘 | `tools/v3_redesign.py` R12 · R14 (`scrAdmin` galUp · btnUpApprove · btnUpOk · btnUpWait, 변수 gUpMode) | 없음 |
 | (개발자 버전) 내 신청: 고른 신청의 투어 색 틀, 목록 카드 왼쪽 띠 = 투어 색 | `tools/v3_redesign.py` R12 (`scrMy` recMyFrame · recMySel) | 없음 |
 | (개발자 버전) 통계 담당(실)별 건수는 위 8개까지만 보임 (규칙은 웹과 같음: 적은 이름 그대로, 기타 · 미입력 제외) | `tools/v3_redesign.py` R17 (`scrStats` galDiv) | 웹은 전부 표시 |
-| (개발자 버전) 투어 고르기 팝업: 새 신청마다 먼저 떠서 투어를 고른 뒤 ① 날짜부터 입력, 띠의 [투어 바꾸기]로 다시 엶 | `tools/v3_redesign.py` R15 (`scrBook` galTourPick · btnTourChange, 변수 gShowTourPick) | 맨 위 투어 칸에서 고름 |
-| (개발자 버전) 투어 고르기 팝업이 투어 수에 맞춰 크기가 변하고 카드마다 색 동그라미 · 시간 칩 · [선택하기] 표시 | `tools/v3_redesign.py` R18 (`scrBook` galTourPick · 앱 수식 TpRows · TpH · TpY) | 없음 |
+| (개발자 버전) 투어 고르기 화면: 새 신청마다 먼저 신청 화면을 가리고 떠서 투어를 고른 뒤 ① 날짜부터 입력, 띠의 [투어 바꾸기]로 다시 엶. 위 짙은 머리띠 + 센터 위치 그림, 단독 투어 · 복합 투어 두 줄, 카드마다 센터 알약, 시화MTV 투어는 열기 전 '오픈 준비 중' | `tools/v3_redesign.py` R28 (`scrBook` galTpOne · galTpMulti · btnTourChange, 앱 수식 TpMapOpen · TpMapSoon, 변수 gShowTourPick) | 맨 위 투어 칸에서 고름 |
 | (개발자 버전) 필수 항목을 모두 채우면 [신청하기] 둘레 테두리가 번져 나가는 효과 | `tools/v3_redesign.py` R18 (`scrBook` imgNextPulse · 앱 수식 PulseSvg) | 웹은 같은 효과를 CSS(hotspot-pulse)로 |
 | (개발자 버전) 비어 있는 필수 칸은 연한 노랑 음영 + 노랑 테두리, 채우면 흰색(자동으로 들어간 칸과 구분) · 신청하기 효과는 흰색 테두리 | `tools/v3_redesign.py` R19 (`scrBook` 필수 입력 칸 Fill · BorderColor, 앱 수식 cReqBg · cReqLine) | 웹은 빈 칸 표시가 다름 |
 | (개발자 버전) 투어 언어를 '가이드 안내 언어(필수)' 와 '고객사 통역(선택, 직접 준비해 옴 체크)' 두 줄로 나누고 설명 줄 표시 | `tools/v3_redesign.py` R22 (`scrBook` lblInterpNote 등) | 웹은 두 칸을 같은 이름으로 따로 보여줌 |

@@ -1789,6 +1789,8 @@ _hint = dict(Size='=12', Color='=cInk2', Wrap='=false', Height='=18', X='=28', W
 for nm in ('shCardBiz', 'cardBiz'):
     put_prop(B, nm, 'Height', f'=If({EXT}, 804, 722){P}', '④ 카드 높이')
 put_prop(B, 'conBookPage', 'Height', f'=If({EXT}, 2052, 1894){P}', '신청 화면 길이')
+# 12/10: 투어 색 틀이 ④ 카드(cardBiz) 끝 + 16 까지 내려오게 (카드 높이를 바꿔도 따라감)
+put_prop(B, 'recTourFrame', 'Height', '=cardBiz.Y + cardBiz.Height + 16 - Self.Y', '투어 색 틀 높이')
 
 
 def _head(name, req, text, y, err_key=None):
@@ -1916,13 +1918,13 @@ _ap = mfiles[yname('App')].decode('utf-8')
 _m = re.search(r'\n( *)// ---------- 3\. 투어 ----------\n', _ap)
 _ind = _m.group(1)
 _SITE = ['// 장소(센터) 색: 투어 색은 가는 센터 색으로 정함, 여러 센터 투어는 센터 색을 나란히 · 웹 src/lib/visit.ts PLACE_COLOR 와 같음',
-         '// 새 센터가 생기면 예비 색을 씀: 갈색 9C6644 (글자 85522F), 올리브 6E7B1F (글자 56601A). 빨강은 브랜드 전용이라 쓰지 않음',
+         '// 시화MTV 는 청록, 보라와 한눈에 갈리도록 갈색 (12/10, 예전 남색 3D5A80). 새 센터가 생기면 예비 색: 올리브 6E7B1F (글자 56601A), 남색 3D5A80. 빨강은 브랜드 전용이라 쓰지 않음',
          'cSiteC = ColorValue("#1A8FA0");      // 메가와이즈 센터 (청록)',
          'cSiteCInk = ColorValue("#126F7C");   // 메가와이즈 작은 글자용 (옅은 바탕 위 대비 5.1)',
          'cSiteL = ColorValue("#7C5CC4");      // TDL Lab (보라)',
          'cSiteLInk = ColorValue("#6447AE");   // TDL Lab 작은 글자용',
-         'cSiteM = ColorValue("#3D5A80");      // 시화MTV (남색)',
-         'cSiteMInk = ColorValue("#3D5A80");   // 시화MTV 작은 글자용']
+         'cSiteM = ColorValue("#9C6644");      // 시화MTV (갈색)',
+         'cSiteMInk = ColorValue("#85522F");   // 시화MTV 작은 글자용']
 edit('App', _m.group(0), _m.group(0) + ''.join(_ind + l + '\n' for l in _SITE), why='장소 색 토큰')
 # Color = 첫 센터 색, Color2 · Color3 = 둘째 · 셋째 센터 색(한 곳이면 같은 색), N = 센터 수, Ink = 글자 색
 _TC = {'lab': ('cSiteL', 'cSiteL', 'cSiteL', 1, 'cSiteLInk'), 'center': ('cSiteC', 'cSiteC', 'cSiteC', 1, 'cSiteCInk'),
@@ -2029,6 +2031,119 @@ for h, tok in (('#1A8FA0', 'cSiteC'), ('#7C5CC4', 'cSiteL'), ('#3D5A80', 'cSiteM
 edit('scrStats', '{k: t.Name, v: CountIf(StatBase, Tour = t.Id), c: t.Color}', '{k: t.Name, v: CountIf(StatBase, Tour = t.Id), c: If(t.N > 1, cInk2, t.Color)}',
      why='통계 투어 막대: 여러 센터 투어는 중립')
 log.append('R27 투어 색 = 장소 색, 여러 센터 투어는 센터 색 나란히')
+
+# =====================================================================================================
+# R28. 12/10 투어 고르기 화면 새로 (신청 화면 위 팝업 → 신청 화면을 가리는 전용 화면)
+#   - 신청 화면이 비쳐 보이는 팝업 대신 본문 칸 전체를 덮는 투어 고르기 화면 (왼쪽 메뉴는 그대로 보임)
+#   - 위 짙은 머리띠: 제목 한 줄 + 센터 위치 그림 (12/10 설명 글 · 묶음 부제 · 아래 안내 줄은 빼고 담백하게)
+#     센터 위치 그림(메가와이즈 · TDL Lab 같은 건물, 시화MTV 떨어진 센터, 시화 열기 전에는 흐리게)
+#   - 아래 두 줄: 단독 투어(한 센터) 3칸, 복합 투어(여러 센터) 3칸. 시화MTV 가 들어간 투어는 열기 전 '오픈 준비 중' 으로 흐리게 보이고 고를 수 없음
+#   - 카드: 센터 알약(센터 색 칸을 이어 붙인 알약, 12/9 시안 A) + 투어 이름 + 설명 + 소요 시간 + 선택 상태
+# =====================================================================================================
+_tp_start = mfiles[yname(B)].decode('utf-8').index('      - scrimTour:\n')
+_tp_txt = mfiles[yname(B)].decode('utf-8')
+_tp_end = _tp_txt.index(block(B, 'lblTpMtv')) + len(block(B, 'lblTpMtv'))
+_tp_old = _tp_txt[_tp_start:_tp_end]
+_tp_sel = 'If(ThisItem.Id <> gTour.Id, Set(gTour, ThisItem); Set(gDate, Blank()); Set(gDateKey, ""); Set(gSlot, NoSlot)); Set(gShowTourPick, false)'
+assert _tp_sel in _tp_old
+
+# 머리띠 그림: 센터 위치 (열림 / 준비 중 두 가지)
+def _tp_map(mtv_open):
+    mo = '1' if mtv_open else '0.4'
+    lab = '시화MTV' if mtv_open else '시화MTV, 오픈 준비 중'
+    f = "font-family='Segoe UI, Malgun Gothic, sans-serif'"
+    return ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 184'>"
+            "<rect x='24' y='28' width='300' height='128' rx='16' fill='none' stroke='rgb(74,82,94)' stroke-width='1.5'/>"
+            f"<text x='44' y='54' {f} font-size='12' fill='rgb(154,161,170)'>같은 건물</text>"
+            "<line x1='112' y1='100' x2='236' y2='100' stroke='rgb(90,98,110)' stroke-width='2'/>"
+            "<circle cx='96' cy='100' r='20' fill='rgb(26,143,160)' opacity='0.22'/><circle cx='96' cy='100' r='9' fill='rgb(26,143,160)'/>"
+            "<circle cx='252' cy='100' r='20' fill='rgb(124,92,196)' opacity='0.22'/><circle cx='252' cy='100' r='9' fill='rgb(124,92,196)'/>"
+            f"<text x='96' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>메가와이즈 센터</text>"
+            f"<text x='252' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>TDL Lab</text>"
+            f"<g opacity='{mo}'>"
+            "<path d='M 324 100 C 392 44, 476 44, 532 92' fill='none' stroke='rgb(90,98,110)' stroke-width='2' stroke-dasharray='5 7'/>"
+            "<circle cx='548' cy='100' r='20' fill='rgb(196,140,100)' opacity='0.22'/><circle cx='548' cy='100' r='9' fill='rgb(196,140,100)'/>"
+            f"<text x='548' y='138' text-anchor='middle' {f} font-size='13' fill='rgb(230,232,235)'>{lab}</text></g></svg>")
+
+
+_ap28 = mfiles[yname('App')].decode('utf-8')
+_m28 = re.search(r'\n( *)TpRows = [^\n]*\n', _ap28)
+edit('App', _m28.group(0), '\n' + _m28.group(1) + '// [PA 전용] 투어 고르기 화면 머리 그림(센터 위치, 시화MTV 열기 전에는 흐리게) · 웹에는 없음\n'
+     + _m28.group(1) + f'TpMapOpen = "{_svg_uri(_tp_map(True))}";\n' + _m28.group(1) + f'TpMapSoon = "{_svg_uri(_tp_map(False))}";\n' + _m28.group(0)[1:],
+     why='투어 고르기 머리 그림')
+
+_V = '=gShowTourPick'
+_OPEN = '(MtvEnabled || !ThisItem.Mtv)'
+_SELT = 'ThisItem.Id = gTour.Id'
+# 알약 칸: 이름 · 진한 색 · 폭 (Size 11 Semibold 기준 글자 폭 + 좌우 12)
+_P1 = 'If(ThisItem.Id = "lab", "TDL Lab", ThisItem.Id = "mtv", "시화MTV", "메가와이즈")'
+_P2 = 'If(ThisItem.Id = "center_mtv", "시화MTV", "TDL Lab")'
+_P3 = '"시화MTV"'
+
+
+def _ink(n):
+    return f'Switch({n}, "메가와이즈", cSiteCInk, "TDL Lab", cSiteLInk, cSiteMInk)'
+
+
+def _pw(n):
+    return f'If({n} = "메가와이즈", 84, 68)'
+
+
+def _tp_card(sfx):
+    c = []
+    TW = 'Parent.TemplateWidth - 16'
+    c.append(rect(f'recTpc{sfx}', 10, X='=0', Y='=0', Width=f'={TW}', Height='=168',
+                  Fill=f'=If(!{_OPEN}, cSoft, {_SELT}, If(ThisItem.N > 1, cSoft, ColorFade(ThisItem.Color, 0.92)), cSurface)',
+                  BorderColor=f'=If({_SELT}, If(ThisItem.N > 1, cInk2, ThisItem.Color), cLine)', BorderThickness=f'=If({_SELT}, 2, 1)',
+                  OnSelect='=Select(Parent)'))
+    for k, (nm, cond) in enumerate([(_P1, 'true'), (_P2, 'ThisItem.N >= 2'), (_P3, 'ThisItem.N >= 3')], 1):
+        x = '=20' if k == 1 else (f'=22 + {_pw(_P1)}' if k == 2 else f'=24 + {_pw(_P1)} + {_pw(_P2)}')
+        last = {1: 'ThisItem.N = 1', 2: 'ThisItem.N = 2', 3: 'true'}[k]
+        rl = '=11' if k == 1 else '=0'
+        rr = f'=If({last}, 11, 0)'
+        c.append(btn(f'btnTpcP{k}{sfx}', 10, f'={nm}', fill=f'=If({_OPEN}, {_ink(nm)}, ColorFade({_ink(nm)}, 0.55))', color='=cWhite',
+                     X=x, Y='=22', Width=f'={_pw(nm)}', Height='=22', Size='=11', PaddingLeft='=0', PaddingRight='=0',
+                     RadiusTopLeft=rl, RadiusBottomLeft=rl, RadiusTopRight=rr, RadiusBottomRight=rr,
+                     HoverFill=f'=If({_OPEN}, {_ink(nm)}, ColorFade({_ink(nm)}, 0.55))', PressedFill=f'=If({_OPEN}, {_ink(nm)}, ColorFade({_ink(nm)}, 0.55))',
+                     HoverColor='=cWhite', PressedColor='=cWhite', Visible=f'={cond}', OnSelect='=Select(Parent)'))
+    c.append(lbl(f'lblTpcName{sfx}', 10, Text='=ThisItem.Name', X='=20', Y='=58', Width=f'={TW} - 40', Height='=26', Size='=16',
+                 FontWeight='=FontWeight.Semibold', Color=f'=If({_OPEN}, cInk, cInk3)', Wrap='=false', OnSelect='=Select(Parent)'))
+    c.append(lbl(f'lblTpcDesc{sfx}', 10, Text='=Substitute(ThisItem.Desc, ", " & ThisItem.Hours, "")', X='=20', Y='=86', Width=f'={TW} - 40',
+                 Height='=20', Size='=13', Color=f'=If({_OPEN}, cInk2, cInk3)', Wrap='=false', OnSelect='=Select(Parent)'))
+    c.append(rect(f'recTpcLine{sfx}', 10, X='=20', Y='=120', Width=f'={TW} - 40', Height='=1', Fill='=cLine', OnSelect='=Select(Parent)'))
+    c.append(lbl(f'lblTpcHours{sfx}', 10, Text='=ThisItem.Hours', X='=20', Y='=132', Width='=160', Height='=20', Size='=12',
+                 Color='=cInk2', Wrap='=false', OnSelect='=Select(Parent)'))
+    c.append(lbl(f'lblTpcGo{sfx}', 10, Text=f'=If(!{_OPEN}, "오픈 준비 중", {_SELT}, "선택됨", "선택하기")', X=f'={TW} - 180', Y='=132',
+                 Width='=160', Height='=20', Size='=12', Align='=Align.Right', FontWeight='=FontWeight.Semibold', Wrap='=false',
+                 Color=f'=If(!{_OPEN}, cInk3, {_SELT}, cPrimary, cInk)', OnSelect='=Select(Parent)'))
+    return c
+
+
+_hint_c = 'RGBA(154, 161, 170, 1)'
+_tp_new = ''.join([
+    rect('recTpBg', 6, X='=0', Y='=0', Width='=1366', Height='=768', Fill='=cBg  // [PA 전용] 투어 고르기 화면(신청 화면을 가림, 단독, 복합 투어 나눔) · 웹은 맨 위 투어 칸에서 고름',
+         OnSelect='=false', Visible=_V),
+    rect('recTpHero', 6, X='=0', Y='=0', Width='=1366', Height='=216', Fill='=cHeader', Visible=_V),
+    img('imgTpMap', 6, Image='=If(MtvEnabled, TpMapOpen, TpMapSoon)', X='=700', Y='=16', Width='=640', Height='=184', Visible=_V,
+        Tooltip='="메가와이즈 센터와 TDL Lab 은 같은 건물, 시화MTV 는 떨어진 센터"'),
+    lbl('lblTpH', 6, Text='="어떤 투어를 신청하시나요"', X='=40', Y='=90', Width='=600', Height='=36', Size='=24', FontWeight='=FontWeight.Semibold',
+        Color='=cWhite', Wrap='=false', Visible=_V),
+    btn('btnTpClose', 6, '="닫기"', fill='=Color.Transparent', color='=cWhite', border='=RGBA(255, 255, 255, 0.3)', X='=1262', Y='=24', Width='=80',
+        Height='=32', Size='=12', HoverFill='=RGBA(255, 255, 255, 0.08)', PressedFill='=RGBA(255, 255, 255, 0.12)', HoverColor='=cWhite', PressedColor='=cWhite',
+        RadiusTopLeft='=6', RadiusTopRight='=6', RadiusBottomLeft='=6', RadiusBottomRight='=6',
+        Visible='=gShowTourPick && !IsBlank(gTour.Id)', OnSelect='=Set(gShowTourPick, false)'),
+    lbl('lblTpSecOne', 6, Text='="단독 투어"', X='=40', Y='=240', Width='=96', Height='=24', Size='=16', FontWeight='=FontWeight.Semibold',
+        Color='=cInk', Wrap='=false', Visible=_V),
+    gal('galTpOne', 6, _tp_card(''), Variant='Horizontal', Items='=Filter(Tours, !Multi)', X='=40', Y='=272', Width='=1302', Height='=168',
+        TemplateSize='=434', Visible=_V, OnSelect=f'=If({_OPEN}, {_tp_sel})'),
+    lbl('lblTpSecMulti', 6, Text='="복합 투어"', X='=40', Y='=464', Width='=96', Height='=24', Size='=16', FontWeight='=FontWeight.Semibold',
+        Color='=cInk', Wrap='=false', Visible=_V),
+    gal('galTpMulti', 6, _tp_card('M'), Variant='Horizontal', Items='=Filter(Tours, Multi)', X='=40', Y='=496', Width='=1302', Height='=168',
+        TemplateSize='=434', Visible=_V, OnSelect=f'=If({_OPEN}, {_tp_sel})'),
+])
+edit(B, _tp_old, _tp_new, why='R28 투어 고르기 화면 새로')
+log.append('R28 투어 고르기 화면: 단독 / 복합 두 줄, 머리 그림')
+
 
 # (개발용) V3_DUMP=<폴더> 로 실행하면 이 시점(R 단계 끝, 글자 정리 전)의 화면 YAML 을 그 폴더에 씀
 if os.environ.get('V3_DUMP'):

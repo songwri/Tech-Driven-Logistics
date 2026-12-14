@@ -1761,7 +1761,7 @@ function textOrNone_(value) {
  * 한 센터 투어는 그 센터 색, 여러 센터 투어는 중립 색 (메일 프로그램은 나눠 칠한 띠를 제대로 못 그린다).
  */
 var TOUR_MAIL_COLOR = {
-  lab: '#6447ae', center: '#126f7c', mtv: '#3d5a80', combined: '#534a47', center_mtv: '#534a47', all3: '#534a47',
+  lab: '#6447ae', center: '#126f7c', mtv: '#85522f', combined: '#534a47', center_mtv: '#534a47', all3: '#534a47',
   other: '#8a8f98',
 };
 

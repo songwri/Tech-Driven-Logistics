@@ -13,6 +13,7 @@
 # 타이머 부품(Timer 2.1.0) 정의는 tools/templates/timer_2.1.0.json (Microsoft PowerApps-Language-Tooling 시험 앱, MIT)
 # ── [PA 전용] ──
 #   · 시작 화면 전체 (로고 + 준비 막대 + 자동 이동) · 웹에는 없음 (웹은 바로 신청 페이지)
+#   · (빌드 때 tools/v3_mobile.py) 휴대폰(IsPhone, 창 폭 700 미만)이면 휴대폰 투어 고르기(scrMTour)로 이동, 배치도 창 폭에 맞춤 · 웹은 같은 페이지가 폭에 맞춰 바뀜
 Screens:
   scrIntro:
     Properties:
