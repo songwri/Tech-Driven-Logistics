@@ -99,7 +99,35 @@ for s_, body_ in (screens.items() if '--text' in sys.argv else []):  # 빌드가
             pad = (_n(pr, 'PaddingLeft', 5 if kind == 'Label' else 4) or 0) + (_n(pr, 'PaddingRight', 5 if kind == 'Label' else 4) or 0)
             if one and t_ and size and W and W > 4 and _tw(t_, size) + pad > W + 1:
                 problems.append(f'글자가 칸보다 김(말줄임으로 보임): {s_}.{k_} "{t_[:24]}" 필요 {round(_tw(t_, size) + pad)} 칸 {int(W)}')
+# 목록 열 점검 (경고): 빌드한 앱의 References/DataSources.json 에 저장된 SharePoint 목록 열에 없는 열을 Patch 하면
+# 그 수식 전체가 오류가 되어 단추가 아무 반응을 안 함. 목록에 열을 만들고 Studio 에서 데이터 원본을 새로 고쳐야 함
+warnings = []
+_ds = os.path.join(SRC, '..', 'References', 'DataSources.json')
+if os.path.exists(_ds):
+    import json
+    _cols = {}
+    for d in json.load(open(_ds, encoding='utf-8')).get('DataSources', []):
+        m = d.get('ConnectedDataSourceInfoNameMapping')
+        if m:
+            _cols[d['Name']] = set(m) | set(m.values())
+    _miss = collections.defaultdict(set)
+    for f in glob.glob(os.path.join(SRC, '*.pa.yaml')):
+        t = re.sub(r'//[^\n]*', '', open(f, encoding='utf-8').read())
+        for mm in re.finditer(r'Patch\(\s*(\w+)\s*,[^{]*?\{', t):
+            if mm.group(1) not in _cols:
+                continue
+            k = e = mm.end(); depth = 1
+            while depth and e < len(t):
+                depth += (t[e] == '{') - (t[e] == '}'); e += 1
+            body = re.sub(r'\{[^{}]*\}', '', re.sub(r'"[^"]*"', '""', t[k:e - 1]))
+            for x in re.findall(r'(?:^|[,{\s])([A-Za-z]\w*)\s*:', body):
+                if x not in _cols[mm.group(1)]:
+                    _miss[(mm.group(1), x)].add(os.path.basename(f).split('.')[0])
+    for (tb, c), fs in sorted(_miss.items()):
+        warnings.append(f'목록 {tb} 에 열 {c} 없음 (앱에 저장된 목록 정보 기준, 쓰는 화면: {", ".join(sorted(fs))})')
 print(f'화면 {len(screens)}개 · 컨트롤 {sum(names.values())}개 · 문제 {len(problems)}건')
+for x in warnings:
+    print('   경고:', x)
 for x in problems[:60]:
     print('  ', x)
 sys.exit(1 if problems else 0)
