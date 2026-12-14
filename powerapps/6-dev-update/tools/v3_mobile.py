@@ -216,7 +216,6 @@ if True:
         assert _a in _it, f'시작 화면: {_a} 없음'
         _it = _it.replace(_a, _b)
     mfiles[yname('scrIntro')] = _it.encode('utf-8')
-    set_prop('scrIntro', 'lblIntroTitle', 'Size', '=14', '시작 화면 제목 휴대폰 크기')
 
     # ---- 6) PC 화면 빼기 (Src 화면 YAML 과 Controls/*.json) ----
     _en = next(n for n in ms_order if n.replace('\\', '/') == 'Src/_EditorState.pa.yaml')

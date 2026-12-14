@@ -1701,6 +1701,10 @@ import base64 as _b64r
 _logo_l = _b64r.b64encode(open(os.path.join(_TOOLS, '..', '..', '..', 'public', 'tdl-logo-light.png'), 'rb').read()).decode()
 
 
+# 12/14 시작 화면 로고는 LAB 줄을 뺀 TDL 글자만 (이 앱은 TDL Lab 만이 아니라 3개 센터 방문 예약이라서). public/tdl-logo-light.png 의 위 162 줄을 자른 것
+_logo_w = _b64r.b64encode(open(os.path.join(_TOOLS, 'templates', 'tdl-wordmark-light.png'), 'rb').read()).decode()
+
+
 def _svg_uri(svg):
     return 'data:image/svg+xml;base64,' + _b64r.b64encode(svg.encode('utf-8')).decode()
 
@@ -1709,7 +1713,7 @@ def _svg_uri(svg):
 _intro = ("<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 480 200'>"
           "<g opacity='0'><animate attributeName='opacity' from='0' to='1' dur='0.6s' fill='freeze'/>"
           "<animateTransform attributeName='transform' type='translate' from='0 8' to='0 0' dur='0.6s' fill='freeze'/>"
-          f"<image x='165' y='30' width='150' height='60' href='data:image/png;base64,{_logo_l}' xlink:href='data:image/png;base64,{_logo_l}'/></g>"
+          f"<image x='150' y='40' width='180' height='49' href='data:image/png;base64,{_logo_w}' xlink:href='data:image/png;base64,{_logo_w}'/></g>"
           "<line x1='150' y1='132' x2='330' y2='132' stroke='rgb(255,255,255)' stroke-opacity='0.14' stroke-width='2' stroke-linecap='round'/>"
           "<line x1='150' y1='132' x2='330' y2='132' stroke='rgb(255,138,128)' stroke-width='2' stroke-linecap='round' stroke-dasharray='180' stroke-dashoffset='180'>"
           "<animate attributeName='stroke-dashoffset' from='180' to='0' begin='0.3s' dur='1.5s' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1' fill='freeze'/></line>"

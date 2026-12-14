@@ -6,6 +6,7 @@
 # 마지막 묶기 부분을 그대로 쓰고, 48 이후 단계만 실행함:
 #   - R28 투어 고르기 화면(3.0.2.49, 50): v3_redesign.py 의 R28 절 그대로 + 뒤 단계(글자 크기 한 단계 줄임, 왼쪽 메뉴 X +216)를 새 덩어리에만
 #   - 장소 색(3.0.2.51 시화MTV, 12/14 메가와이즈 노랑과 TDL Lab 보라 보색, 시화MTV 청록)
+#   - 시작 화면(12/14): 로고 TDL 글자만, 제목 TDL 방문 예약 + 센터 이름
 #   - 휴대폰 앱(v3_mobile.py)
 # 개발자 원본 zip 이 있으면 이 파일 대신 v3_patch.py 를 씀.
 import ast, os, re, sys
@@ -59,6 +60,19 @@ for _k, _line in _new.items():
     _ap = _ap.replace(_m.group(0), _m.group(1) + _line, 1)
 G['mfiles'][G['yname']('App')] = _ap.encode('utf-8')
 G['log'].append('장소 색: ' + ', '.join(re.search(r'#\w+', v).group(0) for v in _new.values()))
+# --- 시작 화면 (12/14): 로고 TDL 글자만, 제목과 센터 이름 글자는 우리 Src 에서
+R = src('v3_redesign.py')
+_a = R.index('import base64 as _b64r')
+_b = R.index("_ap = mfiles[yname('App')].decode('utf-8')", _a)
+exec(compile(R[_a:_b], 'v3_redesign.py(R26 그림)', 'exec'), G)
+_ap = G['mfiles'][G['yname']('App')].decode('utf-8')
+_m = re.search(r'(?m)^( *)IntroSvg = "[^"]*";$', _ap)
+assert _m, 'IntroSvg 없음'
+_ap = _ap.replace(_m.group(0), _m.group(1) + 'IntroSvg = "' + G['_svg_uri'](G['_intro']) + '";', 1)
+G['mfiles'][G['yname']('App')] = _ap.encode('utf-8')
+for _c in ('lblIntroTitle', 'lblIntroSub'):
+    G['set_prop']('scrIntro', _c, 'Text', G['ours']('scrIntro', _c, 'Text'), f'시작 화면 {_c} 글자')
+G['log'].append('시작 화면: 로고 TDL 글자만, TDL 방문 예약 + 센터 이름')
 # --- 가운데 점 정리 (같은 결과면 그대로)
 exec(compile(src('v3_nodots.py'), 'v3_nodots.py', 'exec'), G)
 # --- 사이드바 아이콘 정의만
